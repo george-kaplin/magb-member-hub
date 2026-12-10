@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512" />
+  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512" />
+  <title>Massachusetts Ghostbusters — Member Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * { border-radius: 0 !important; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      background-color: #090d16;
+      background-image: radial-gradient(rgba(163, 230, 53, 0.06) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    h1, h2, h3, h4, .pixel-font, .nav-tab, button[type="submit"], button[data-action], #btn-open-sync, #btn-open-settings, #filter-upcoming, #filter-all, #btn-add-event, #btn-add-merch, #btn-add-raffle, #btn-add-expense, #btn-add-member, #btn-add-doc {
+      font-family: 'Chakra Petch', sans-serif;
+      letter-spacing: 0.02em;
+    }
+    .nav-tab, button[type="submit"], button[data-action], #btn-open-sync, #btn-open-settings, #filter-upcoming, #filter-all, #btn-add-event, #btn-add-merch, #btn-add-raffle, #btn-add-expense, #btn-add-member, #btn-add-doc {
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1.3 !important;
+      padding: 8px 12px !important;
+      box-shadow: 3px 3px 0px #000000;
+    }
+    article, .bg-slate-900 {
+      box-shadow: 4px 4px 0px #000000;
+      border-width: 2px !important;
+    }
+    input, select, textarea {
+      font-family: 'Inter', system-ui, sans-serif !important;
+      font-size: 15px !important;
+      border-width: 2px !important;
+    }
+    .hazard-bar {
+      height: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #facc15 0px,
+        #facc15 16px,
+        #111827 16px,
+        #111827 32px
+      );
+      border-top: 2px solid #000;
+      border-bottom: 2px solid #000;
+    }
+    .slimer-track {
+      position: relative;
+      height: 96px;
+      overflow: hidden;
+      background: linear-gradient(90deg, rgba(127,29,29,0.22), rgba(20,83,45,0.28), rgba(131,24,67,0.28));
+      border-bottom: 2px solid #ec4899;
+    }
+    .slimer-sprite {
+      position: absolute;
+      top: 14px;
+      height: 68px;
+      width: auto;
+      z-index: 2;
+      image-rendering: pixelated;
+      animation: slimerMove 12s linear infinite, slimerFlip 12s steps(1, end) infinite, slimerDance 1.1s ease-in-out infinite;
+    }
+    @keyframes slimerDance {
+      0%, 100% { top: 13px; }
+      25%      { top: 19px; }
+      50%      { top: 10px; }
+      75%      { top: 18px; }
+    }
+    @keyframes slimerMove {
+      0%   { left: 16px; }
+      50%  { left: calc(100% - 122px); }
+      100% { left: 16px; }
+    }
+    @keyframes slimerFlip {
+      0%   { transform: scaleX(1); }
+      50%  { transform: scaleX(-1); }
+      100% { transform: scaleX(1); }
+    }
+
+    /* Arcade Cabinet Microswitch Buttons + Active Tab Cursor */
+    button, .nav-tab {
+      transition: transform 0.06s steps(2, end), box-shadow 0.06s steps(2, end), filter 0.1s ease;
+    }
+    .nav-tab, button[type="submit"], button[data-action], #btn-open-sync, #btn-open-settings, #filter-upcoming, #filter-all,
+    [id^="btn-add-"], #btn-toggle-sfx, #btn-toggle-crt, #btn-theme-default, #btn-theme-nostromo, #btn-lang-en, #btn-lang-sumerian {
+      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.22), inset -1px -1px 0px rgba(0,0,0,0.45), 3px 3px 0px #000000 !important;
+    }
+    .nav-tab:active, button[type="submit"]:active, button[data-action]:active, #btn-open-sync:active, #btn-open-settings:active,
+    #filter-upcoming:active, #filter-all:active, [id^="btn-add-"]:active {
+      transform: translate(2px, 2px) !important;
+      box-shadow: inset 1px 1px 0px rgba(0,0,0,0.45), 1px 1px 0px #000000 !important;
+    }
+    .nav-tab {
+      font-family: 'Chakra Petch', sans-serif !important;
+      letter-spacing: 0.04em !important;
+      text-transform: uppercase;
+      font-size: 13px !important;
+    }
+    .nav-tab.bg-lime-400::before {
+      content: "►";
+      margin-right: 5px;
+      font-size: 11px;
+      line-height: 1;
+    }
+    /* Two-Tone 8-Bit Window Bevels */
+    article, .bg-slate-900 {
+      box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.08), inset -2px -2px 0px rgba(0, 0, 0, 0.55), 4px 4px 0px #000000 !important;
+    }
+    /* Pixel Status LEDs */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    span[class*="bg-lime-400/15"]::before,
+    span[class*="bg-lime-400/20"]::before,
+    span[class*="bg-yellow-400/15"]::before,
+    span[class*="bg-amber-400/15"]::before,
+    span[class*="bg-emerald-400/15"]::before,
+    span[class*="bg-sky-400/15"]::before,
+    span[class*="bg-amber-400/20"]::before,
+    span[class*="bg-amber-500/15"]::before,
+    span[class*="bg-red-500/15"]::before,
+    span[class*="bg-red-500/20"]::before,
+    span[class*="bg-pink-500/20"]::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 6px;
+      vertical-align: middle;
+      background-color: currentColor;
+      box-shadow: 0 0 5px currentColor;
+      animation: ledPulse 1.8s steps(2, end) infinite;
+    }
+    /* 1. 8-Bit Ecto-Green Slime Drip Border (Inside top of Slimer track under caution tape) */
+    .slime-drip-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      width: 100%;
+      z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='18' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='128' height='4' fill='%2365a30d'/%3E%3Crect x='0' y='2' width='128' height='2' fill='%2384cc16'/%3E%3Crect x='4' y='4' width='6' height='5' fill='%2384cc16'/%3E%3Crect x='6' y='9' width='2' height='5' fill='%23a3e635'/%3E%3Crect x='6' y='14' width='2' height='2' fill='%23bef264'/%3E%3Crect x='16' y='4' width='8' height='3' fill='%2365a30d'/%3E%3Crect x='18' y='7' width='4' height='3' fill='%2384cc16'/%3E%3Crect x='30' y='4' width='5' height='7' fill='%2384cc16'/%3E%3Crect x='32' y='11' width='2' height='5' fill='%23a3e635'/%3E%3Crect x='44' y='4' width='10' height='3' fill='%2384cc16'/%3E%3Crect x='47' y='7' width='4' height='4' fill='%23a3e635'/%3E%3Crect x='60' y='4' width='6' height='6' fill='%2365a30d'/%3E%3Crect x='62' y='10' width='2' height='6' fill='%23bef264'/%3E%3Crect x='74' y='4' width='10' height='2' fill='%2384cc16'/%3E%3Crect x='78' y='6' width='4' height='4' fill='%23a3e635'/%3E%3Crect x='92' y='4' width='6' height='8' fill='%2384cc16'/%3E%3Crect x='94' y='12' width='2' height='5' fill='%23bef264'/%3E%3Crect x='106' y='4' width='8' height='3' fill='%2365a30d'/%3E%3Crect x='108' y='7' width='4' height='3' fill='%23a3e635'/%3E%3Crect x='120' y='4' width='6' height='5' fill='%2384cc16'/%3E%3Crect x='122' y='9' width='2' height='4' fill='%23a3e635'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-size: 128px 18px;
+    }
+    .slime-drops {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      height: 76px;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .slime-drops span {
+      position: absolute;
+      top: 0;
+      width: 4px;
+      height: 8px;
+      background: #a3e635;
+      box-shadow: 0 0 6px rgba(163, 230, 53, 0.7);
+      animation: slimeDripFall 3.6s ease-in infinite;
+    }
+    .slime-drops span:nth-child(1) { left: 11%; animation-delay: 0s; animation-duration: 3.4s; }
+    .slime-drops span:nth-child(2) { left: 34%; animation-delay: 1.2s; animation-duration: 4.1s; background: #bef264; }
+    .slime-drops span:nth-child(3) { left: 61%; animation-delay: 0.6s; animation-duration: 3.1s; }
+    .slime-drops span:nth-child(4) { left: 84%; animation-delay: 2.0s; animation-duration: 3.8s; background: #84cc16; }
+    @keyframes slimeDripFall {
+      0%   { transform: translateY(0) scaleY(0.6); opacity: 0; }
+      15%  { transform: translateY(4px) scaleY(1.2); opacity: 0.95; }
+      75%  { transform: translateY(58px) scaleY(1.3); opacity: 0.85; }
+      100% { transform: translateY(72px) scaleY(0.4); opacity: 0; }
+    }
+
+
+    /* Nostromo / Blade Runner CRT Theme (3rd Theme Option) */
+    body.nostromo-mode {
+      background-color: #040806 !important;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 255, 122, 0.08), transparent 60%),
+        linear-gradient(rgba(56, 255, 122, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 255, 122, 0.035) 1px, transparent 1px) !important;
+      background-size: 100% 100%, 28px 28px, 28px 28px !important;
+      color: #d6ffe2 !important;
+      font-family: 'IBM Plex Mono', monospace !important;
+    }
+    body.nostromo-mode h1, body.nostromo-mode h2, body.nostromo-mode h3, body.nostromo-mode h4,
+    body.nostromo-mode .pixel-font, body.nostromo-mode .nav-tab,
+    body.nostromo-mode button[type="submit"], body.nostromo-mode button[data-action],
+    body.nostromo-mode #btn-open-sync, body.nostromo-mode #btn-open-settings,
+    body.nostromo-mode #filter-upcoming, body.nostromo-mode #filter-all,
+    body.nostromo-mode [id^="btn-add-"] {
+      font-family: 'IBM Plex Mono', monospace !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase;
+    }
+    body.nostromo-mode .slimer-track {
+      background: linear-gradient(90deg, rgba(4, 24, 12, 0.9), rgba(10, 36, 20, 0.85), rgba(4, 24, 12, 0.9)) !important;
+      border-bottom: 2px solid #38ff7a !important;
+    }
+    body.nostromo-mode .slime-drip-bar { filter: hue-rotate(-15deg) saturate(1.4); }
+    body.nostromo-mode .bg-slate-950 { background-color: #030705 !important; }
+    body.nostromo-mode .bg-slate-900,
+    body.nostromo-mode article {
+      background-color: #07100c !important;
+      border-color: rgba(56, 255, 122, 0.35) !important;
+      border-width: 1px !important;
+      border-radius: 0 !important;
+      box-shadow: 0 0 18px rgba(56, 255, 122, 0.06), inset 0 0 16px rgba(0, 0, 0, 0.65) !important;
+    }
+    body.nostromo-mode .bg-slate-800 { background-color: #0b1912 !important; border-color: rgba(56, 255, 122, 0.3) !important; }
+    body.nostromo-mode .border-slate-800,
+    body.nostromo-mode .border-slate-700,
+    body.nostromo-mode .border-pink-500\/40,
+    body.nostromo-mode .border-red-500\/40 { border-color: rgba(56, 255, 122, 0.35) !important; }
+    body.nostromo-mode .text-white,
+    body.nostromo-mode .text-slate-100,
+    body.nostromo-mode .text-slate-200 { color: #d6ffe2 !important; }
+    body.nostromo-mode .text-slate-300,
+    body.nostromo-mode .text-slate-400,
+    body.nostromo-mode .text-slate-500 { color: #6ea884 !important; }
+    body.nostromo-mode .text-lime-200,
+    body.nostromo-mode .text-lime-300 { color: #38ff7a !important; }
+    body.nostromo-mode .text-pink-200,
+    body.nostromo-mode .text-pink-300,
+    body.nostromo-mode .text-pink-400,
+    body.nostromo-mode .text-amber-200,
+    body.nostromo-mode .text-amber-300 { color: #ffb000 !important; }
+    body.nostromo-mode .text-sky-300,
+    body.nostromo-mode .text-sky-400 { color: #4deeea !important; }
+    body.nostromo-mode .bg-lime-400 {
+      background-color: #ffb000 !important;
+      border-color: #ffb000 !important;
+      box-shadow: 0 0 14px rgba(255, 176, 0, 0.35) !important;
+    }
+    body.nostromo-mode .bg-lime-400,
+    body.nostromo-mode .bg-lime-400 * { color: #040806 !important; }
+    body.nostromo-mode .bg-lime-400\/15,
+    body.nostromo-mode .bg-lime-400\/20 { background-color: rgba(56, 255, 122, 0.10) !important; border-color: #38ff7a !important; }
+    body.nostromo-mode .bg-pink-500\/20 { background-color: rgba(255, 176, 0, 0.12) !important; border-color: #ffb000 !important; }
+    body.nostromo-mode input,
+    body.nostromo-mode select,
+    body.nostromo-mode textarea {
+      background-color: #030705 !important;
+      color: #d6ffe2 !important;
+      border-color: rgba(56, 255, 122, 0.4) !important;
+      border-radius: 0 !important;
+    }
+
+
+    /* Nostromo Full Immersion: Logo, Monochromatic Patch, Scanlines, Black Slime, Xenomorph, Tab Glitch */
+    .nostromo-scanlines {
+      display: block;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+    body.nostromo-mode .nostromo-scanlines {
+      display: block;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.20) 0px,
+        rgba(0, 0, 0, 0.20) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+    input[type="date"] { color-scheme: dark; }
+    body.nostromo-mode header svg[aria-label="Massachusetts Ghostbusters"] text {
+      fill: #040806 !important;
+      stroke: #ffb000 !important;
+      filter: drop-shadow(0 0 8px rgba(255, 176, 0, 0.85)) drop-shadow(0 0 18px rgba(56, 255, 122, 0.35));
+    }
+    body.nostromo-mode header svg[aria-label="Massachusetts Ghostbusters"] g {
+      filter: none !important;
+    }
+    body.nostromo-mode img[alt="Massachusetts Ghostbusters Patch"] {
+      filter: grayscale(100%) sepia(100%) hue-rotate(82deg) saturate(210%) contrast(1.18) brightness(0.92) drop-shadow(0 0 10px rgba(56, 255, 122, 0.45));
+    }
+    body.nostromo-mode .slimer-sprite { display: none !important; }
+    .xeno-sprite {
+      display: none;
+      position: absolute;
+      top: 7px;
+      height: 82px;
+      width: auto;
+      z-index: 2;
+      image-rendering: pixelated;
+      animation: slimerMove 11s linear infinite, slimerFlip 11s steps(1, end) infinite;
+      filter: drop-shadow(0 0 8px rgba(56, 255, 122, 0.45));
+    }
+    body.nostromo-mode .xeno-sprite { display: block; }
+    .nostromo-eggs {
+      display: none;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='44' shape-rendering='crispEdges'%3E%3Crect x='0' y='38' width='480' height='6' fill='%23050a07'/%3E%3Crect x='0' y='35' width='480' height='3' fill='%230f1f16'/%3E%3C!-- Big Egg 1 (Closed Ovomorph) --%3E%3Crect x='54' y='28' width='26' height='10' fill='%2309140e'/%3E%3Crect x='56' y='16' width='22' height='14' fill='%230f1f16'/%3E%3Crect x='59' y='10' width='16' height='6' fill='%231b3828'/%3E%3Crect x='63' y='7' width='8' height='3' fill='%2328543a'/%3E%3Crect x='60' y='17' width='5' height='14' fill='%231b3828'/%3E%3Crect x='69' y='19' width='4' height='11' fill='%2328543a'/%3E%3Crect x='65' y='8' width='4' height='3' fill='%2338ff7a' fill-opacity='0.45'/%3E%3C!-- Big Egg 2 (Open Ovomorph with glowing core) --%3E%3Crect x='290' y='27' width='28' height='11' fill='%2309140e'/%3E%3Crect x='292' y='16' width='24' height='13' fill='%230f1f16'/%3E%3Crect x='289' y='10' width='7' height='8' fill='%231b3828'/%3E%3Crect x='312' y='10' width='7' height='8' fill='%231b3828'/%3E%3Crect x='296' y='14' width='16' height='6' fill='%2338ff7a' fill-opacity='0.45'/%3E%3Crect x='300' y='15' width='8' height='4' fill='%23ffb000' fill-opacity='0.85'/%3E%3Crect x='298' y='22' width='5' height='10' fill='%2328543a'/%3E%3Crect x='306' y='22' width='5' height='10' fill='%231b3828'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-size: 480px 44px;
+    }
+    body.nostromo-mode .nostromo-eggs { display: block; }
+    body.nostromo-mode .slime-drops span { background: #1e3a28; box-shadow: 0 0 5px rgba(56, 255, 122, 0.35); }
+    body.synthwave-mode .slime-drops, body.synthwave-mode .nostromo-eggs { display: none !important; }
+    body.nostromo-mode .slime-drip-bar {
+      filter: none !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='10' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='64' height='3' fill='%23050807'/%3E%3Crect x='4' y='3' width='4' height='4' fill='%23050807'/%3E%3Crect x='6' y='7' width='2' height='3' fill='%231e2923'/%3E%3Crect x='16' y='3' width='6' height='3' fill='%23050807'/%3E%3Crect x='18' y='6' width='2' height='2' fill='%2338ff7a' fill-opacity='0.35'/%3E%3Crect x='30' y='3' width='4' height='5' fill='%23050807'/%3E%3Crect x='32' y='8' width='2' height='2' fill='%231e2923'/%3E%3Crect x='44' y='3' width='8' height='2' fill='%23050807'/%3E%3Crect x='46' y='5' width='4' height='3' fill='%231e2923'/%3E%3Crect x='58' y='3' width='4' height='4' fill='%23050807'/%3E%3C/svg%3E") !important;
+      border-bottom: 1px solid rgba(56, 255, 122, 0.25);
+    }
+    body.nostromo-mode .hazard-bar {
+      background: repeating-linear-gradient(
+        90deg,
+        #ffb000 0px,
+        #ffb000 16px,
+        #040806 16px,
+        #040806 32px
+      ) !important;
+    }
+    @keyframes nostromoGlitch {
+      0%   { opacity: 0.4; transform: translateX(-4px) skewX(-2deg); filter: brightness(1.6) contrast(1.4); }
+      25%  { opacity: 0.9; transform: translateX(4px) skewX(1.5deg); filter: hue-rotate(25deg) brightness(1.3); }
+      50%  { opacity: 0.65; transform: translateX(-2px); filter: brightness(1.4); }
+      75%  { opacity: 0.95; transform: translateX(2px); }
+      100% { opacity: 1; transform: none; filter: none; }
+    }
+    .nostromo-glitch {
+      animation: nostromoGlitch 240ms steps(4, end);
+    }
+    @keyframes retroGlitch {
+      0%   { opacity: 0.55; transform: translate(-3px, 1px) scaleY(0.992); filter: drop-shadow(-3px 0 #ff2a6d) drop-shadow(3px 0 #05d9e8) brightness(1.35); }
+      20%  { opacity: 0.92; transform: translate(3px, -1px) scaleY(1.005); filter: drop-shadow(2px 0 #a3e635) drop-shadow(-2px 0 #ec4899) contrast(1.25); }
+      45%  { opacity: 0.7;  transform: translate(-2px, 0); filter: drop-shadow(-2px 0 #38bdf8) brightness(1.2); }
+      70%  { opacity: 0.96; transform: translate(1px, 1px); filter: drop-shadow(1px 0 #facc15); }
+      100% { opacity: 1; transform: none; filter: none; }
+    }
+    .retro-glitch {
+      animation: retroGlitch 260ms steps(5, end);
+    }
+
+
+    /* #3 Weyland-Yutani / Esper Amber Corner Brackets in Nostromo Mode */
+    body.nostromo-mode article,
+    body.nostromo-mode .bg-slate-900,
+    body.nostromo-mode [role="dialog"] > div {
+      position: relative;
+    }
+    body.nostromo-mode article::before,
+    body.nostromo-mode .bg-slate-900::before,
+    body.nostromo-mode [role="dialog"] > div::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid #ffb000;
+      border-left: 2px solid #ffb000;
+      pointer-events: none;
+    }
+    body.nostromo-mode article::after,
+    body.nostromo-mode .bg-slate-900::after,
+    body.nostromo-mode [role="dialog"] > div::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 10px;
+      height: 10px;
+      border-bottom: 2px solid #ffb000;
+      border-right: 2px solid #ffb000;
+      pointer-events: none;
+    }
+
+
+    @keyframes xenoTongue {
+      0%, 52%, 100% { transform: translateX(-5px); opacity: 0; }
+      62%, 84% { transform: translateX(0px); opacity: 1; }
+    }
+    .xeno-tongue {
+      animation: xenoTongue 1.9s steps(2, end) infinite;
+    }
+    @keyframes xenoLegL {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+    @keyframes xenoLegR {
+      0%, 100% { transform: translateY(-2px); }
+      50% { transform: translateY(0px); }
+    }
+    .xeno-leg-l {
+      animation: xenoLegL 0.36s steps(2, end) infinite;
+    }
+    .xeno-leg-r {
+      animation: xenoLegR 0.36s steps(2, end) infinite;
+    }
+    body.nostromo-mode .bg-lime-400 span.bg-slate-800 {
+      background-color: #040806 !important;
+      color: #38ff7a !important;
+      border-color: #38ff7a !important;
+    }
+    body.nostromo-mode .footer-patch-bar {
+      background: linear-gradient(90deg, rgba(4, 24, 12, 0.9), rgba(10, 36, 20, 0.85), rgba(4, 24, 12, 0.9)) !important;
+      border-top: 2px solid #38ff7a !important;
+    }
+
+    .bg-slate-900, .bg-slate-950, main, section { min-width: 0; }
+    .bg-slate-900 p, .bg-slate-900 h2, .bg-slate-900 h3, .bg-slate-900 h4, .bg-slate-900 a { overflow-wrap: anywhere; }
+  
+                /* =====================================================================
+       THEME 3: SYNTHWAVE (Purple / Yellow / Blue + Round Sun + Waving Slimer)
+       ===================================================================== */
+    #synth-laser-stage {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    body.synthwave-mode #synth-laser-stage {
+      display: block;
+    }
+    body.synthwave-mode {
+      background:
+        radial-gradient(ellipse at 50% 16%, rgba(168, 85, 247, 0.28) 0%, rgba(59, 130, 246, 0.18) 32%, transparent 62%),
+        linear-gradient(180deg, #090218 0%, #1a063b 42%, #24084f 72%, #070114 100%) !important;
+      color: #f5f3ff !important;
+    }
+    /* IMPORTANT: Never override position:fixed on modals! */
+    body.synthwave-mode > *:not(#synth-laser-stage):not(.fixed) {
+      position: relative;
+      z-index: 2;
+    }
+    body.synthwave-mode .fixed {
+      z-index: 60 !important;
+    }
+
+    .synth-grid-top {
+      position: absolute;
+      top: 0; left: -20%; right: -20%; height: 240px;
+      background-image:
+        linear-gradient(to right, rgba(168, 85, 247, 0.26) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.24) 1px, transparent 1px);
+      background-size: 46px 30px;
+      transform: perspective(360px) rotateX(58deg);
+      transform-origin: top center;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, transparent 100%);
+    }
+    .synth-grid-floor {
+      position: absolute;
+      bottom: -40px; left: -30%; right: -30%; height: 350px;
+      background-image:
+        linear-gradient(to right, rgba(168, 85, 247, 0.42) 1.5px, transparent 1.5px),
+        linear-gradient(to top, rgba(56, 189, 248, 0.38) 1.5px, transparent 1.5px);
+      background-size: 56px 38px;
+      transform: perspective(340px) rotateX(64deg);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 95%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 95%);
+      opacity: 0.78;
+      animation: synthGridScroll 3.6s linear infinite;
+    }
+    @keyframes synthGridScroll {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 38px; }
+    }
+
+    /* Backdrop Round Sun */
+    .synth-sun {
+      position: absolute;
+      top: 124px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 24%, #fb923c 52%, #a855f7 82%, transparent 100%);
+      -webkit-mask-image: repeating-linear-gradient(
+        to bottom,
+        #000 0px, #000 14px,
+        transparent 14px, transparent 19px
+      );
+      mask-image: repeating-linear-gradient(
+        to bottom,
+        #000 0px, #000 14px,
+        transparent 14px, transparent 19px
+      );
+      filter: drop-shadow(0 0 42px rgba(168, 85, 247, 0.65));
+      opacity: 0.22;
+    }
+
+    body.no-glitch .synth-grid-floor,
+    body.no-glitch .testarossa-sprite {
+      animation: none !important;
+    }
+
+    /* Top Track: Perfectly Round Big Sun + Mountains + Waving Slimer Testarossa */
+    .synth-horizon-art,
+    .synth-horizon-fg,
+    .track-synth-sun,
+    .testarossa-sprite {
+      display: none;
+    }
+    body.synthwave-mode .slimer-track {
+      height: 132px !important;
+      background-color: #070116 !important;
+      background-image: url("https://lh3.googleusercontent.com/d/1xNWWkczemQ9kTXD_8C8qF5obvtdPtL7e=w1600") !important;
+      background-position: center bottom !important;
+      background-size: cover !important;
+      background-repeat: no-repeat !important;
+      border-bottom: 2px solid #38bdf8 !important;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.55), inset 0 -10px 20px rgba(56, 189, 248, 0.22) !important;
+    }
+    body.synthwave-mode .synth-horizon-art {
+      display: block !important;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    body.synthwave-mode .track-synth-sun {
+      display: block !important;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      z-index: 1;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 28%, #fb923c 55%, #ec4899 82%, #7e22ce 100%);
+      -webkit-mask-image: repeating-linear-gradient(
+        to bottom,
+        #000 0px, #000 6px,
+        transparent 6px, transparent 8.5px
+      );
+      mask-image: repeating-linear-gradient(
+        to bottom,
+        #000 0px, #000 6px,
+        transparent 6px, transparent 8.5px
+      );
+      filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.75)) drop-shadow(0 0 36px rgba(168, 85, 247, 0.7));
+      pointer-events: none;
+    }
+    body.synthwave-mode .synth-horizon-fg {
+      display: block !important;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    body.synthwave-mode .slimer-sprite,
+    body.synthwave-mode .xeno-sprite {
+      display: none !important;
+    }
+    body.synthwave-mode .testarossa-sprite {
+      display: block !important;
+      position: absolute;
+      bottom: 5px;
+      height: 78px;
+      width: auto;
+      z-index: 3;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 14px rgba(168, 85, 247, 0.8));
+      animation: testarossaCruise 7.5s linear infinite;
+    }
+    @keyframes testarossaCruise {
+      0%   { left: -300px; }
+      100% { left: calc(100% + 40px); }
+    }
+
+    /* Classic Purple / Blue / Yellow Synthwave Bars */
+    body.synthwave-mode .slime-drip-bar {
+      background: linear-gradient(90deg, #4c1d95 0%, #38bdf8 28%, #facc15 50%, #38bdf8 72%, #4c1d95 100%) !important;
+      background-image: linear-gradient(90deg, #4c1d95 0%, #38bdf8 28%, #facc15 50%, #38bdf8 72%, #4c1d95 100%) !important;
+      height: 4px !important;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65) !important;
+    }
+    body.synthwave-mode .hazard-stripe,
+    body.synthwave-mode .hazard-bar {
+      background: linear-gradient(90deg, #2e1065 0%, #2563eb 25%, #facc15 50%, #2563eb 75%, #2e1065 100%) !important;
+      border-top: 1px solid rgba(250, 204, 21, 0.55) !important;
+      border-bottom: 1px solid #38bdf8 !important;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45) !important;
+    }
+
+    /* Metallic Chrome + Purple/Blue/Yellow Typography */
+    body.synthwave-mode h1 {
+      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 30%, #38bdf8 48%, #312e81 52%, #a855f7 76%, #facc15 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      color: transparent !important;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.7)) drop-shadow(0 0 20px rgba(168, 85, 247, 0.6)) !important;
+    }
+    body.synthwave-mode h2,
+    body.synthwave-mode h3 {
+      background: linear-gradient(90deg, #fef08a 0%, #38bdf8 55%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+    }
+
+    /* Violet-Blue Glass Cards with Chrome Specular Top */
+    body.synthwave-mode .bg-slate-900,
+    body.synthwave-mode .bg-slate-900\/90,
+    body.synthwave-mode .bg-slate-900\/80,
+    body.synthwave-mode .bg-slate-900\/70 {
+      background: linear-gradient(160deg, rgba(30, 12, 68, 0.92) 0%, rgba(15, 7, 42, 0.95) 55%, rgba(28, 15, 66, 0.92) 100%) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(168, 85, 247, 0.4),
+        0 0 16px rgba(56, 189, 248, 0.16) !important;
+    }
+    body.synthwave-mode .bg-slate-950 {
+      background: linear-gradient(180deg, rgba(11, 4, 30, 0.95), rgba(21, 9, 52, 0.94)) !important;
+      border: 1px solid rgba(168, 85, 247, 0.5) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    }
+
+    /* Classic Purple / Blue / Yellow Tabs & Buttons (No Rainbow!) */
+    body.synthwave-mode .nav-tab {
+      border: 1.5px solid rgba(56, 189, 248, 0.72) !important;
+      background: linear-gradient(180deg, #3b0764 0%, #1e1b4b 55%, #172554 100%) !important;
+      color: #e0f2fe !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 0 12px rgba(56, 189, 248, 0.22) !important;
+      transition: all 0.2s ease !important;
+    }
+    body.synthwave-mode .nav-tab:hover {
+      border-color: #facc15 !important;
+      background: linear-gradient(180deg, #581c87 0%, #1d4ed8 100%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 0 18px rgba(250, 204, 21, 0.45),
+        0 0 10px rgba(56, 189, 248, 0.45) !important;
+    }
+    body.synthwave-mode .nav-tab.bg-lime-400,
+    body.synthwave-mode button.bg-lime-400 {
+      background: linear-gradient(180deg, #7e22ce 0%, #2563eb 100%) !important;
+      color: #fef08a !important;
+      border: 1.5px solid #facc15 !important;
+      font-weight: 900 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 0 18px rgba(250, 204, 21, 0.5),
+        0 0 12px rgba(56, 189, 248, 0.45) !important;
+    }
+    body.synthwave-mode input,
+    body.synthwave-mode select,
+    body.synthwave-mode textarea {
+      background: linear-gradient(180deg, rgba(11, 4, 30, 0.96), rgba(23, 10, 56, 0.96)) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.6) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 10px rgba(56, 189, 248, 0.14) !important;
+    }
+    body.synthwave-mode input:focus,
+    body.synthwave-mode select:focus,
+    body.synthwave-mode textarea:focus {
+      border-color: #facc15 !important;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.45), 0 0 8px rgba(56, 189, 248, 0.4) !important;
+    }
+    body.synthwave-mode .footer-patch-bar {
+      background: linear-gradient(90deg, rgba(24, 8, 56, 0.96), rgba(59, 7, 100, 0.92), rgba(24, 8, 56, 0.96)) !important;
+      border-top: 2px solid #38bdf8 !important;
+      box-shadow: 0 -4px 20px rgba(56, 189, 248, 0.3) !important;
+    }
+
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+  <div id="offline-banner" class="hidden fixed top-0 inset-x-0 z-[120] bg-amber-500 text-slate-950 text-xs font-bold text-center py-1.5 px-3 shadow-lg">📡 Offline — viewing cached data. Reconnect to sync or save changes.</div>
+  <div id="synth-laser-stage" aria-hidden="true">
+    <div class="synth-grid-top"></div>
+    <div class="synth-grid-floor"></div>
+  </div>
+
+  <div id="passcode-gate" class="fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <div class="text-xs uppercase tracking-widest text-lime-400 font-bold">Massachusetts Ghostbusters</div>
+        <h2 class="text-xl font-extrabold text-white">Crew Access Code</h2>
+        <p class="text-xs text-slate-400">Enter the member passcode to load events, roster, and RSVPs.</p>
+      </div>
+      <form id="passcode-form" class="space-y-3">
+        <input id="passcode-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter access code..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-lg tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
+        <div id="passcode-error" class="hidden text-xs text-red-400 text-center font-semibold"></div>
+        <button id="btn-unlock-member" type="submit" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Unlock Crew Hub</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="nostromo-scanlines" aria-hidden="true"></div>
+  <!-- Ghostbusters Caution Stripe -->
+  <div class="hazard-bar w-full"></div>
+  <!-- 8-Bit Flying Slimer Marquee -->
+  <div class="slimer-track w-full" aria-hidden="true">
+    <div class="slime-drip-bar" aria-hidden="true"></div>
+    <div class="slime-drops" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="nostromo-eggs" aria-hidden="true"></div>
+    <img src="https://lh3.googleusercontent.com/d/144FhlDXKlPjny0DkihZIJ8fqZbl928Dh" alt="8-bit Slimer" class="slimer-sprite" />
+    <svg class="xeno-sprite" viewBox="0 0 40 24" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- Arched Segmented Tail & Stinger -->
+      <rect x="1" y="9" width="2" height="2" fill="#38ff7a"/>
+      <rect x="0" y="11" width="2" height="3" fill="#1b2a22"/>
+      <rect x="2" y="14" width="3" height="2" fill="#0d1712"/>
+      <rect x="5" y="15" width="4" height="2" fill="#1b2a22"/>
+      <rect x="9" y="14" width="4" height="2" fill="#0d1712"/>
+      <!-- Dorsal Tubes -->
+      <rect x="14" y="5" width="2" height="4" fill="#38ff7a"/>
+      <rect x="17" y="4" width="2" height="5" fill="#1b2a22"/>
+      <rect x="20" y="6" width="2" height="3" fill="#38ff7a"/>
+      <!-- Ribbed Biomechanical Torso -->
+      <rect x="13" y="9" width="11" height="6" fill="#0d1712"/>
+      <rect x="15" y="10" width="2" height="4" fill="#1b2a22"/>
+      <rect x="18" y="10" width="2" height="4" fill="#1b2a22"/>
+      <rect x="21" y="10" width="2" height="3" fill="#1b2a22"/>
+      <!-- Digitigrade Legs (Animated Walk) -->
+      <g class="xeno-leg-l">
+        <rect x="13" y="15" width="3" height="3" fill="#0d1712"/>
+        <rect x="11" y="18" width="2" height="3" fill="#1b2a22"/>
+        <rect x="11" y="21" width="4" height="2" fill="#38ff7a"/>
+      </g>
+      <g class="xeno-leg-r">
+        <rect x="19" y="15" width="3" height="3" fill="#1b2a22"/>
+        <rect x="20" y="18" width="2" height="3" fill="#0d1712"/>
+        <rect x="20" y="21" width="4" height="2" fill="#38ff7a"/>
+      </g>
+      <!-- Reaching Claws -->
+      <rect x="24" y="12" width="4" height="2" fill="#1b2a22"/>
+      <rect x="27" y="14" width="3" height="2" fill="#0d1712"/>
+      <rect x="29" y="15" width="2" height="2" fill="#38ff7a"/>
+      <!-- Elongated Xenomorph Dome Head -->
+      <rect x="17" y="3" width="14" height="5" fill="#0d1712"/>
+      <rect x="19" y="2" width="14" height="2" fill="#1b2a22"/>
+      <rect x="23" y="3" width="10" height="2" fill="#38ff7a" fill-opacity="0.45"/>
+      <rect x="31" y="4" width="3" height="3" fill="#0d1712"/>
+      <!-- Outer Jaws & Teeth -->
+      <rect x="29" y="6" width="5" height="1" fill="#d6ffe2"/>
+      <rect x="28" y="9" width="6" height="2" fill="#1b2a22"/>
+      <rect x="29" y="8" width="4" height="1" fill="#d6ffe2"/>
+      <!-- Animated Inner Jaw / Little Tongue -->
+      <g class="xeno-tongue">
+        <rect x="32" y="7" width="5" height="1" fill="#38ff7a"/>
+        <rect x="36" y="6" width="3" height="3" fill="#1b2a22"/>
+        <rect x="38" y="6" width="1" height="1" fill="#d6ffe2"/>
+        <rect x="38" y="8" width="1" height="1" fill="#d6ffe2"/>
+        <rect x="37" y="7" width="1" height="1" fill="#ffb000"/>
+      </g>
+    </svg>
+  
+            <img class="testarossa-sprite" src="https://lh3.googleusercontent.com/d/11O-DU2708l5xjrfOF6-fzeY3hb_Z0g0w" alt="" />
+
+
+  </div>
+
+  <div class="max-w-7xl w-full mx-auto px-4 py-2 sm:py-3 flex-1">
+    <!-- Header -->
+    <header class="pb-3 border-b-2 border-red-500/60 space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-col items-start gap-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -10 950 230" role="img" aria-label="Massachusetts Ghostbusters" class="h-[65px] sm:h-[85px] w-auto max-w-full overflow-visible">
+            <defs>
+              <filter id="containmentBlueGlow" x="-25%" y="-35%" width="150%" height="170%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur1" />
+                <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur2" />
+                <feColorMatrix in="blur1" type="matrix"
+                  values="0 0 0 0 0.30
+                          0 0 0 0 0.64
+                          0 0 0 0 1.00
+                          0 0 0 0.95 0" result="glow1" />
+                <feColorMatrix in="blur2" type="matrix"
+                  values="0 0 0 0 0.20
+                          0 0 0 0 0.55
+                          0 0 0 0 1.00
+                          0 0 0 0.65 0" result="glow2" />
+                <feMerge>
+                  <feMergeNode in="glow2" />
+                  <feMergeNode in="glow1" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter="url(#containmentBlueGlow)" font-family="Cinzel, Georgia, 'Times New Roman', serif" font-weight="900">
+              <text x="38" y="76" font-size="44" letter-spacing="9" fill="#05070B" stroke="#4DA3FF" stroke-width="2.2" paint-order="stroke fill">MASSACHUSETTS</text>
+              <text x="34" y="168" font-size="88" letter-spacing="4" fill="#05070B" stroke="#4DA3FF" stroke-width="3.2" paint-order="stroke fill">GHOSTBUSTERS</text>
+            </g>
+          </svg>
+        </div>
+        <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center p-2.5 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+      </div>
+
+      <!-- Member Navigation Tabs (Events 1st, Members 2nd, Clean Grid on Mobile) -->
+      <nav class="grid grid-cols-2 md:flex md:items-center md:justify-start gap-2 md:gap-0 bg-slate-900 p-2 border-2 border-pink-500/40" aria-label="Member Sections">
+        <button type="button" data-tab="events" class="nav-tab col-span-2 md:col-span-1 w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="currentColor"/><rect x="3" y="3" width="10" height="2" fill="currentColor"/><rect x="2" y="5" width="12" height="6" fill="currentColor"/><rect x="4" y="6" width="2" height="2" fill="#090d16"/><rect x="10" y="6" width="2" height="2" fill="#090d16"/><rect x="2" y="11" width="3" height="3" fill="currentColor"/><rect x="6" y="11" width="4" height="3" fill="currentColor"/><rect x="11" y="11" width="3" height="3" fill="currentColor"/></svg>Events &amp; RSVP</button>
+        <button type="button" data-tab="roster" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="5" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="3" y="8" width="10" height="6" fill="currentColor"/><rect x="6" y="9" width="4" height="2" fill="#090d16"/></svg>Members</button>
+        <button type="button" data-tab="comments" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="9" fill="currentColor"/><rect x="4" y="5" width="8" height="2" fill="#090d16"/><rect x="4" y="11" width="4" height="2" fill="currentColor"/><rect x="4" y="13" width="2" height="2" fill="currentColor"/></svg>Event Comments</button>
+        <button type="button" data-tab="projects" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="2" height="4" fill="currentColor"/><rect x="10" y="1" width="2" height="4" fill="currentColor"/><rect x="3" y="5" width="10" height="9" fill="currentColor"/><rect x="5" y="7" width="6" height="3" fill="#090d16"/><rect x="6" y="11" width="4" height="2" fill="#090d16"/></svg>Projects</button>
+        <button type="button" data-tab="docs" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="8" height="14" fill="currentColor"/><rect x="11" y="3" width="2" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#090d16"/><rect x="5" y="8" width="6" height="2" fill="#090d16"/><rect x="5" y="11" width="4" height="2" fill="#090d16"/></svg>Docs</button>
+        <button type="button" data-tab="polls" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Crew Votes <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
+      </nav>
+    </header>
+
+    <datalist id="member-roster-list"></datalist>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden mt-4 px-4 py-3 rounded-xl text-sm font-medium border" role="status" aria-live="polite"></div>
+
+    <!-- TAB 1: EVENTS & RSVP -->
+    <main id="panel-events" class="mt-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800 shrink-0">
+            <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white">Upcoming</button>
+            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-white">All Events</button>
+            <button id="filter-my-rsvps" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-lime-300">My RSVPs</button>
+            <button id="filter-needs-crew" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-amber-300">Needs Crew (&lt;5)</button>
+          </div>
+          <select id="event-year-select" aria-label="Filter by year" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
+        <select id="event-sort-select" aria-label="Sort events" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-asc" selected>Sort: Date (Soonest)</option><option value="date-desc">Sort: Date (Latest)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
+          <span id="events-count-label" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="my-member-name" type="text" list="member-roster-list" placeholder="My Name (auto-fill RSVPs)..." aria-label="Remember my name" class="w-full sm:w-48 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-lime-200 placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          <input id="event-search" type="search" placeholder="Search events or locations..." aria-label="Search events" class="w-full sm:w-56 bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+        </div>
+      </div>
+
+      <div id="events-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch"></div>
+    </main>
+
+    <!-- TAB 2: EVENT COMMENTS -->
+    <section id="panel-comments" class="hidden mt-5 space-y-5">
+      <form id="comment-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Log an Event Comment</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Share arrival notes, parking tips, or post-show feedback for the team.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="comment-event" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"></select>
+          <input id="comment-author" type="text" list="member-roster-list" placeholder="Your Name..." required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+        </div>
+        <textarea id="comment-text" rows="3" placeholder="Write your comment or feedback about this event..." required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400"></textarea>
+        <div class="flex justify-end">
+          <button type="submit" class="px-4 py-2.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-sm transition-colors">Post Comment</button>
+        </div>
+      </form>
+
+      <div class="space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Recent Event Comments</h3>
+        <div id="comments-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: READ-ONLY MEMBER ROSTER -->
+    <section id="panel-roster" class="hidden mt-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Active Member Roster</h2>
+          <p class="text-xs text-slate-400">Read-only directory of active Massachusetts Ghostbusters members.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="roster-sort" aria-label="Sort members" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+            <option value="last-asc" selected>Sort: Last Name (A–Z)</option>
+            <option value="last-desc">Last Name (Z–A)</option>
+            <option value="first-asc">First Name (A–Z)</option>
+            <option value="role-asc">Role / Tier</option>
+            <option value="town-asc">Town (A–Z)</option>
+          </select>
+          <input id="roster-search" type="search" placeholder="Search members or towns..." aria-label="Search members" class="w-full sm:w-56 bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+        </div>
+      </div>
+      <div id="roster-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 4: PROJECTS TRACKER (View, Add Project, Offer Help) -->
+    <section id="panel-projects" class="hidden mt-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">MAGB Project Tracker</h2>
+          <p class="text-xs text-slate-400">See what members are building, add your own project, or offer a hand.</p>
+        </div>
+        <button id="btn-add-project" type="button" class="px-3.5 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0 self-start sm:self-auto">+ Add Project</button>
+      </div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-slate-900 p-1 border border-slate-800 shrink-0">
+            <button id="proj-filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 text-white">All Projects</button>
+            <button id="proj-filter-help" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-pink-300">Needs Help!</button>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 bg-slate-900 border border-slate-800 px-2.5 py-1.5 cursor-pointer">
+            <input id="proj-hide-done" type="checkbox" checked class="w-3.5 h-3.5 accent-lime-400" />
+            <span>Hide Completed</span>
+          </label>
+          <select id="proj-sort" aria-label="Sort projects" class="bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+            <option value="priority">Sort: Priority</option>
+            <option value="status">Sort: Status</option>
+            <option value="due">Sort: Due Date</option>
+            <option value="name">Sort: Name A–Z</option>
+          </select>
+        </div>
+        <input id="proj-search" type="search" placeholder="Search projects, owners, or skills..." class="w-full sm:w-64 bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+      </div>
+
+      <div id="projects-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+    </section>
+
+    <!-- TAB 5: SHARED DOCS (Read-Only) -->
+    <section id="panel-docs" class="hidden mt-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Member Docs</h2>
+          <p class="text-xs text-slate-400">Read-only guidelines and reference documents shared by the Executive Board.</p>
+        </div>
+        <input id="docs-search" type="search" placeholder="Search docs..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+      </div>
+      <div id="docs-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+    </section>
+
+    <!-- TAB 6: CREW VOTES (Persistent Yea / Nay Polls) -->
+    <section id="panel-polls" class="hidden mt-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Crew Votes (Yea / Nay)</h2>
+          <p class="text-xs text-slate-400">Tap <strong>Yea</strong> or <strong>Nay</strong> on open questions below. Uses your saved name from Events &amp; RSVP.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="poll-voter-name" type="text" list="member-roster-list" placeholder="Your name..." class="w-48 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400" />
+        </div>
+      </div>
+      <div id="polls-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch"></div>
+    </section>
+  </div>
+
+  <!-- 5. Classic Arcade Footer -->
+  <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
+    <span>1984–2026 MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3)</span>
+    <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
+  </footer>
+  <!-- Bottom Ghostbusters Caution Stripe -->
+  <div class="footer-patch-bar w-full mt-2 py-3 bg-[#090d16] border-t-2 border-pink-500 flex items-center justify-center">
+    <img src="https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512" alt="Massachusetts Ghostbusters Patch" class="w-[120px] h-[120px] object-contain" />
+  </div>
+  <div class="hazard-bar w-full"></div>
+
+  <!-- Add Project Modal -->
+  <div id="project-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title">
+    <div class="bg-slate-900 border border-slate-700 max-w-xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <h3 id="proj-modal-title" class="text-lg font-bold text-white">Add a MAGB Project</h3>
+        <button id="btn-close-proj-modal" type="button" class="text-slate-400 hover:text-white text-sm px-2.5 py-1 border border-slate-800">Close</button>
+      </div>
+      <form id="project-form" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">Project / Task Name</label>
+            <input id="pm-task" type="text" required class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">Priority</label>
+            <select id="pm-priority" class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">Status</label>
+            <select id="pm-status" class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">Owner</label>
+            <input id="pm-owner" type="text" list="member-roster-list" placeholder="Your name..." required class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">Could You Use Help?</label>
+            <select id="pm-help" class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">Physical Location</label>
+            <input id="pm-location" type="text" placeholder="Workshop, home, etc." class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">Due Date</label>
+            <input id="pm-due" type="date" class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">Description</label>
+            <textarea id="pm-desc" rows="2" class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-sky-200/90 mb-1">What help are you looking for?</label>
+            <input id="pm-help-desc" type="text" placeholder="e.g., Soldering, painting, 3D printing..." class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="btn-cancel-proj-modal" type="button" class="px-3.5 py-2 border border-sky-500/40 focus:border-sky-400 text-xs text-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- One-Time Member Sheet Sync Modal -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 id="sync-modal-title" class="text-lg font-bold text-white">One-Time Sheet Sync Setup</h3>
+          <p class="text-xs text-slate-400 mt-1">Paste this into <strong>Extensions &rarr; Apps Script</strong> in your sheet, deploy as a Web App, and save the URL below. Once saved, this button hides automatically and the app auto-syncs.</p>
+        </div>
+        <button id="btn-close-sync" type="button" class="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
+      </div>
+      <pre id="member-apps-script" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-lime-300 overflow-x-auto leading-relaxed">function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var evVals = ss.getSheetByName('Events').getDataRange().getValues();
+  var eh = evVals[0].map(function(h){ return String(h || '').trim(); });
+  var eIdx = function(col){ return eh.indexOf(col); };
+  var events = evVals.slice(1).filter(function(r){ return r[0] && r[1]; }).map(function(r){
+    var addr = [r[eIdx('Street Address')], r[eIdx('City')], r[eIdx('State')]].filter(Boolean).join(', ');
+    var venue = eIdx('Venue') >= 0 ? String(r[eIdx('Venue')] || '').trim() : '';
+    var loc = [venue, addr || String(r[eIdx('Location')] || '').trim()].filter(Boolean).join(' • ') || 'Location TBD';
+    var addInfo = eIdx('Additional Information') >= 0 ? String(r[eIdx('Additional Information')] || '').trim() : '';
+    var evGrp = eIdx('Event Group') >= 0 ? String(r[eIdx('Event Group')] || '').trim() : '';
+    return { id: String(r[0]), title: String(r[1]), date: r[2] ? Utilities.formatDate(new Date(r[2]), 'America/New_York', 'yyyy-MM-dd') : '', status: String(r[3] || ''), location: loc, additionalInfo: addInfo, eventGroup: evGrp };
+  });
+  var memSheet = ss.getSheetByName('Members');
+  var memVals = memSheet.getDataRange().getValues();
+  var mh = memVals[0].map(function(h){ return String(h || '').trim(); });
+  var mIdx = function(col){ return mh.indexOf(col); };
+  var members = memVals.slice(1).filter(function(r){
+    var st = String(r[mIdx('Status')] || 'active').trim().toLowerCase(); return r[mIdx('Full Name')] && st !== 'inactive' && st !== 'disgraced';
+  }).map(function(r){
+    return {
+      name: String(r[mIdx('Full Name')]).trim(),
+      role: String(r[mIdx('Operational Role')] || r[mIdx('Membership')] || 'Member').trim(),
+      town: [r[mIdx('Town / City')], r[mIdx('State')]].filter(Boolean).join(', ') || 'MA',
+      street: String(r[mIdx('Street Address')] || '').trim(),
+      city: String(r[mIdx('Town / City')] || '').trim(),
+      state: String(r[mIdx('State')] || '').trim(),
+      zip: String(r[mIdx('Zip Code')] || '').trim(),
+      yearJoined: String(r[mIdx('Year Joined')] || '').trim(),
+      email: String(r[mIdx('Email Address')] || '').trim(),
+      phone: String(r[mIdx('Phone Number')] || '').trim(),
+      discord: String(r[mIdx('Discord Name')] || '').trim(),
+      patch: String(r[mIdx('Patch Name')] || '').trim(),
+      achievements: String(r[mIdx('Patch Achievement')] || '').trim(),
+      gear: String(r[mIdx('Equipment & Pack')] || '').trim(),
+      specialty: String(r[mIdx('Notes & Specialization')] || '').trim(),
+      duesPaid: mIdx('Dues Paid') >= 0 ? String(r[mIdx('Dues Paid')] || '').trim() : ''
+    };
+  });
+  var rsvps = {};
+  ss.getSheetByName('RSVPs').getDataRange().getValues().slice(1).forEach(function(r){
+    if (r[2] && r[3]) {
+      if (!rsvps[r[2]]) rsvps[r[2]] = [];
+      var idx = rsvps[r[2]].findIndex(function(x){ return x.name.toLowerCase() === String(r[3]).toLowerCase(); });
+      var rec = { name: String(r[3]), status: String(r[4] || 'Yes') };
+      if (idx >= 0) rsvps[r[2]][idx] = rec; else rsvps[r[2]].push(rec);
+    }
+  });
+  var comments = ss.getSheetByName('Event Feedback').getDataRange().getValues().slice(1).filter(function(r){ return r[4]; }).map(function(r){
+    return { id: String(r[0] || ''), event: String(r[2] || ''), type: String(r[3] || 'Comment'), text: String(r[4] || ''), author: String(r[5] || 'Member') };
+  }).reverse();
+  var pSh = ss.getSheetByName('PROJECTS');
+  var projects = pSh ? pSh.getDataRange().getValues().slice(1).filter(function(r){ return r[1]; }).map(function(r, idx){ return { _row: idx+2, Priority: String(r[0]||''), Task: String(r[1]||''), Description: String(r[2]||''), Status: String(r[3]||''), Location: String(r[4]||''), Owner: String(r[5]||''), Volunteers: String(r[6]||''), 'Help Wanted': String(r[7]||''), 'Help Details': String(r[8]||''), 'Due Date': String(r[9]||'') }; }) : [];
+  var dSh = ss.getSheetByName('Docs');
+  var docs = [];
+  if (dSh) {
+    var dVals = dSh.getDataRange().getValues();
+    var dH = dVals[0].map(function(x){ return String(x || '').trim(); });
+    var dIdx = function(n){ return dH.indexOf(n); };
+    docs = dVals.slice(1).filter(function(r){
+      var shFlag = String(r[dIdx('Share with Members')] || '').trim().toLowerCase();
+      return r[dIdx('Title')] && (shFlag === 'true' || shFlag === 'yes');
+    }).map(function(r){
+      return {
+        Category: String(r[dIdx('Category')] || 'General').trim(),
+        Title: String(r[dIdx('Title')] || '').trim(),
+        Audience: String(r[dIdx('Audience')] || 'All Members').trim(),
+        URL: String(r[dIdx('URL')] || '').trim(),
+        Notes: String(r[dIdx('Notes')] || '').trim(),
+        'Share with Members': 'True'
+      };
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ events: events, members: members, rsvps: rsvps, comments: comments, projects: projects, docs: docs })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  if (data.action === 'updateMemberContact' && data.memberName) {
+    var mSh = ss.getSheetByName('Members');
+    var mVals = mSh.getDataRange().getValues();
+    var mH = mVals[0].map(function(x){ return String(x || '').trim(); });
+    var nameCol = mH.indexOf('Full Name');
+    if (nameCol >= 0) {
+      var target = String(data.memberName).trim().toLowerCase();
+      for (var mi = 1; mi < mVals.length; mi++) {
+        if (String(mVals[mi][nameCol]).trim().toLowerCase() === target) {
+          var setCol = function(colName, val) {
+            var ci = mH.indexOf(colName);
+            if (ci >= 0 && val !== undefined) mSh.getRange(mi + 1, ci + 1).setValue(val);
+          };
+          setCol('Street Address', data.street || '');
+          setCol('Town / City', data.city || '');
+          setCol('State', data.state || '');
+          setCol('Zip Code', data.zip || '');
+          setCol('Phone Number', data.phone || '');
+          setCol('Email Address', data.email || '');
+          setCol('Discord Name', data.discord || '');
+          setCol('Year Joined', data.yearJoined || '');
+          setCol('Patch Name', data.patch || '');
+          setCol('Equipment & Pack', data.gear || '');
+          setCol('Notes & Specialization', data.specialty || '');
+          break;
+        }
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (data.action === 'upsertProject' && data.project) {
+    var pSh = ss.getSheetByName('PROJECTS');
+    var p = data.project;
+    var rNum = data.rowIndex && Number(data.rowIndex) >= 2 ? Number(data.rowIndex) : pSh.getLastRow() + 1;
+    pSh.getRange(rNum, 1, 1, 13).setValues([[p.Priority||'', p.Task||'', p.Description||'', p.Status||'', p.Location||'', p.Owner||'', p.Volunteers||'', p['Help Wanted']||'', p['Help Details']||'', p['Due Date']||'', p['Projected Launch']||'', p.Notes||'', p['Support Files']||'']]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (data.action === 'comment') {
+    ss.getSheetByName('Event Feedback').appendRow(['FBK-' + Date.now(), new Date(), data.eventName, 'Comment', data.text, data.author, 'Open', '', 'Member App']);
+  } else {
+    var sh = ss.getSheetByName('RSVPs');
+    var vals = sh.getDataRange().getValues();
+    var foundRow = -1;
+    for (var i = 1; i < vals.length; i++) {
+      if (String(vals[i][2]).trim() === String(data.eventName).trim() && String(vals[i][3]).trim().toLowerCase() === String(data.memberName).trim().toLowerCase()) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+    if (foundRow > 0) {
+      sh.getRange(foundRow, 2).setValue(new Date());
+      sh.getRange(foundRow, 5).setValue(data.status || 'Yes');
+      sh.getRange(foundRow, 6).setValue(data.note || 'Member App RSVP');
+    } else {
+      sh.appendRow(['RSVP-' + Math.floor(1000 + Math.random() * 9000), new Date(), data.eventName, data.memberName, data.status || 'Yes', data.note || 'Member App RSVP', 'Day 1']);
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500" />
+        <button id="btn-save-sync" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">Save &amp; Hide Button</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Contact Card Modal -->
+  <div id="member-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="member-modal-name">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 id="member-modal-name" class="text-lg font-bold text-white"></h3>
+          <p id="member-modal-role" class="text-xs text-lime-300 font-medium mt-0.5"></p>
+        </div>
+        <button id="btn-close-member-modal" type="button" class="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
+      </div>
+      <div id="member-modal-details" class="space-y-2.5 text-sm"></div>
+      <div id="member-modal-edit-bar" class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-400">Honor system: update your own info only.</span>
+        <button id="btn-edit-member-contact" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 text-xs font-bold shrink-0">Edit My Contact Info</button>
+      </div>
+      <form id="member-contact-form" class="hidden space-y-2.5 pt-2 border-t border-slate-800">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Phone Number</label>
+          <input id="mc-phone" type="tel" class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Email Address</label>
+          <input id="mc-email" type="email" class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Discord Name</label>
+          <input id="mc-discord" type="text" class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Year Joined</label>
+          <input id="mc-year-joined" type="text" maxlength="4" placeholder="e.g. 2022" class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Street Address</label>
+          <input id="mc-street" type="text" placeholder="123 Main St" class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Town / City</label>
+            <input id="mc-city" type="text" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">State</label>
+            <input id="mc-state" type="text" maxlength="2" placeholder="MA" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Zip Code</label>
+            <input id="mc-zip" type="text" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Patch Name</label>
+          <input id="mc-patch" type="text" placeholder="Name on uniform patch" class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Gear &amp; Pack</label>
+          <textarea id="mc-gear" rows="2" placeholder="Flight suit, proton pack, trap, PKE meter..." class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Specialty / Notes</label>
+          <textarea id="mc-specialty" rows="2" placeholder="Prop building, electronics, sewing, etc." class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-member-contact" type="button" class="px-3 py-1.5 bg-slate-800 text-slate-300 border border-slate-700 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-3.5 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Save Contact Info</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <button id="btn-back-to-top" type="button" title="Back to Top" aria-label="Back to Top" class="hidden fixed bottom-5 right-5 z-40 px-3 py-2 bg-slate-900 border-2 border-lime-400 text-lime-300 pixel-font text-xs shadow-lg hover:bg-lime-400 hover:text-slate-950">↑ TOP</button>
+
+  <!-- Donate QR Modal -->
+  <div id="donate-qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-5 space-y-4 text-center shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="qr-modal-title" class="text-sm font-bold text-white">MAGB Donation QR</h3>
+        <button id="btn-close-qr" type="button" class="text-slate-400 hover:text-white text-xs px-2 py-1">✕</button>
+      </div>
+      <div class="bg-white p-3 rounded-xl inline-block mx-auto">
+        <img id="qr-modal-img" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwww.maghostbusters.com%2Fdonate" alt="MAGB Donate QR Code" class="w-48 h-48 mx-auto" />
+      </div>
+      <p class="text-xs text-slate-300">Scan to donate via Zeffy / <a href="https://www.maghostbusters.com/donate" target="_blank" rel="noopener noreferrer" class="text-lime-300 underline">maghostbusters.com/donate</a></p>
+    </div>
+  </div>
+
+  <!-- Member User Guide Modal -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-white">MAGB Member App — Quick Manual</h3>
+          <p class="text-xs text-slate-400">Tap any section below for quick instructions.</p>
+        </div>
+        <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-2.5 text-xs text-slate-200 leading-relaxed">
+        <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-lime-300 cursor-pointer">1. Events, RSVPs &amp; Show-Floor QR</summary>
+          <p class="mt-2 text-slate-300">Enter your name once in <strong>My Name (auto-fill RSVPs)</strong> at the top of Events &amp; RSVP—it remembers your name for future RSVPs and lets you filter by <strong>My RSVPs</strong> or <strong>Needs Crew (&lt;5)</strong>. <strong>Upcoming</strong> automatically hides past events (switch to <strong>All Events</strong> anytime). Tap <strong>+ Calendar</strong> to save an event, <strong>Map</strong> for directions, or <strong>Donate QR</strong> on the show floor.</p>
+        </details>
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-lime-300 cursor-pointer">2. Members Roster, Patches, Chevrons &amp; Annual Dues</summary>
+          <p class="mt-2 text-slate-300">Check your <strong>Member Patch</strong>, <strong>Give Back Patch</strong>, annual <strong>Charity Chevron</strong>, and <strong>Dues</strong> status on your card. If your status shows <em>Dues Outstanding</em>, tap <strong>Pay $100 Dues →</strong> to pay via Zeffy (<strong>Friends &amp; Family</strong> members are exempt from dues). Tap <strong>Edit My Info</strong> to update your phone, email, address, or gear.</p>
+        </details>
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-lime-300 cursor-pointer">3. Event Comments, Projects &amp; Docs</summary>
+          <p class="mt-2 text-slate-300">Use <strong>Event Comments</strong> to share parking or arrival notes, tap <strong>Offer Help</strong> on any <strong>Project</strong> to volunteer, and open shared team guidelines under <strong>Docs</strong>.</p>
+        </details>
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-lime-300 cursor-pointer">4. Themes, Lock &amp; App Settings</summary>
+          <p class="mt-2 text-slate-300">Open <strong>Settings</strong> anytime to switch between <em>Default</em>, <em>Nostromo</em>, and <em>Synthwave</em> themes, toggle <em>Sound Effects</em> or <em>Glitch Effects</em>, change language, or tap <strong>🔒 Lock App</strong> to return to the Crew Access Code screen.</p>
+        </details>
+      </div>      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="settings-modal-title" data-no-sumerian="1" class="text-base font-bold text-white">App Settings</h3>
+        <button id="btn-close-settings" data-no-sumerian="1" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
+      </div>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3">
+          <div>
+            <p class="text-xs font-bold text-white">Sound Effects (Theme Audio)</p>
+            <p class="text-[11px] text-slate-400">Retro 8-Bit (Default) • Aliens / Blade Runner (Nostromo)</p>
+          </div>
+          <button id="btn-toggle-sfx" type="button" class="px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-lime-400 text-slate-950 font-bold">ON</button>
+        </div>
+        <div class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3">
+          <div>
+            <p class="text-xs font-bold text-white">Glitch Effects</p>
+            <p class="text-[11px] text-slate-400">Screen scan / tab-switch glitch animation</p>
+          </div>
+          <button id="btn-toggle-glitch" type="button" class="px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-lime-400 text-slate-950 font-bold">ON</button>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 space-y-2">
+          <div>
+            <p class="text-xs font-bold text-white">Appearance</p>
+            <p class="text-[11px] text-slate-400">Choose Default, Nostromo, or Synthwave</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-theme-default" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">Default</button>
+            <button id="btn-theme-nostromo" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Nostromo</button>
+            <button id="btn-theme-synthwave" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Synthwave</button>
+          </div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 space-y-2" data-no-sumerian="1">
+          <div data-no-sumerian="1">
+            <p class="text-xs font-bold text-white" data-no-sumerian="1">Language</p>
+            <p class="text-[11px] text-slate-400" data-no-sumerian="1">Standard English or Gozerian Tablet</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2" data-no-sumerian="1">
+            <button id="btn-lang-en" type="button" data-no-sumerian="1" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">English</button>
+            <button id="btn-lang-sumerian" type="button" data-no-sumerian="1" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Ancient Sumerian</button>
+          </div>
+        
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-white">Member User Guide</p>
+            <p class="text-[11px] text-slate-400">Quick how-to for RSVPs, Dues, Projects &amp; Docs</p>
+          </div>
+          <button id="btn-lock-member" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 cursor-pointer">🔒 Lock App</button>
+          <button id="btn-open-sync" type="button" title="One-Time Sheet Sync Setup" class="px-3 py-2 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-pink-300 cursor-pointer">Sync Setup</button>
+          <button id="btn-open-guide" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 shrink-0">📖 Manual</button>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRENT_YEAR = String(new Date().getFullYear());
+    const NEXT_YEAR = String(new Date().getFullYear() + 1);
+    const TODAY_ISO = (() => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    })();
+    function normIsoDate(v) {
+      const s = String(v || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : s;
+    }
+    const RSVP_KEY = 'magb_member_rsvps_v1';
+    const COMMENTS_KEY = 'magb_member_comments_v1';
+    const DOCS_KEY = 'magb_member_docs_v1';
+    const INITIAL_MEMBER_DOCS = [
+      { Category: 'Procedural Documents', Title: 'Uniform Guidelines', Audience: 'All Members', URL: 'https://docs.google.com/document/d/1Ul9paZXEdcLgaZhggTxqiIp8U78AtOtpa4wm9Xzlic0/edit?usp=sharing', Notes: 'Official MAGB uniform standards.', 'Share with Members': 'True' },
+      { Category: 'Procedural Documents', Title: 'Member App Rules & Guidelines', Audience: 'All Members', URL: 'https://docs.google.com/document/d/1XKzwYM_4BeJpKkn3Ymv24HH2oCUx9VeJGjZLJY8VRN4/edit?usp=drivesdk', Notes: 'Short honor-system rules, how to update/cancel RSVPs, post-show feedback guidelines, and tab-by-tab guide for the Member App.', 'Share with Members': 'True' }
+    ];
+    // Paste your deployed Google Apps Script Web App URL here for automatic two-way sync:
+    const SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxjxN5mFYx0iPCdw8n7Kncuczgf4YCc8EHrEdbWOGhvQANztC79a4DFlM6ck6q6Jxy2NQ/exec';
+    const MEMBER_SYNC_KEY = 'magb_member_sync_url_v1';
+    let syncUrl = SHEET_SYNC_URL;
+    if (!syncUrl) {
+      try { syncUrl = localStorage.getItem(MEMBER_SYNC_KEY) || ''; } catch (e) {}
+    }
+
+    const PROJ_SEED = { projects: [] };
+    const PROJECTS_KEY = 'magb_projects_v1';
+    const EVENTS_KEY = 'magb_member_events_v1';
+    const MEMBERS_KEY = 'magb_member_members_v1';
+    const APP_DATA = { events: [], members: [], memberNames: [] };
+
+    let rsvpsByEvent = loadJson(RSVP_KEY, APP_DATA.rsvps);
+    let comments = loadJson(COMMENTS_KEY, APP_DATA.comments);
+    let projectsData = (loadJson(PROJECTS_KEY, PROJ_SEED.projects) || []).filter((p) => String(p['Task'] || '').trim().toLowerCase() !== 'task');
+    let projFilter = 'all';
+    let currentTab = 'events';
+    let eventFilter = 'upcoming';
+    let eventYear = String(new Date().getFullYear());
+    let eventSearch = '';
+    let rosterSearch = '';
+    let docsData = loadJson(DOCS_KEY, INITIAL_MEMBER_DOCS);
+    if (!docsData.some((d) => (d['Title'] || '') === 'Member App Rules & Guidelines')) {
+      docsData.push(INITIAL_MEMBER_DOCS[1]);
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+
+    const PASSCODE_STORAGE_KEY = 'magb_member_passcode_v1';
+    let memberPasscode = '';
+    try { memberPasscode = localStorage.getItem(PASSCODE_STORAGE_KEY) || ''; } catch (e) {}
+    if (memberPasscode) {
+      const cachedEv = loadJson(EVENTS_KEY, []);
+      const cachedMem = loadJson(MEMBERS_KEY, []);
+      if (Array.isArray(cachedEv) && cachedEv.length) APP_DATA.events = cachedEv;
+      if (Array.isArray(cachedMem) && cachedMem.length) {
+        APP_DATA.members = cachedMem;
+        APP_DATA.memberNames = Array.from(new Set(APP_DATA.members.map((m) => m.name))).sort();
+        const dl = document.getElementById('member-roster-list');
+        if (dl) dl.innerHTML = APP_DATA.memberNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+      }
+    }
+
+    function showPasscodeGate(errMsg = '') {
+      const gate = document.getElementById('passcode-gate');
+      const errEl = document.getElementById('passcode-error');
+      if (gate) gate.classList.remove('hidden');
+      if (errEl) {
+        if (errMsg) { errEl.textContent = errMsg; errEl.classList.remove('hidden'); }
+        else { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      }
+    }
+
+    function hidePasscodeGate() {
+      const gate = document.getElementById('passcode-gate');
+      if (gate) gate.classList.add('hidden');
+    }
+
+    async function syncFromSheet(notify = false) {
+      if (!syncUrl) return;
+      if (!memberPasscode) { showPasscodeGate(); return; }
+      if (!navigator.onLine) {
+        updateOfflineBanner();
+        if (notify) showToast('Offline — showing cached data.', true);
+        return;
+      }
+      const syncLbl = document.getElementById('sync-status-label');
+      if (syncLbl) syncLbl.textContent = notify ? 'Refreshing live...' : 'Syncing...';
+      try {
+        const sep = syncUrl.includes('?') ? '&' : '?';
+        const res = await fetch(syncUrl + sep + 'passcode=' + encodeURIComponent(memberPasscode) + (notify ? '&forceRefresh=1' : ''));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const payload = await res.json();
+        if (payload && payload.error === 'INVALID_PASSCODE') {
+          memberPasscode = '';
+          try {
+            localStorage.removeItem(PASSCODE_STORAGE_KEY);
+            localStorage.removeItem(EVENTS_KEY);
+            localStorage.removeItem(MEMBERS_KEY);
+          } catch (e) {}
+          APP_DATA.events = []; APP_DATA.members = []; APP_DATA.memberNames = [];
+          rsvpsByEvent = {}; projectsData = []; docsData = []; comments = [];
+          render();
+          showPasscodeGate('Incorrect or updated access code. Please try again.');
+          return;
+        }
+        try { localStorage.setItem(PASSCODE_STORAGE_KEY, memberPasscode); } catch (e) {}
+        hidePasscodeGate();
+        if (Array.isArray(payload.events) && payload.events.length) {
+          APP_DATA.events = payload.events.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+          saveJson(EVENTS_KEY, APP_DATA.events);
+        }
+        if (Array.isArray(payload.members) && payload.members.length) {
+          APP_DATA.members = payload.members.sort((a, b) => a.name.localeCompare(b.name));
+          saveJson(MEMBERS_KEY, APP_DATA.members);
+          try { localStorage.removeItem(CONTACT_OVERRIDES_KEY); } catch (e) {}
+          APP_DATA.memberNames = Array.from(new Set(APP_DATA.members.map((m) => m.name))).sort();
+          document.getElementById('member-roster-list').innerHTML = APP_DATA.memberNames
+            .map((n) => `<option value="${escapeHtml(n)}"></option>`)
+            .join('');
+        }
+        if (payload.rsvps && typeof payload.rsvps === 'object') {
+          rsvpsByEvent = payload.rsvps;
+          saveJson(RSVP_KEY, rsvpsByEvent);
+        }
+        if (Array.isArray(payload.projects)) { projectsData = payload.projects; saveJson(PROJECTS_KEY, projectsData); }
+        if (Array.isArray(payload.docs)) {
+          docsData = payload.docs.filter((d) => ['true', 'yes'].includes(String(d['Share with Members'] ?? d.shareWithMembers ?? '').trim().toLowerCase()));
+          saveJson(DOCS_KEY, docsData);
+        }
+        if (Array.isArray(payload.polls)) {
+          pollsData = payload.polls;
+          saveJson(POLLS_KEY, pollsData);
+        }
+        if (Array.isArray(payload.comments)) {
+          comments = payload.comments;
+          saveJson(COMMENTS_KEY, comments);
+        }
+        markSyncedNow();
+        if (notify) showToast('Synced latest events and RSVPs from Google Sheet!');
+        render();
+      } catch (err) {
+        if (notify) showToast('Could not connect to Sheet URL — using local data.', true);
+      }
+    }
+
+    async function postMemberAction(body) {
+      if (!syncUrl) return;
+      if (!navigator.onLine) {
+        updateOfflineBanner();
+        showToast('You are offline — reconnect before submitting.', true);
+        return;
+      }
+      const lbl = document.getElementById('sync-status-label');
+      if (lbl) lbl.textContent = 'Saving...';
+      try {
+        await fetch(syncUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({}, body, { passcode: memberPasscode }))
+        });
+        setTimeout(() => syncFromSheet(false), 3000);
+      } catch (e) {
+        if (lbl) lbl.textContent = 'Sync Error';
+      }
+    }
+
+    document.getElementById('btn-manual-refresh').addEventListener('click', () => syncFromSheet(true));
+    const topBtn = document.getElementById('btn-back-to-top');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) topBtn.classList.remove('hidden');
+      else topBtn.classList.add('hidden');
+    }, { passive: true });
+    topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    populateYearSelect();
+
+    function updateSyncButtonVisibility() {
+      const btn = document.getElementById('btn-open-sync');
+      const refBtn = document.getElementById('btn-manual-refresh');
+      if (syncUrl) {
+        btn.classList.add('hidden');
+        if (refBtn) refBtn.classList.remove('hidden');
+      } else {
+        btn.classList.remove('hidden');
+        if (refBtn) refBtn.classList.add('hidden');
+      }
+    }
+    function markSyncedNow() {
+      const lbl = document.getElementById('sync-status-label');
+      if (lbl) {
+        const d = new Date();
+        lbl.textContent = 'Synced ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+
+    let sfxEnabled = true;
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    // Theme-aware UI click / nav blip:
+    // Default = Retro 8-bit NES square chirp | Nostromo = MU-TH-UR 6000 / Esper telemetry double-pip
+    function play8BitBeep(freq = 660, dur = 0.08) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const t = ctx.currentTime;
+        if (document.body.classList.contains('nostromo-mode')) {
+          [2100, 1580].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t + idx * 0.032);
+            gain.gain.setValueAtTime(0.03, t + idx * 0.032);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t + idx * 0.032 + 0.045);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t + idx * 0.032); osc.stop(t + idx * 0.032 + 0.05);
+          });
+          return;
+        }
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.setValueAtTime(freq * 1.5, t + dur * 0.45);
+        gain.gain.setValueAtTime(0.045, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.01);
+      } catch (e) {}
+    }
+
+    // Tab switch / scan cue:
+    // Default = 8-bit PKE meter 3-note warble | Nostromo = Aliens M314 Motion Tracker sonar ping
+    function playPkeChirp() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const t = ctx.currentTime;
+        if (document.body.classList.contains('nostromo-mode')) {
+          [{ f: 1860, off: 0, amp: 0.05, d: 0.16 }, { f: 930, off: 0.09, amp: 0.025, d: 0.14 }].forEach((n) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.f, t + n.off);
+            osc.frequency.exponentialRampToValueAtTime(n.f * 0.94, t + n.off + n.d);
+            gain.gain.setValueAtTime(n.amp, t + n.off);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t + n.off + n.d);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t + n.off); osc.stop(t + n.off + n.d + 0.01);
+          });
+          return;
+        }
+        [880, 1175, 1568].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(f, t + i * 0.045);
+          gain.gain.setValueAtTime(0.032, t + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.04);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(t + i * 0.045); osc.stop(t + i * 0.045 + 0.045);
+        });
+      } catch (e) {}
+    }
+
+    // Save / Confirm / Power-up cue:
+    // Default = 8-bit 1-UP / Proton Pack arpeggio | Nostromo = Blade Runner CS-80 analog synth chord swell
+    function playProtonPowerUp() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const t = ctx.currentTime;
+        if (document.body.classList.contains('nostromo-mode')) {
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(420, t);
+          filter.frequency.exponentialRampToValueAtTime(1900, t + 0.22);
+          filter.frequency.exponentialRampToValueAtTime(700, t + 0.48);
+          filter.connect(ctx.destination);
+          [293.66, 440, 659.25].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = i === 0 ? 'triangle' : 'sawtooth';
+            osc.frequency.setValueAtTime(f, t);
+            osc.detune.setValueAtTime(i === 1 ? -6 : (i === 2 ? 6 : 0), t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.025, t + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.48);
+            osc.connect(gain); gain.connect(filter);
+            osc.start(t); osc.stop(t + 0.5);
+          });
+          return;
+        }
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(f, t + i * 0.048);
+          gain.gain.setValueAtTime(0.036, t + i * 0.048);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.048 + 0.055);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(t + i * 0.048); osc.stop(t + i * 0.048 + 0.06);
+        });
+      } catch (e) {}
+    }
+
+    // Delete / Alert / Trap cue:
+    // Default = 8-bit descending trap zap | Nostromo = Nostromo low warning klaxon
+    function playGhostTrapSnap() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const t = ctx.currentTime;
+        if (document.body.classList.contains('nostromo-mode')) {
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(900, t);
+          filter.connect(ctx.destination);
+          [145, 152].forEach((f) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f, t);
+            osc.frequency.exponentialRampToValueAtTime(65, t + 0.22);
+            gain.gain.setValueAtTime(0.035, t);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.23);
+            osc.connect(gain); gain.connect(filter);
+            osc.start(t); osc.stop(t + 0.24);
+          });
+          return;
+        }
+        [560, 320, 140].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(f, t + i * 0.045);
+          gain.gain.setValueAtTime(0.042, t + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.05);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(t + i * 0.045); osc.stop(t + i * 0.045 + 0.055);
+        });
+      } catch (e) {}
+    }
+
+    function showToast(msg, isError = false) {
+      if (isError) play8BitBeep(220, 0.10);
+      else if (/^(Deleted|Removed)/i.test(String(msg || ''))) playGhostTrapSnap();
+      else if (/^(Saved|Added|Updated|Posted|Shared)/i.test(String(msg || ''))) playProtonPowerUp();
+      else play8BitBeep(587, 0.08);
+      const el = document.getElementById('toast');
+      if (/^(Deleted|Removed|Completed)/i.test(String(msg || ''))) {
+        el.innerHTML = `<svg class="w-4 h-4 inline-block mr-2 shrink-0 align-text-bottom" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="7" width="12" height="6" fill="#94a3b8"/><rect x="4" y="4" width="8" height="3" fill="#facc15"/><rect x="5" y="5" width="6" height="1" fill="#090d16"/><rect x="4" y="9" width="8" height="2" fill="#090d16"/><rect x="6" y="9" width="4" height="2" fill="#ef4444"/></svg>` + escapeHtml(msg);
+      } else {
+        el.textContent = msg;
+      }
+      el.className = isError
+        ? 'mt-4 px-4 py-3 rounded-xl text-sm font-medium border bg-red-950/60 border-red-500/50 text-red-200'
+        : 'mt-4 px-4 py-3 rounded-xl text-sm font-medium border bg-lime-950/60 border-lime-400/50 text-lime-200';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function switchTab(tab) {
+      if (currentTab !== tab) playPkeChirp();
+      currentTab = tab;
+      document.querySelectorAll('.nav-tab').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'nav-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
+          : 'nav-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
+      });
+      ['events', 'comments', 'roster', 'projects', 'docs', 'polls'].forEach((name) => {
+        const p = document.getElementById('panel-' + name);
+        if (name === tab) {
+          p.classList.remove('hidden');
+          p.classList.remove('nostromo-glitch', 'retro-glitch');
+          if (glitchEnabled) {
+            const cls = document.body.classList.contains('nostromo-mode') ? 'nostromo-glitch' : 'retro-glitch';
+            void p.offsetWidth;
+            p.classList.add(cls);
+          }
+        }
+        else p.classList.add('hidden');
+      });
+      render();
+    }
+
+    function upsertRsvp(eventTitle, rawName, status) {
+      const name = rawName.trim();
+      if (name && typeof setRememberedMemberName === 'function') setRememberedMemberName(name);
+      if (!name) {
+        showToast('Please pick or enter your name first.', true);
+        return;
+      }
+      if (!rsvpsByEvent[eventTitle]) rsvpsByEvent[eventTitle] = [];
+      const list = rsvpsByEvent[eventTitle];
+      const existing = list.find((r) => r.name.toLowerCase() === name.toLowerCase());
+      const isGuest = !isRosterMember(name);
+
+      if (existing) {
+        existing.status = status;
+        showToast(`Updated ${name}'s RSVP for ${eventTitle} to "${status}"!`);
+      } else {
+        list.push({ name, status });
+        showToast(`Saved ${name}${isGuest ? ' (Guest)' : ''}'s RSVP (${status}) for ${eventTitle}!`);
+      }
+      const note = isGuest ? 'Guest' : 'Member App RSVP';
+      if (name && typeof setMyMemberName === 'function') setMyMemberName(name);
+      postMemberAction({ action: 'rsvp', eventName: eventTitle, memberName: name, status, note });
+      saveJson(RSVP_KEY, rsvpsByEvent);
+      renderEvents();
+    }
+
+    function renderDocs() {
+      const q = (document.getElementById('docs-search')?.value || '').trim().toLowerCase();
+      const shared = (docsData || []).filter((d) =>
+        ['true', 'yes'].includes(String(d['Share with Members'] ?? d.shareWithMembers ?? '').trim().toLowerCase())
+      ).filter((d) =>
+        !q ||
+        (d['Title'] || '').toLowerCase().includes(q) ||
+        (d['Category'] || '').toLowerCase().includes(q) ||
+        (d['Notes'] || '').toLowerCase().includes(q)
+      );
+      const list = document.getElementById('docs-list');
+      if (!shared.length) {
+        list.innerHTML = '<p class="text-sm text-slate-400 italic">No shared documents available.</p>';
+        return;
+      }
+      list.innerHTML = shared.map((d) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-full gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-white">${escapeHtml(d['Title'] || 'Document')}</h3>
+              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-lime-300 border border-slate-700">${escapeHtml(d['Category'] || 'Docs')}</span>
+            </div>
+            ${d['Notes'] ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(d['Notes'])}</p>` : ''}
+          </div>
+          ${d['URL'] ? `<a href="${escapeHtml(d['URL'])}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs rounded-lg shrink-0 text-center">Open Doc &rarr;</a>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      if (currentTab === 'events') renderEvents();
+      else if (currentTab === 'comments') renderComments();
+      else if (currentTab === 'roster') renderRoster();
+      else if (currentTab === 'docs') renderDocs();
+      else if (currentTab === 'polls') renderPolls();
+      else renderProjects();
+      updatePollsBadge();
+    }
+
+    function populateYearSelect() {
+      const sel = document.getElementById('event-year-select');
+      const years = new Set([CURRENT_YEAR, NEXT_YEAR]);
+      APP_DATA.events.forEach((e) => { if (e.date && e.date.length >= 4) years.add(e.date.slice(0, 4)); });
+      const sorted = Array.from(years).sort();
+      sel.innerHTML = sorted.map((y) => `<option value="${y}" ${y === eventYear ? 'selected' : ''}>${y}</option>`).join('') +
+        `<option value="ALL" ${eventYear === 'ALL' ? 'selected' : ''}>All Years</option>`;
+    }
+
+    function renderEvents() {
+      let list = (eventFilter === 'upcoming' || eventFilter === 'my-rsvps' || eventFilter === 'needs-crew')
+        ? APP_DATA.events.filter((e) => { const ed = normIsoDate(e.endDate || e.date); return !ed || ed >= TODAY_ISO; })
+        : APP_DATA.events;
+      if (eventFilter === 'my-rsvps') {
+        const mn = (myMemberName || '').trim().toLowerCase();
+        if (mn) {
+          list = list.filter((e) => (rsvpsByEvent[e.title] || []).some((r) => String(r.name || '').trim().toLowerCase() === mn && r.status !== 'No'));
+        }
+      } else if (eventFilter === 'needs-crew') {
+        list = list.filter((e) => (rsvpsByEvent[e.title] || []).filter((r) => r.status === 'Yes' || r.status === 'Tentative').length < 5);
+      }
+      if (eventYear !== 'ALL') {
+        list = list.filter((e) => !e.date || e.date.startsWith(eventYear));
+      }
+
+      if (eventSearch) {
+        const q = eventSearch.toLowerCase();
+        list = list.filter((e) =>
+          e.title.toLowerCase().includes(q) ||
+          e.location.toLowerCase().includes(q) ||
+          (e.date && e.date.includes(q))
+        );
+      }
+
+      const evSort = document.getElementById('event-sort-select')?.value || 'date-asc';
+      list = [...list].sort((a, b) => {
+        const na = String(a.title || '').trim();
+        const nb = String(b.title || '').trim();
+        const da = normIsoDate(a.date) || '9999-12-31';
+        const db = normIsoDate(b.date) || '9999-12-31';
+        if (evSort === 'name-asc') return na.localeCompare(nb) || da.localeCompare(db);
+        if (evSort === 'name-desc') return nb.localeCompare(na) || da.localeCompare(db);
+        if (evSort === 'date-desc') return (normIsoDate(b.date) || '0000-00-00').localeCompare(normIsoDate(a.date) || '0000-00-00') || na.localeCompare(nb);
+        return da.localeCompare(db) || na.localeCompare(nb);
+      });
+      document.getElementById('events-count-label').textContent = `${list.length} event${list.length === 1 ? '' : 's'}`;
+      const container = document.getElementById('events-list');
+      container.innerHTML = '';
+
+      const getGroupName = (ev) => {
+        const g = (ev.eventGroup || '').trim();
+        if (g) return g;
+        const m = (ev.title || '').match(/^(.+?)(?::\s*(?:DAY\s*(?:ONE|TWO|THREE|\d+)|Saturday|Sunday|Friday)|\s+Day\s*\d+)$/i);
+        return m ? m[1].trim() : '';
+      };
+      const groupCounts = {};
+      list.forEach((ev) => { const gn = getGroupName(ev); if (gn) groupCounts[gn] = (groupCounts[gn] || 0) + 1; });
+      const renderedGroups = new Set();
+
+      const buildMemberCard = (evt, targetParent) => {
+        const entries = rsvpsByEvent[evt.title] || [];
+        const going = entries.filter((r) => r.status === 'Yes' || r.status === 'Tentative');
+        
+        const chipsHtml = entries.length
+          ? entries.map((r) => {
+              const isGuest = !isRosterMember(r.name);
+              const guestTag = isGuest
+                ? ' <span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/50">GUEST</span>'
+                : '';
+              let pillClass = isGuest
+                ? 'bg-amber-950/50 text-amber-200 border-amber-400/60'
+                : 'bg-slate-800 text-slate-100 border-slate-600';
+              let prefix = '';
+              if (r.status === 'Tentative') {
+                prefix = '? ';
+              } else if (r.status === 'No') {
+                pillClass = 'bg-red-950/50 text-red-300 border-red-500/40 line-through';
+              }
+              return `<button type="button" data-pick-name="${escapeHtml(r.name)}" title="Click to edit RSVP" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border transition-colors hover:border-lime-400 ${pillClass}">${prefix}${escapeHtml(r.name)}${guestTag}</button>`;
+            }).join('')
+          : '<span class="text-xs text-slate-500 italic">No RSVPs yet — be the first to sign up!</span>';
+
+        const statusBadge = evt.status === 'Tentative'
+          ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tentative</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30">Booked</span>';
+
+        const card = document.createElement('article');
+        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm';
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base sm:text-lg font-bold text-white">${escapeHtml(evt.title)}</h3>
+                ${statusBadge}
+              </div>
+              <p class="text-sm text-slate-300 mt-1">${escapeHtml(formatDate(evt.date))}</p>
+              <div class="flex flex-wrap items-center gap-3 mt-1">
+                <p class="text-sm text-slate-400">${escapeHtml(evt.location)}</p>
+                <a href="${buildCalUrl(evt.title, evt.date, evt.location)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-lime-300 hover:underline">+ Calendar</a>
+                <a href="${buildMapUrl(evt.location)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-300 hover:underline">Map</a>
+                <button type="button" data-action="show-qr" class="text-xs font-semibold text-pink-300 hover:underline">Donate QR</button>
+              </div>
+              ${(evt.additionalInfo || '').trim() ? `
+                <div class="mt-2">
+                  <button type="button" data-action="toggle-info" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">▶ Click here for additional information</button>
+                  <div data-info-box class="hidden mt-2 bg-slate-950 border border-slate-800 p-3 text-xs text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(evt.additionalInfo)}</div>
+                </div>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-start">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-200 border border-pink-500/50">${going.length} attending</span>
+              
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-xs font-semibold uppercase tracking-wider text-pink-400">Who's Coming (${entries.length})</p>
+              <span class="text-[11px] text-slate-500">Tap a name to edit RSVP</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+          </div>
+
+          <form class="flex flex-wrap gap-2 pt-1 mt-auto">
+            <input type="text" list="member-roster-list" value="${escapeHtml(myMemberName || '')}" placeholder="Pick or type your name..." aria-label="Name for ${escapeHtml(evt.title)}" class="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+            <select aria-label="RSVP Status" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400 shrink-0">
+              <option value="Yes">RSVP: Yes</option>
+              <option value="Tentative">RSVP: Tentative</option>
+              <option value="No">RSVP: Can't Go</option>
+            </select>
+            <button type="submit" class="px-3.5 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0 whitespace-nowrap">Save RSVP</button>
+          </form>
+        `;
+
+        const infoBtn = card.querySelector('[data-action="toggle-info"]');
+        if (infoBtn) {
+          infoBtn.addEventListener('click', () => {
+            const box = card.querySelector('[data-info-box]');
+            const closed = box.classList.toggle('hidden');
+            infoBtn.textContent = closed ? '▶ Click here for additional information' : '▼ Hide additional information';
+          });
+        }
+        const form = card.querySelector('form');
+        const input = card.querySelector('input');
+        const select = card.querySelector('select');
+
+        const qrBtn = card.querySelector('[data-action="show-qr"]');
+        if (qrBtn) qrBtn.addEventListener('click', () => {
+          document.getElementById('qr-modal-title').textContent = `Donate QR — ${evt.title}`;
+          document.getElementById('donate-qr-modal').classList.remove('hidden');
+        });
+        card.querySelectorAll('[data-pick-name]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            input.value = btn.dataset.pickName;
+            const found = entries.find((r) => r.name === btn.dataset.pickName);
+            if (found) select.value = found.status;
+            input.focus();
+          });
+        });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          upsertRsvp(evt.title, input.value, select.value);
+        });
+
+
+        targetParent.appendChild(card);
+      };
+
+      list.forEach((evt) => {
+        const gn = getGroupName(evt);
+        if (gn && groupCounts[gn] > 1) {
+          if (renderedGroups.has(gn)) return;
+          renderedGroups.add(gn);
+          const groupEvts = list.filter((x) => getGroupName(x) === gn);
+          const box = document.createElement('div');
+          box.className = 'bg-slate-950 border-2 border-pink-500/40 p-3 sm:p-4 space-y-3';
+          box.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-800">
+              <span class="px-2 py-0.5 text-[10px] font-bold bg-pink-500/20 text-pink-300 border border-pink-500/40 pixel-font">MULTI-DAY (${groupEvts.length} DAYS)</span>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(gn)}</h3>
+            </div>
+            <div class="space-y-3" data-group-cards></div>
+          `;
+          const gc = box.querySelector('[data-group-cards]');
+          groupEvts.forEach((ge) => buildMemberCard(ge, gc));
+          container.appendChild(box);
+        } else {
+          buildMemberCard(evt, container);
+        }
+      });
+    }
+
+    function renderComments() {
+      const select = document.getElementById('comment-event');
+      if (!select.options.length) {
+        select.innerHTML = APP_DATA.events.map((e) => `<option value="${escapeHtml(e.title)}">${escapeHtml(e.title)} (${escapeHtml(e.date || 'TBD')})</option>`).join('');
+      }
+      const list = document.getElementById('comments-list');
+      list.innerHTML = comments.length
+        ? comments.map((c) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-bold text-white">${escapeHtml(c.event)}</p>
+              <span class="text-xs text-lime-300 font-medium">${escapeHtml(c.author)}</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(c.text)}</p>
+          </div>
+        `).join('')
+        : '<p class="text-sm text-slate-500 italic">No event comments yet.</p>';
+    }
+
+    function renderRoster() {
+      const q = rosterSearch.toLowerCase();
+      const filtered = APP_DATA.members.filter((m) =>
+        !q || m.name.toLowerCase().includes(q) || m.town.toLowerCase().includes(q) || m.role.toLowerCase().includes(q) || (m.gear || '').toLowerCase().includes(q) || (m.specialty || '').toLowerCase().includes(q)
+      );
+      const sortBy = document.getElementById('roster-sort')?.value || 'last-asc';
+      const lastWord = (n) => {
+        const parts = String(n || '').trim().split(/\s+/);
+        return (parts[parts.length - 1] || '').toLowerCase();
+      };
+      filtered.sort((a, b) => {
+        const na = (a.name || '').trim();
+        const nb = (b.name || '').trim();
+        if (sortBy === 'last-asc') return lastWord(na).localeCompare(lastWord(nb)) || na.localeCompare(nb);
+        if (sortBy === 'last-desc') return lastWord(nb).localeCompare(lastWord(na)) || nb.localeCompare(na);
+        if (sortBy === 'first-asc') return na.localeCompare(nb);
+        if (sortBy === 'role-asc') return (a.role || '').localeCompare(b.role || '') || lastWord(na).localeCompare(lastWord(nb));
+        if (sortBy === 'town-asc') return (a.town || '').localeCompare(b.town || '') || lastWord(na).localeCompare(lastWord(nb));
+        return 0;
+      });
+      const grid = document.getElementById('roster-grid');
+      grid.innerHTML = '';
+      filtered.forEach((m) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-lime-400/50 rounded-xl px-4 py-3 flex items-center justify-between gap-3 transition-colors';
+        const curYr = String(new Date().getFullYear() || 2026);
+        const ach = parseAchievements(m.achievements, curYr);
+        const duesStr = String(m.duesPaid || '').trim().toLowerCase();
+        const isDuesPaid = duesStr.includes(String(curYr)) || (String(curYr) === '2026' && ['yes', 'true', 'paid'].some((v) => duesStr.includes(v)));
+        const isExempt = /family|friend/i.test(m.role || '');
+        btn.innerHTML = `
+          <div class="space-y-1">
+            <p class="text-sm font-semibold text-white">${escapeHtml(m.name)}</p>
+            <p class="text-xs text-slate-400">${escapeHtml(m.role)}</p>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${ach.patch ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : 'bg-slate-950 text-slate-500 border-slate-800'}">${ach.patch ? '✓' : '—'} Member Patch</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${ach.giveBack ? 'bg-sky-400/15 text-sky-300 border-sky-400/30' : 'bg-slate-950 text-slate-500 border-slate-800'}">${ach.giveBack ? '✓' : '—'} Give Back Patch</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${ach.chevron ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-slate-950 text-slate-500 border-slate-800'}">${ach.chevron ? '✓' : '—'} ${curYr} Chevron</span>
+              ${!isExempt && !isDuesExempt(m) ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${isDuesPaid ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">${isDuesPaid ? '✓ ' + curYr + ' Dues Paid' : curYr + ' Dues Outstanding'}</span>${!isDuesPaid ? `<a href="https://www.maghostbusters.com/donate" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-300 border border-sky-400/50">Pay $100 Dues →</a>` : ''}` : ''}
+            </div>
+          </div>
+          <span class="text-xs font-medium text-slate-300 bg-slate-800 px-2.5 py-1 rounded-full shrink-0">${escapeHtml(m.town)}</span>
+        `;
+        btn.addEventListener('click', () => openMemberModal(m));
+        grid.appendChild(btn);
+      });
+    }
+
+
+    const CONTACT_OVERRIDES_KEY = 'magb_member_contacts_v1';
+    function applyContactOverrides() {
+      const ov = loadJson(CONTACT_OVERRIDES_KEY, {});
+      (APP_DATA.members || []).forEach((m) => {
+        const patch = ov[m.name];
+        if (patch) Object.assign(m, patch);
+      });
+    }
+    applyContactOverrides();
+
+    let activeModalMember = null;
+    function openMemberModal(m) {
+      activeModalMember = m;
+      document.getElementById('member-modal-details').classList.remove('hidden');
+      document.getElementById('member-modal-edit-bar').classList.remove('hidden');
+      document.getElementById('member-contact-form').classList.add('hidden');
+      document.getElementById('member-modal-name').textContent = m.name;
+      document.getElementById('member-modal-role').textContent = `${m.role} • ${m.town}`;
+      const rows = [
+        { label: 'Phone', value: m.phone ? `<a href="tel:${escapeHtml(m.phone)}" class="text-lime-300 hover:underline">${escapeHtml(m.phone)}</a>` : '<span class="text-slate-500">Not listed</span>' },
+        { label: 'Email', value: m.email ? `<a href="mailto:${escapeHtml(m.email)}" class="text-lime-300 hover:underline break-all">${escapeHtml(m.email)}</a>` : '<span class="text-slate-500">Not listed</span>' },
+        { label: 'Discord', value: escapeHtml(m.discord || 'Not listed') },
+        { label: 'Year Joined', value: escapeHtml(m.yearJoined || 'Not listed') },
+        { label: 'Patch Name', value: escapeHtml(m.patch || 'Not listed') },
+        { label: 'Member Patch', value: parseAchievements(m.achievements).patch ? '<span class="text-lime-300 font-semibold">✓ Officially Received</span>' : '<span class="text-slate-500">Not yet earned</span>' },
+        { label: 'Give Back Patch', value: parseAchievements(m.achievements).giveBack ? '<span class="text-sky-300 font-semibold">✓ Officially Received</span>' : '<span class="text-slate-500">Not yet earned</span>' },
+        { label: 'Charity Chevron', value: parseAchievements(m.achievements).chevron ? '<span class="text-amber-300 font-semibold">✓ Officially Received</span>' : '<span class="text-slate-500">Not yet earned</span>' },
+        { label: 'Specialty', value: escapeHtml(m.specialty || 'Team Member') },
+        { label: 'Gear & Pack', value: escapeHtml(m.gear || 'Not listed') }
+      ];
+      document.getElementById('member-modal-details').innerHTML = rows.map((r) => `
+        <div class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">${r.label}</span>
+          <span class="text-xs font-medium text-white text-right">${r.value}</span>
+        </div>
+      `).join('');
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-close-member-modal').addEventListener('click', () => {
+      document.getElementById('member-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-edit-member-contact').addEventListener('click', () => {
+      if (!activeModalMember) return;
+      const m = activeModalMember;
+      const parts = (m.town || '').split(',').map((s) => s.trim());
+      document.getElementById('mc-phone').value = m.phone || '';
+      document.getElementById('mc-email').value = m.email || '';
+      document.getElementById('mc-discord').value = m.discord || '';
+      document.getElementById('mc-year-joined').value = m.yearJoined || '';
+      document.getElementById('mc-street').value = m.street || '';
+      document.getElementById('mc-city').value = m.city || (parts[0] && parts[0] !== 'MA' ? parts[0] : '');
+      document.getElementById('mc-state').value = m.state || parts[1] || 'MA';
+      document.getElementById('mc-zip').value = m.zip || '';
+      document.getElementById('mc-patch').value = m.patch || '';
+      document.getElementById('mc-gear').value = m.gear || '';
+      document.getElementById('mc-specialty').value = m.specialty || '';
+      document.getElementById('member-modal-details').classList.add('hidden');
+      document.getElementById('member-modal-edit-bar').classList.add('hidden');
+      document.getElementById('member-contact-form').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-member-contact').addEventListener('click', () => {
+      document.getElementById('member-contact-form').classList.add('hidden');
+      document.getElementById('member-modal-details').classList.remove('hidden');
+      document.getElementById('member-modal-edit-bar').classList.remove('hidden');
+    });
+
+    document.getElementById('member-contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeModalMember) return;
+      const m = activeModalMember;
+      const phone = document.getElementById('mc-phone').value.trim();
+      const email = document.getElementById('mc-email').value.trim();
+      const discord = document.getElementById('mc-discord').value.trim();
+      const yearJoined = document.getElementById('mc-year-joined').value.trim();
+      const street = document.getElementById('mc-street').value.trim();
+      const city = document.getElementById('mc-city').value.trim();
+      const stateVal = document.getElementById('mc-state').value.trim() || 'MA';
+      const zip = document.getElementById('mc-zip').value.trim();
+      const patch = document.getElementById('mc-patch').value.trim();
+      const gear = document.getElementById('mc-gear').value.trim();
+      const specialty = document.getElementById('mc-specialty').value.trim();
+      const town = [city, stateVal].filter(Boolean).join(', ') || 'MA';
+
+      postMemberAction({
+        action: 'updateMemberContact',
+        memberName: m.name,
+        phone, email, discord, yearJoined, street, city, state: stateVal, zip, patch, gear, specialty
+      });
+      showToast(`Profile update for ${m.name} submitted for officer approval!`);
+      document.getElementById('member-modal').classList.add('hidden');
+    });
+
+        function isDuesExempt(m) {
+      const s = `${(m && m['Membership']) || ''} ${(m && m['Operational Role']) || ''} ${(m && m.membership) || ''} ${(m && m.role) || ''}`.toLowerCase();
+      return s.includes('family') || s.includes('friend');
+    }
+    function parseAchievements(val, year = String(new Date().getFullYear() || 2026)) {
+      const str = String(val || '').toLowerCase();
+      const y = String(year || CURRENT_YEAR);
+      const hasYearChevron = new RegExp('chevron\\s*' + y + '\\b').test(str);
+      const hasLegacyChevron = y === '2026' && str.includes('chevron') && !/chevron\s*20\d{2}/.test(str);
+      return { patch: /\b(yes|patch)\b/i.test(str),
+        giveBack: /give\s*back/i.test(str), chevron: hasYearChevron || hasLegacyChevron };
+    }
+
+
+    function renderProjects() {
+      const q = (document.getElementById('proj-search').value || '').trim().toLowerCase();
+      let list = projectsData.filter((p) => {
+        if (projFilter === 'help' && !(p['Help Wanted'] || '').toLowerCase().includes('yes')) return false;
+        if (!q) return true;
+        return (p['Task'] || '').toLowerCase().includes(q) ||
+               (p['Description'] || '').toLowerCase().includes(q) ||
+               (p['Owner'] || '').toLowerCase().includes(q) ||
+               (p['Volunteers'] || '').toLowerCase().includes(q) ||
+               (p['Help Details'] || '').toLowerCase().includes(q);
+      });
+
+      const hideDone = document.getElementById('proj-hide-done').checked;
+      const sortBy = document.getElementById('proj-sort').value;
+      const prioRank = { 'TOP PRIORITY': 1, "I'm working here!": 2, "It's on the list": 3, 'I had a dream...': 4, 'Yay, Complete!': 5 };
+      list = list.filter((p) => !hideDone || !['completed', 'yay, complete!'].includes((p['Status'] || '').toLowerCase()) && (p['Priority'] || '').toLowerCase() !== 'yay, complete!');
+      list.sort((a, b) => {
+        if (sortBy === 'priority') return (prioRank[a['Priority']] || 9) - (prioRank[b['Priority']] || 9);
+        if (sortBy === 'status') return (a['Status'] || '').localeCompare(b['Status'] || '');
+        if (sortBy === 'due') return (a['Due Date'] || '9999-99-99').localeCompare(b['Due Date'] || '9999-99-99');
+        return (a['Task'] || '').localeCompare(b['Task'] || '');
+      });
+      const container = document.getElementById('projects-list');
+      container.innerHTML = '';
+      list.forEach((p) => {
+        const needsHelp = (p['Help Wanted'] || '').toLowerCase().includes('yes');
+        const isDone = (p['Status'] || '').toLowerCase() === 'completed';
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 border border-slate-800 p-4 space-y-3';
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm sm:text-base font-bold text-white">${escapeHtml(p['Task'])}</h3>
+                <span class="px-2 py-0.5 text-[10px] font-bold border ${p['Priority'] === 'TOP PRIORITY' ? 'bg-red-500/20 text-red-300 border-red-500/50' : 'bg-slate-800 text-slate-300 border-slate-700'}">${escapeHtml(p['Priority'])}</span>
+                <span class="px-2 py-0.5 text-[10px] font-semibold border ${isDone ? 'bg-lime-400/20 text-lime-300 border-lime-400/40' : 'bg-slate-800 text-sky-300 border-slate-700'}">Build: ${escapeHtml(p['Status'])}</span>
+                ${needsHelp ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-pink-500/20 text-pink-300 border border-pink-500/50">Needs Help!</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Owner: <strong class="text-slate-200">${escapeHtml(p['Owner'] || 'Unassigned')}</strong>${p['Location'] ? ' • Location: ' + escapeHtml(p['Location']) : ''}${p['Due Date'] ? ' • Due: ' + escapeHtml(p['Due Date']) : ''}</p>
+            </div>
+          </div>
+          ${p['Description'] ? `<p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(p['Description'])}</p>` : ''}
+          ${p['Help Details'] ? `<p class="text-xs text-pink-300 bg-pink-950/30 border border-pink-500/30 px-3 py-2"><strong>Help needed:</strong> ${escapeHtml(p['Help Details'])}</p>` : ''}
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+            <p class="text-xs text-slate-400">Volunteers: <span class="text-lime-300">${escapeHtml(p['Volunteers'] || 'None yet')}</span></p>
+            <form class="flex flex-wrap gap-2">
+              <input type="text" list="member-roster-list" placeholder="Your name to help..." class="w-44 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+              <button type="submit" class="px-3 py-1.5 bg-pink-500 hover:bg-pink-400 text-slate-950 font-bold text-xs">Offer Help</button>
+            </form>
+          </div>
+        `;
+        card.querySelector('form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = card.querySelector('form input');
+          const name = inp.value.trim();
+          if (!name) { showToast('Enter your name to offer help.', true); return; }
+          const cur = (p['Volunteers'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+          if (!cur.some((v) => v.toLowerCase() === name.toLowerCase())) {
+            const proposed = Object.assign({}, p, { Volunteers: cur.concat([name]).join(', ') });
+            postMemberAction({ action: 'upsertProject', rowIndex: p._row, project: proposed });
+            inp.value = '';
+            showToast(`Thanks ${name}! Volunteer request for "${p['Task']}" submitted for officer approval!`);
+          } else {
+            showToast(`${name} is already volunteering on this project.`, true);
+          }
+        });
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('proj-filter-all').addEventListener('click', () => {
+      projFilter = 'all';
+      document.getElementById('proj-filter-all').className = 'px-3 py-1.5 text-xs font-semibold bg-slate-800 text-white';
+      document.getElementById('proj-filter-help').className = 'px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-pink-300';
+      renderProjects();
+    });
+    document.getElementById('proj-filter-help').addEventListener('click', () => {
+      projFilter = 'help';
+      document.getElementById('proj-filter-help').className = 'px-3 py-1.5 text-xs font-semibold bg-pink-500/20 text-pink-300';
+      document.getElementById('proj-filter-all').className = 'px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white';
+      renderProjects();
+    });
+    document.getElementById('proj-search').addEventListener('input', renderProjects);
+    document.getElementById('proj-hide-done').addEventListener('change', renderProjects);
+    document.getElementById('proj-sort').addEventListener('change', renderProjects);
+
+    document.getElementById('btn-add-project').addEventListener('click', () => {
+      document.getElementById('pm-priority').innerHTML = PROJ_SEED.priorities.map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+      document.getElementById('pm-status').innerHTML = PROJ_SEED.statuses.map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+      document.getElementById('pm-help').innerHTML = PROJ_SEED.helpOpts.map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+      document.getElementById('project-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-proj-modal').addEventListener('click', () => document.getElementById('project-modal').classList.add('hidden'));
+    document.getElementById('btn-cancel-proj-modal').addEventListener('click', () => document.getElementById('project-modal').classList.add('hidden'));
+    document.getElementById('project-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newP = {
+        Priority: document.getElementById('pm-priority').value,
+        Task: document.getElementById('pm-task').value.trim(),
+        Description: document.getElementById('pm-desc').value.trim(),
+        Status: document.getElementById('pm-status').value,
+        Location: document.getElementById('pm-location').value.trim(),
+        Owner: document.getElementById('pm-owner').value.trim(),
+        Volunteers: '',
+        'Help Wanted': document.getElementById('pm-help').value,
+        'Help Details': document.getElementById('pm-help-desc').value.trim(),
+        'Due Date': document.getElementById('pm-due').value,
+        'Projected Launch': '',
+        Notes: '',
+        'Support Files': ''
+      };
+      if (!newP.Task) return;
+      postMemberAction({ action: 'upsertProject', rowIndex: null, project: newP });
+      e.target.reset();
+      document.getElementById('project-modal').classList.add('hidden');
+      showToast(`Project "${newP.Task}" submitted for officer approval!`);
+    });
+
+    function isRosterMember(name) {
+      const target = String(name || '').trim().toLowerCase();
+      if (!target) return false;
+      return (APP_DATA.memberNames || []).some((n) => String(n || '').trim().toLowerCase() === target) ||
+             (APP_DATA.roster || []).some((m) => String(m.name || '').trim().toLowerCase() === target);
+    }
+
+    function formatDate(iso) {
+      const s = String(iso || '').trim();
+      if (!s) return 'Date TBD';
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return s;
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function buildCalUrl(title, isoDate, location) {
+      const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const ymd = m ? (m[1] + m[2] + m[3]) : '';
+      let dates = '';
+      if (ymd && m) {
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1);
+        const end = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        dates = `&dates=${ymd}/${end}`;
+      }
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title || 'MAGB Event')}${dates}&location=${encodeURIComponent(location || '')}`;
+    }
+
+    function buildMapUrl(location) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location || '')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    const MY_NAME_KEY = 'magb_my_name_v1';
+    let myMemberName = '';
+    try { myMemberName = localStorage.getItem(MY_NAME_KEY) || ''; } catch (e) {}
+    function setRememberedMemberName(name) {
+      myMemberName = String(name || '').trim();
+      try { localStorage.setItem(MY_NAME_KEY, myMemberName); } catch (e) {}
+      const mnInp = document.getElementById('my-member-name');
+      if (mnInp && mnInp.value !== myMemberName) mnInp.value = myMemberName;
+      const cAuth = document.getElementById('comment-author');
+      if (cAuth && !cAuth.value && myMemberName) cAuth.value = myMemberName;
+    }
+    const myNameInp = document.getElementById('my-member-name');
+    if (myNameInp) {
+      myNameInp.value = myMemberName;
+      myNameInp.addEventListener('change', (e) => { setRememberedMemberName(e.target.value); renderEvents(); renderProjects(); });
+    }
+    if (myMemberName) {
+      const cAuth = document.getElementById('comment-author');
+      if (cAuth && !cAuth.value) cAuth.value = myMemberName;
+    }
+    document.getElementById('btn-close-qr').addEventListener('click', () => document.getElementById('donate-qr-modal').classList.add('hidden'));
+
+    function setEventFilterBtn(mode) {
+      eventFilter = mode;
+      const map = { 'upcoming': 'filter-upcoming', 'all': 'filter-all', 'my-rsvps': 'filter-my-rsvps', 'needs-crew': 'filter-needs-crew' };
+      Object.entries(map).forEach(([k, id]) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.className = (k === mode)
+          ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white'
+          : 'px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-white';
+      });
+      if (mode === 'my-rsvps' && !myMemberName) showToast('Enter your name in "My Name" to filter your RSVPs!');
+      renderEvents();
+    }
+    document.getElementById('filter-upcoming').addEventListener('click', () => setEventFilterBtn('upcoming'));
+    document.getElementById('filter-all').addEventListener('click', () => setEventFilterBtn('all'));
+    document.getElementById('filter-my-rsvps').addEventListener('click', () => setEventFilterBtn('my-rsvps'));
+    document.getElementById('filter-needs-crew').addEventListener('click', () => setEventFilterBtn('needs-crew'));
+
+    document.getElementById('event-year-select').addEventListener('change', (e) => { eventYear = e.target.value; renderEvents(); });
+    document.getElementById('event-sort-select')?.addEventListener('change', renderEvents);
+    document.getElementById('event-search').addEventListener('input', (e) => {
+      eventSearch = e.target.value.trim();
+      renderEvents();
+    });
+
+    document.getElementById('roster-sort').addEventListener('change', renderRoster);
+    document.getElementById('roster-search').addEventListener('input', (e) => {
+      rosterSearch = e.target.value.trim();
+      renderRoster();
+    });
+    document.getElementById('docs-search').addEventListener('input', renderDocs);
+
+    document.getElementById('comment-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const event = document.getElementById('comment-event').value;
+      const author = document.getElementById('comment-author').value.trim();
+      const text = document.getElementById('comment-text').value.trim();
+      if (!event || !author || !text) return;
+      postMemberAction({ action: 'comment', eventName: event, author, text });
+      document.getElementById('comment-text').value = '';
+      showToast(`Comment on ${event} submitted for officer approval!`);
+    });
+
+    const THEME_KEY = 'magb_theme_v1';
+    const SFX_KEY = 'magb_sfx_v1';
+    const GLITCH_KEY = 'magb_glitch_v1';
+    const LANG_KEY = 'magb_lang_v1';
+    let glitchEnabled = true;
+    try {
+      const savedSfx = localStorage.getItem(SFX_KEY);
+      if (savedSfx !== null) sfxEnabled = savedSfx === '1';
+      const savedGlitch = localStorage.getItem(GLITCH_KEY);
+      if (savedGlitch !== null) glitchEnabled = savedGlitch === '1';
+    } catch (e) {}
+
+    function applyTheme(mode) {
+      const norm = mode === 'hardcore' ? 'synthwave' : mode;
+      const valid = ['default', 'nostromo', 'synthwave'];
+      const m = valid.includes(norm) ? norm : 'default';
+      document.body.classList.remove('light-mode', 'synthwave-hardcore-mode');
+      document.body.classList.toggle('nostromo-mode', m === 'nostromo');
+      document.body.classList.toggle('synthwave-mode', m === 'synthwave');
+      const defBtn = document.getElementById('btn-theme-default');
+      const nostromoBtn = document.getElementById('btn-theme-nostromo');
+      const synthBtn = document.getElementById('btn-theme-synthwave');
+      const activeCls = 'px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950';
+      const idleCls = 'px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200';
+      if (defBtn) defBtn.className = m === 'default' ? activeCls : idleCls;
+      if (nostromoBtn) nostromoBtn.className = m === 'nostromo' ? activeCls : idleCls;
+      if (synthBtn) synthBtn.className = m === 'synthwave' ? activeCls : idleCls;
+      try { localStorage.setItem(THEME_KEY, m); } catch (e) {}
+    }
+
+    function updateSfxButton() {
+      const btn = document.getElementById('btn-toggle-sfx');
+      if (!btn) return;
+      btn.textContent = sfxEnabled ? 'ON' : 'OFF';
+      btn.className = sfxEnabled
+        ? 'px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-lime-400 text-slate-950 font-bold'
+        : 'px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-slate-800 text-slate-300 font-bold';
+    }
+
+    function updateGlitchButton() {
+      const btn = document.getElementById('btn-toggle-glitch');
+      if (!btn) return;
+      btn.textContent = glitchEnabled ? 'ON' : 'OFF';
+      btn.className = glitchEnabled
+        ? 'px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-lime-400 text-slate-950 font-bold'
+        : 'px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-slate-800 text-slate-300 font-bold';
+    }
+
+    const SUMERIAN_MAP = {
+      'Events & RSVP': 'GOZER-GIG & ZUUL',
+      'Event Comments': 'SHANDOR-SCRIBE',
+      'Members': 'CLORTHO-CLAN',
+      'Projects': 'TEMPLE-BUILDS',
+      'Docs': 'CUNEIFORM-DOCS',
+      'Settings': 'KEYMASTER',
+      'Sync Setup': 'GATEKEEPER',
+      'Upcoming': 'COMING-REIGN',
+      'All Events': 'ALL-EPOCHS',
+      'Quick Links:': 'PORTALS:',
+      'MAGB Site': 'TEMPLE-SITE',
+      'Donate': 'OFFERINGS',
+      'Merch Store': 'RELIC-BAZAAR',
+      'Save RSVP': 'SEAL-OATH',
+      'Member Events, RSVPs & Dispatch Board': 'SUMERIAN TABLET OF ZUUL & DISPATCH',
+      'Needs Help!': 'SUMMON-AID!',
+      'Hide Completed': 'SEAL-PAST-AGES',
+      '+ Add Project': '+ CARVE-TABLET'
+    };
+    const SUMER_SYL = ['DINGIR', 'ZUUL', 'GOZER', 'KUR', 'ENLIL', 'UR', 'GAL', 'NAM', 'SHANDOR', 'CLORTHO', 'KI', 'ME', 'GISH', 'NIBIRU'];
+    function toFauxSumerian(txt) {
+      const t = txt.trim();
+      if (!t) return txt;
+      if (SUMERIAN_MAP[t]) return SUMERIAN_MAP[t];
+      return t.split(/\s+/).map((w, i) => {
+        let h = i * 7;
+        for (let c = 0; c < w.length; c++) h = (h * 31 + w.charCodeAt(c)) >>> 0;
+        return SUMER_SYL[h % SUMER_SYL.length] + '-' + SUMER_SYL[(h >>> 3) % SUMER_SYL.length];
+      }).join(' ');
+    }
+
+    let currentLang = 'en';
+    function applyLanguage(lang) {
+      currentLang = lang === 'sumerian' ? 'sumerian' : 'en';
+      const enBtn = document.getElementById('btn-lang-en');
+      const sumBtn = document.getElementById('btn-lang-sumerian');
+      if (enBtn && sumBtn) {
+        enBtn.className = currentLang === 'en'
+          ? 'px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950'
+          : 'px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200';
+        sumBtn.className = currentLang === 'sumerian'
+          ? 'px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950'
+          : 'px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200';
+      }
+      try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const p = node.parentElement;
+        if (!p || p.closest('script, style, noscript, [data-no-sumerian]')) continue;
+        if (node._origText === undefined) {
+          if (!node.nodeValue || !node.nodeValue.trim()) continue;
+          node._origText = node.nodeValue;
+        }
+        node.nodeValue = currentLang === 'sumerian' ? toFauxSumerian(node._origText) : node._origText;
+      }
+    }
+
+    try { applyTheme(localStorage.getItem(THEME_KEY) || 'default'); } catch (e) { applyTheme('default'); }
+    updateSfxButton();
+    updateGlitchButton();
+    try { applyLanguage(localStorage.getItem(LANG_KEY) || 'en'); } catch (e) {}
+
+    document.getElementById('btn-open-settings').addEventListener('click', () => {
+      updateSfxButton();
+      updateGlitchButton();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-open-guide').addEventListener('click', () => {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('guide-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-guide').addEventListener('click', () => {
+      document.getElementById('guide-modal').classList.add('hidden');
+    });
+    document.getElementById('settings-modal').addEventListener('click', (e) => { if (e.target && e.target.id === 'settings-modal') document.getElementById('settings-modal').classList.add('hidden'); });
+    document.getElementById('btn-close-settings').addEventListener('click', () => {
+      document.getElementById('settings-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      try { localStorage.setItem(SFX_KEY, sfxEnabled ? '1' : '0'); } catch (e) {}
+      updateSfxButton();
+      if (sfxEnabled) play8BitBeep(784, 0.08);
+    });
+    document.getElementById('btn-toggle-glitch').addEventListener('click', () => {
+      glitchEnabled = !glitchEnabled;
+      try { localStorage.setItem(GLITCH_KEY, glitchEnabled ? '1' : '0'); } catch (e) {}
+      updateGlitchButton();
+      if (sfxEnabled) play8BitBeep(glitchEnabled ? 880 : 440, 0.08);
+    });
+    document.getElementById('btn-theme-default').addEventListener('click', () => applyTheme('default'));
+    document.getElementById('btn-theme-nostromo').addEventListener('click', () => applyTheme('nostromo'));
+    document.getElementById('btn-theme-synthwave')?.addEventListener('click', () => applyTheme('synthwave'));
+    const langEnBtn = document.getElementById('btn-lang-en');
+    const langSumBtn = document.getElementById('btn-lang-sumerian');
+    if (langEnBtn) langEnBtn.addEventListener('click', () => applyLanguage('en'));
+    if (langSumBtn) langSumBtn.addEventListener('click', () => applyLanguage('sumerian'));
+
+    document.getElementById('member-roster-list').innerHTML = APP_DATA.memberNames
+      .map((n) => `<option value="${escapeHtml(n)}"></option>`)
+      .join('');
+
+    render();
+    if (syncUrl) { updateSyncButtonVisibility(); syncFromSheet(false); }
+  
+    (function wirePasscodeGate() {
+      const form = document.getElementById('passcode-form');
+      const input = document.getElementById('passcode-input');
+      if (form && input) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const code = (input.value || '').trim();
+          if (!code) return;
+          memberPasscode = code;
+          const btn = document.getElementById('btn-unlock-member');
+          if (btn) btn.textContent = 'Checking...';
+          await syncFromSheet(false);
+          if (btn) btn.textContent = 'Unlock Crew Hub';
+        });
+      }
+      const lockBtn = document.getElementById('btn-lock-member');
+      if (lockBtn) {
+        lockBtn.addEventListener('click', () => {
+          memberPasscode = '';
+          try {
+            localStorage.removeItem(PASSCODE_STORAGE_KEY);
+            localStorage.removeItem(EVENTS_KEY);
+            localStorage.removeItem(MEMBERS_KEY);
+          } catch (e) {}
+          APP_DATA.events = []; APP_DATA.members = []; APP_DATA.memberNames = [];
+          const sm = document.getElementById('settings-modal');
+          if (sm) sm.classList.add('hidden');
+          if (input) input.value = '';
+          render();
+          showPasscodeGate();
+        });
+      }
+      if (!memberPasscode) showPasscodeGate();
+    })();
+
+    const POLLS_KEY = 'magb_polls_v1';
+    let pollsData = loadJson(POLLS_KEY, []);
+
+    function updatePollsBadge() {
+      const openCount = (pollsData || []).filter((p) => String(p['Status'] || 'Open').trim().toLowerCase() !== 'closed').length;
+      const badge = document.getElementById('nav-polls-badge');
+      if (badge) {
+        badge.textContent = String(openCount);
+        badge.classList.toggle('hidden', openCount === 0);
+      }
+    }
+
+    function renderPolls() {
+      const voterInp = document.getElementById('poll-voter-name');
+      if (voterInp && !voterInp.value && myMemberName) voterInp.value = myMemberName;
+      const listEl = document.getElementById('polls-list');
+      if (!listEl) return;
+      const sorted = [...(pollsData || [])].sort((a, b) => {
+        const ca = String(a['Status'] || 'Open').toLowerCase() === 'closed' ? 1 : 0;
+        const cb = String(b['Status'] || 'Open').toLowerCase() === 'closed' ? 1 : 0;
+        if (ca !== cb) return ca - cb;
+        return String(b['Created Date'] || '').localeCompare(String(a['Created Date'] || ''));
+      });
+      listEl.innerHTML = '';
+      if (!sorted.length) {
+        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No crew votes posted right now.</div>';
+        return;
+      }
+      const parseNames = (raw) => String(raw || '').split(',').map((x) => x.trim()).filter(Boolean);
+      const curName = String((voterInp ? voterInp.value : myMemberName) || '').trim().toLowerCase();
+
+      sorted.forEach((p) => {
+        const isClosed = String(p['Status'] || 'Open').trim().toLowerCase() === 'closed';
+        const yeas = parseNames(p['Yea']);
+        const nays = parseNames(p['Nay']);
+        const myYea = curName && yeas.some((n) => n.toLowerCase() === curName);
+        const myNay = curName && nays.some((n) => n.toLowerCase() === curName);
+        const total = yeas.length + nays.length;
+        const yeaPct = total > 0 ? Math.round((yeas.length / total) * 100) : 0;
+
+        const card = document.createElement('article');
+        card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm font-bold text-white">${escapeHtml(p['Question'] || 'Crew Vote')}</p>
+              <span class="px-2 py-0.5 text-[10px] font-bold border rounded shrink-0 ${isClosed ? 'bg-slate-800 text-slate-300 border-slate-700' : 'bg-lime-400/15 text-lime-300 border-lime-400/40'}">${isClosed ? 'Closed' : 'Open'}</span>
+            </div>
+            ${p['Notes'] ? `<p class="text-xs text-slate-400">${escapeHtml(p['Notes'])}</p>` : ''}
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-lime-300">👍 Yea: ${yeas.length}</span>
+                <span class="text-slate-400 font-normal">${total} voted</span>
+                <span class="text-red-300">👎 Nay: ${nays.length}</span>
+              </div>
+              <div class="w-full h-2 bg-red-950/60 rounded-full overflow-hidden border border-slate-800">
+                <div class="h-full bg-lime-400" style="width:${yeaPct}%"></div>
+              </div>
+            </div>
+            <div class="space-y-1 text-[11px]">
+              ${yeas.length ? `<div class="flex flex-wrap gap-1"><span class="text-lime-300 font-semibold mr-1">Yea:</span>${yeas.map((n) => `<span class="px-1.5 py-0.5 bg-lime-400/15 text-lime-200 border border-lime-400/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+              ${nays.length ? `<div class="flex flex-wrap gap-1"><span class="text-red-300 font-semibold mr-1">Nay:</span>${nays.map((n) => `<span class="px-1.5 py-0.5 bg-red-500/15 text-red-200 border border-red-500/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
+            <button type="button" data-vote="yea" ${isClosed ? 'disabled' : ''} class="px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${myYea ? 'bg-lime-400 text-slate-950 border-lime-300' : 'bg-slate-800 hover:bg-lime-400/20 text-lime-300 border-slate-700'} disabled:opacity-40">👍 Yea${myYea ? ' ✓' : ''}</button>
+            <button type="button" data-vote="nay" ${isClosed ? 'disabled' : ''} class="px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${myNay ? 'bg-red-500 text-white border-red-400' : 'bg-slate-800 hover:bg-red-500/20 text-red-300 border-slate-700'} disabled:opacity-40">👎 Nay${myNay ? ' ✓' : ''}</button>
+          </div>
+        `;
+        card.querySelectorAll('[data-vote]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (isClosed) return;
+            const voter = (document.getElementById('poll-voter-name')?.value || myMemberName || '').trim();
+            if (!voter) { showToast('Enter your name first!', true); document.getElementById('poll-voter-name')?.focus(); return; }
+            myMemberName = voter;
+            try { localStorage.setItem(MY_NAME_KEY, voter); } catch (e) {}
+            const vote = btn.dataset.vote;
+            postMemberAction({ action: 'castPollVote', pollId: p['Poll ID'] || '', rowIndex: p._row || null, memberName: voter, vote });
+            showToast(`${vote.toUpperCase()} vote for ${voter} submitted for officer approval!`);
+          });
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('poll-voter-name')?.addEventListener('input', renderPolls);
+
+    function updateOfflineBanner() {
+      const b = document.getElementById('offline-banner');
+      if (b) b.classList.toggle('hidden', navigator.onLine);
+    }
+    window.addEventListener('online', () => { updateOfflineBanner(); if (memberPasscode) syncFromSheet(false); });
+    window.addEventListener('offline', updateOfflineBanner);
+    updateOfflineBanner();
+
+</script>
+</body>
+</html>
