@@ -698,6 +698,36 @@
       box-shadow: 0 -4px 20px rgba(56, 189, 248, 0.3) !important;
     }
 
+
+    /* Cross-skin readable dropdowns (<select> & <option>) */
+    select {
+      color-scheme: dark;
+      background-color: #0f172a;
+    }
+    select option, select optgroup {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+    }
+    body.nostromo-mode select {
+      color-scheme: dark;
+      background-color: #030705 !important;
+      color: #d6ffe2 !important;
+    }
+    body.nostromo-mode select option,
+    body.nostromo-mode select optgroup {
+      background-color: #030705 !important;
+      color: #d6ffe2 !important;
+    }
+    body.synthwave-mode select {
+      color-scheme: dark;
+      background-color: #140832 !important;
+      color: #fde047 !important;
+    }
+    body.synthwave-mode select option,
+    body.synthwave-mode select optgroup {
+      background-color: #140832 !important;
+      color: #f8fafc !important;
+    }
   </style>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
@@ -901,6 +931,13 @@
           </select>
           <input id="roster-search" type="search" placeholder="Search members or towns..." aria-label="Search members" class="w-full sm:w-56 bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
         </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5 border-b border-slate-800 pb-2">
+        <button type="button" data-roster-sub="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">All Members</button>
+        <button type="button" data-roster-sub="executives" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Executives</button>
+        <button type="button" data-roster-sub="crew" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Members</button>
+        <button type="button" data-roster-sub="family" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Family</button>
+        <button type="button" data-roster-sub="friends" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Friends</button>
       </div>
       <div id="roster-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
@@ -2042,9 +2079,32 @@ function doPost(e) {
         : '<p class="text-sm text-slate-500 italic">No event comments yet.</p>';
     }
 
+    let rosterSubTab = 'all';
+    function switchRosterSubTab(sub) {
+      rosterSubTab = sub;
+      document.querySelectorAll('[data-roster-sub]').forEach((b) => {
+        const active = b.dataset.rosterSub === sub;
+        b.className = active
+          ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950'
+          : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+      });
+      renderRoster();
+    }
+    document.querySelectorAll('[data-roster-sub]').forEach((b) => {
+      b.addEventListener('click', () => switchRosterSubTab(b.dataset.rosterSub));
+    });
+
     function renderRoster() {
       const q = rosterSearch.toLowerCase();
-      const filtered = APP_DATA.members.filter((m) =>
+      const filtered = APP_DATA.members.filter((m) => {
+        const memship = (m.membership || '').trim().toLowerCase();
+        const opRole = (m.role || '').trim().toLowerCase();
+        if (rosterSubTab === 'executives') return memship === 'executive' || /executive|treasurer|president|cto|coordinator/.test(opRole);
+        if (rosterSubTab === 'crew') return opRole === 'member' || memship === 'member';
+        if (rosterSubTab === 'family') return memship === 'family' || opRole === 'family member';
+        if (rosterSubTab === 'friends') return memship === 'friends' || opRole === 'friend of magb';
+        return true;
+      }).filter((m) =>
         !q ||
         (m.name || '').toLowerCase().includes(q) ||
         (m.town || m.city || '').toLowerCase().includes(q) ||
