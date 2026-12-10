@@ -2045,7 +2045,15 @@ function doPost(e) {
     function renderRoster() {
       const q = rosterSearch.toLowerCase();
       const filtered = APP_DATA.members.filter((m) =>
-        !q || m.name.toLowerCase().includes(q) || m.town.toLowerCase().includes(q) || m.role.toLowerCase().includes(q) || (m.gear || '').toLowerCase().includes(q) || (m.specialty || '').toLowerCase().includes(q)
+        !q ||
+        (m.name || '').toLowerCase().includes(q) ||
+        (m.town || m.city || '').toLowerCase().includes(q) ||
+        (m.role || '').toLowerCase().includes(q) ||
+        (m.email || '').toLowerCase().includes(q) ||
+        (m.phone || '').toLowerCase().includes(q) ||
+        (m.discord || '').toLowerCase().includes(q) ||
+        (m.gear || '').toLowerCase().includes(q) ||
+        (m.specialty || '').toLowerCase().includes(q)
       );
       const sortBy = document.getElementById('roster-sort')?.value || 'last-asc';
       const lastWord = (n) => {
@@ -2059,35 +2067,51 @@ function doPost(e) {
         if (sortBy === 'last-desc') return lastWord(nb).localeCompare(lastWord(na)) || nb.localeCompare(na);
         if (sortBy === 'first-asc') return na.localeCompare(nb);
         if (sortBy === 'role-asc') return (a.role || '').localeCompare(b.role || '') || lastWord(na).localeCompare(lastWord(nb));
-        if (sortBy === 'town-asc') return (a.town || '').localeCompare(b.town || '') || lastWord(na).localeCompare(lastWord(nb));
+        if (sortBy === 'town-asc') return (a.town || a.city || '').localeCompare(b.town || b.city || '') || lastWord(na).localeCompare(lastWord(nb));
         return 0;
       });
       const grid = document.getElementById('roster-grid');
       grid.innerHTML = '';
       filtered.forEach((m) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'w-full text-left bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-lime-400/50 rounded-xl px-4 py-3 flex items-center justify-between gap-3 transition-colors';
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.className = 'w-full text-left bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-lime-400/50 rounded-xl p-4 flex flex-col justify-between h-full gap-2 transition-colors cursor-pointer';
         const curYr = String(new Date().getFullYear() || 2026);
         const ach = parseAchievements(m.achievements, curYr);
         const duesStr = String(m.duesPaid || '').trim().toLowerCase();
         const isDuesPaid = duesStr.includes(String(curYr)) || (String(curYr) === '2026' && ['yes', 'true', 'paid'].some((v) => duesStr.includes(v)));
         const isExempt = /family|friend/i.test(m.role || '');
-        btn.innerHTML = `
-          <div class="space-y-1">
-            <p class="text-sm font-semibold text-white">${escapeHtml(m.name)}</p>
-            <p class="text-xs text-slate-400">${escapeHtml(m.role)}</p>
-            <div class="flex flex-wrap gap-1.5 pt-0.5">
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${ach.patch ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : 'bg-slate-950 text-slate-500 border-slate-800'}">${ach.patch ? '✓' : '—'} Member Patch</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${ach.giveBack ? 'bg-sky-400/15 text-sky-300 border-sky-400/30' : 'bg-slate-950 text-slate-500 border-slate-800'}">${ach.giveBack ? '✓' : '—'} Give Back Patch</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${ach.chevron ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-slate-950 text-slate-500 border-slate-800'}">${ach.chevron ? '✓' : '—'} ${curYr} Chevron</span>
-              ${!isExempt && !isDuesExempt(m) ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${isDuesPaid ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">${isDuesPaid ? '✓ ' + curYr + ' Dues Paid' : curYr + ' Dues Outstanding'}</span>${!isDuesPaid ? `<a href="https://www.maghostbusters.com/donate" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-300 border border-sky-400/50">Pay $100 Dues →</a>` : ''}` : ''}
+        const statusVal = m.status || 'Active';
+        const statusCls = statusVal === 'Active'
+          ? 'bg-lime-400/15 text-lime-300 border border-lime-400/30'
+          : (['Trial Period', 'Applicant', 'Rookie'].includes(statusVal)
+            ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40'
+            : 'bg-red-500/20 text-red-300 border border-red-500/50');
+        const fullAddress = [m.street, m.city || (!m.street && m.town ? m.town : ''), m.street || m.city ? m.state : '', m.zip].filter(Boolean).join(', ') || m.town || 'No address';
+        card.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-sm font-bold text-white">${escapeHtml(m.name || 'Unnamed')}</p>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${statusCls}">Status: ${escapeHtml(statusVal)}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(m.role || m.membership || '')}</span>
+            </div>
+            <p class="text-xs text-slate-400 break-words">
+              ${m.email ? `<a href="mailto:${escapeHtml(m.email)}" onclick="event.stopPropagation()" class="hover:text-lime-300 hover:underline">${escapeHtml(m.email)}</a>` : 'No email'} • ${m.phone ? `<a href="tel:${escapeHtml(m.phone)}" onclick="event.stopPropagation()" class="hover:text-lime-300 hover:underline">${escapeHtml(m.phone)}</a>` : 'No phone'} • Discord: ${escapeHtml(m.discord || '—')}
+            </p>
+            <p class="text-xs text-slate-500">${escapeHtml(fullAddress)}</p>
+            ${(m.gear || m.specialty) ? `<p class="text-xs text-sky-300">Gear: ${escapeHtml(m.gear || '—')} • Specialty: ${escapeHtml(m.specialty || '—')}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              ${ach.patch ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30">✓ Member Patch</span>' : ''}
+              ${ach.giveBack ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30">✓ Give Back Patch</span>' : ''}
+              ${ach.chevron ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">✓ ${escapeHtml(curYr)} Chevron</span>` : ''}
+              ${!isExempt && !isDuesExempt(m) ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${isDuesPaid ? 'bg-sky-400/15 text-sky-300 border-sky-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">${isDuesPaid ? '✓ ' + curYr + ' Dues Paid' : curYr + ' Dues Outstanding'}</span>${!isDuesPaid ? `<a href="https://www.maghostbusters.com/donate" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-300 border border-sky-400/50">Pay $100 Dues →</a>` : ''}` : ''}
             </div>
           </div>
-          <span class="text-xs font-medium text-slate-300 bg-slate-800 px-2.5 py-1 rounded-full shrink-0">${escapeHtml(m.town)}</span>
         `;
-        btn.addEventListener('click', () => openMemberModal(m));
-        grid.appendChild(btn);
+        card.addEventListener('click', () => openMemberModal(m));
+        card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMemberModal(m); } });
+        grid.appendChild(card);
       });
     }
 
