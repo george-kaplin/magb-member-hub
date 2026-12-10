@@ -2581,6 +2581,9 @@ function doPost(e) {
       .map((n) => `<option value="${escapeHtml(n)}"></option>`)
       .join('');
 
+    const POLLS_KEY = 'magb_polls_v1';
+    let pollsData = loadJson(POLLS_KEY, []);
+
     render();
     if (syncUrl) { updateSyncButtonVisibility(); syncFromSheet(false); }
   
@@ -2618,9 +2621,6 @@ function doPost(e) {
       }
       if (!memberPasscode) showPasscodeGate();
     })();
-
-    const POLLS_KEY = 'magb_polls_v1';
-    let pollsData = loadJson(POLLS_KEY, []);
 
     function updatePollsBadge() {
       const openCount = (pollsData || []).filter((p) => String(p['Status'] || 'Open').trim().toLowerCase() !== 'closed').length;
