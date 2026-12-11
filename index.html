@@ -1008,7 +1008,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.0.1</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.1.0</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1404,7 +1404,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.0.1';
+    const APP_VERSION = 'v1.1.0';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1573,6 +1573,7 @@ function doPost(e) {
           saveJson(COMMENTS_KEY, comments);
         }
         markSyncedNow();
+        if (typeof startMemberUsageTracking === 'function') startMemberUsageTracking();
         if (notify) showToast('Synced latest events and RSVPs from Google Sheet!');
         render();
       } catch (err) {
@@ -1814,6 +1815,7 @@ function doPost(e) {
     function switchTab(tab) {
       if (currentTab !== tab) playPkeChirp();
       currentTab = tab;
+      if (typeof memberVisitedTabs !== 'undefined') memberVisitedTabs.add(tab);
       document.querySelectorAll('.nav-tab').forEach((b) => {
         const active = b.dataset.tab === tab;
         b.className = active
@@ -2947,6 +2949,61 @@ function doPost(e) {
     window.addEventListener('offline', updateOfflineBanner);
     updateOfflineBanner();
 
-</script>
+
+    // === SILENT USAGE TELEMETRY (No UI — logs to Usage Log tab for weekly email digest) ===
+    const memberUsageSessionId = 'mem-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    const memberVisitedTabs = new Set(['events']);
+    let memberUsageStartedAt = 0;
+    let memberUsageActiveSec = 0;
+    let memberUsageLastTick = 0;
+    let memberUsageTimer = null;
+
+    function sendMemberUsagePing(useBeacon = false) {
+      if (!navigator.onLine || !syncUrl || !memberPasscode) return;
+      if (memberUsageLastTick && document.visibilityState === 'visible') {
+        memberUsageActiveSec += Math.min(300, Math.max(0, Math.round((Date.now() - memberUsageLastTick) / 1000)));
+      }
+      memberUsageLastTick = Date.now();
+      const knownName = (typeof myMemberName !== 'undefined' && myMemberName) ? myMemberName : ((document.getElementById('my-member-name')?.value || '').trim());
+      const payloadObj = {
+        action: 'logUsage',
+        passcode: memberPasscode,
+        sessionId: memberUsageSessionId,
+        memberName: knownName || '',
+        durationSec: memberUsageActiveSec,
+        tabs: Array.from(memberVisitedTabs).join(', '),
+        version: APP_VERSION
+      };
+      try {
+        if (useBeacon && navigator.sendBeacon) {
+          navigator.sendBeacon(syncUrl, new Blob([JSON.stringify(payloadObj)], { type: 'text/plain;charset=utf-8' }));
+        } else {
+          fetch(syncUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payloadObj),
+            keepalive: true
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function startMemberUsageTracking() {
+      if (memberUsageStartedAt) return;
+      memberUsageStartedAt = Date.now();
+      memberUsageLastTick = Date.now();
+      sendMemberUsagePing(false);
+      memberUsageTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') sendMemberUsagePing(false);
+      }, 180000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') sendMemberUsagePing(true);
+        else memberUsageLastTick = Date.now();
+      });
+      window.addEventListener('pagehide', () => sendMemberUsagePing(true));
+    }
+
+  </script>
 </body>
 </html>
