@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
     * { border-radius: 0 !important; }
     body {
       font-family: 'Inter', system-ui, sans-serif;
@@ -112,13 +113,10 @@
       letter-spacing: 0.04em !important;
       text-transform: uppercase;
       font-size: 13px !important;
+      font-weight: 700 !important;
+      padding: 8px 10px !important;
     }
-    .nav-tab.bg-lime-400::before {
-      content: "►";
-      margin-right: 5px;
-      font-size: 11px;
-      line-height: 1;
-    }
+    /* Active tab cursor removed to prevent horizontal nav-tab width shift */
     /* Two-Tone 8-Bit Window Bevels */
     article, .bg-slate-900 {
       box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.08), inset -2px -2px 0px rgba(0, 0, 0, 0.55), 4px 4px 0px #000000 !important;
@@ -679,7 +677,7 @@
       background: linear-gradient(180deg, #7e22ce 0%, #2563eb 100%) !important;
       color: #fef08a !important;
       border: 1.5px solid #facc15 !important;
-      font-weight: 900 !important;
+      font-weight: 700 !important;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.55),
         0 0 18px rgba(250, 204, 21, 0.5),
@@ -859,30 +857,30 @@
       </div>
 
       <!-- Member Navigation Tabs (Events 1st, Members 2nd, Clean Grid on Mobile) -->
-      <nav class="grid grid-cols-2 md:flex md:items-center md:justify-start gap-2 md:gap-0 bg-slate-900 p-2 border-2 border-pink-500/40" aria-label="Member Sections">
-        <button type="button" data-tab="events" class="nav-tab col-span-2 md:col-span-1 w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="currentColor"/><rect x="3" y="3" width="10" height="2" fill="currentColor"/><rect x="2" y="5" width="12" height="6" fill="currentColor"/><rect x="4" y="6" width="2" height="2" fill="#090d16"/><rect x="10" y="6" width="2" height="2" fill="#090d16"/><rect x="2" y="11" width="3" height="3" fill="currentColor"/><rect x="6" y="11" width="4" height="3" fill="currentColor"/><rect x="11" y="11" width="3" height="3" fill="currentColor"/></svg>Events &amp; RSVP</button>
+      <nav class="grid grid-cols-2 md:flex md:items-center md:justify-start gap-2 md:gap-1 bg-slate-900 p-2 border-2 border-pink-500/40" aria-label="Member Sections">
+        <button type="button" data-tab="events" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="currentColor"/><rect x="3" y="3" width="10" height="2" fill="currentColor"/><rect x="2" y="5" width="12" height="6" fill="currentColor"/><rect x="4" y="6" width="2" height="2" fill="#090d16"/><rect x="10" y="6" width="2" height="2" fill="#090d16"/><rect x="2" y="11" width="3" height="3" fill="currentColor"/><rect x="6" y="11" width="4" height="3" fill="currentColor"/><rect x="11" y="11" width="3" height="3" fill="currentColor"/></svg>Events &amp; RSVP</button>
         <button type="button" data-tab="roster" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="5" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="3" y="8" width="10" height="6" fill="currentColor"/><rect x="6" y="9" width="4" height="2" fill="#090d16"/></svg>Members</button>
         <button type="button" data-tab="comments" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="9" fill="currentColor"/><rect x="4" y="5" width="8" height="2" fill="#090d16"/><rect x="4" y="11" width="4" height="2" fill="currentColor"/><rect x="4" y="13" width="2" height="2" fill="currentColor"/></svg>Event Comments</button>
         <button type="button" data-tab="projects" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="2" height="4" fill="currentColor"/><rect x="10" y="1" width="2" height="4" fill="currentColor"/><rect x="3" y="5" width="10" height="9" fill="currentColor"/><rect x="5" y="7" width="6" height="3" fill="#090d16"/><rect x="6" y="11" width="4" height="2" fill="#090d16"/></svg>Projects</button>
         <button type="button" data-tab="docs" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="8" height="14" fill="currentColor"/><rect x="11" y="3" width="2" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#090d16"/><rect x="5" y="8" width="6" height="2" fill="#090d16"/><rect x="5" y="11" width="4" height="2" fill="#090d16"/></svg>Docs</button>
-        <button type="button" data-tab="polls" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
+        <button type="button" data-tab="polls" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
       </nav>
     </header>
 
     <datalist id="member-roster-list"></datalist>
 
     <!-- Toast Notification -->
-    <div id="toast" class="hidden mt-4 px-4 py-3 rounded-xl text-sm font-medium border" role="status" aria-live="polite"></div>
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-xl text-sm font-medium border shadow-2xl backdrop-blur-md pointer-events-none" role="status" aria-live="polite"></div>
 
     <!-- TAB 1: EVENTS & RSVP -->
-    <main id="panel-events" class="mt-5 space-y-4">
+    <main id="panel-events" class="mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800 shrink-0">
             <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white">Upcoming</button>
-            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-white">All Events</button>
-            <button id="filter-my-rsvps" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-lime-300">My RSVPs</button>
-            <button id="filter-needs-crew" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-amber-300">Needs Crew (&lt;5)</button>
+            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white">All Events</button>
+            <button id="filter-my-rsvps" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-lime-300">My RSVPs</button>
+            <button id="filter-needs-crew" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-amber-300">Needs Crew (&lt;5)</button>
           </div>
           <select id="event-year-select" aria-label="Filter by year" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
         <select id="event-sort-select" aria-label="Sort events" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
@@ -898,7 +896,7 @@
     </main>
 
     <!-- TAB 2: EVENT COMMENTS -->
-    <section id="panel-comments" class="hidden mt-5 space-y-5">
+    <section id="panel-comments" class="hidden mt-4 space-y-4">
       <form id="comment-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
         <div>
           <h2 class="text-base font-bold text-white">Log an Event Comment</h2>
@@ -921,9 +919,9 @@
     </section>
 
     <!-- TAB 3: READ-ONLY MEMBER ROSTER -->
-    <section id="panel-roster" class="hidden mt-5 space-y-4">
+    <section id="panel-roster" class="hidden mt-4 space-y-4">
       <div class="flex flex-wrap gap-1.5 border-b border-slate-800 pb-2">
-        <button type="button" data-roster-sub="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">All Members</button>
+        <button type="button" data-roster-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">All Members</button>
         <button type="button" data-roster-sub="executives" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Executives</button>
         <button type="button" data-roster-sub="crew" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Members</button>
         <button type="button" data-roster-sub="family" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Family</button>
@@ -949,7 +947,7 @@
     </section>
 
     <!-- TAB 4: PROJECTS TRACKER (View, Add Project, Offer Help) -->
-    <section id="panel-projects" class="hidden mt-5 space-y-4">
+    <section id="panel-projects" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">MAGB Project Tracker</h2>
@@ -982,7 +980,7 @@
     </section>
 
     <!-- TAB 5: SHARED DOCS (Read-Only) -->
-    <section id="panel-docs" class="hidden mt-5 space-y-4">
+    <section id="panel-docs" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Member Docs</h2>
@@ -994,7 +992,7 @@
     </section>
 
     <!-- TAB 6: CREW VOTES (Persistent Yea / Nay Polls) -->
-    <section id="panel-polls" class="hidden mt-5 space-y-4">
+    <section id="panel-polls" class="hidden mt-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Crew Polls</h2>
@@ -1010,7 +1008,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>1984–2026 MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3)</span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.0.1</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1406,6 +1404,7 @@ function doPost(e) {
   </div>
 
   <script>
+    const APP_VERSION = 'v1.0.1';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1438,21 +1437,8 @@ function doPost(e) {
     const PROJECTS_KEY = 'magb_projects_v1';
     const EVENTS_KEY = 'magb_member_events_v1';
     const MEMBERS_KEY = 'magb_member_members_v1';
-    const APP_DATA = { events: [], members: [], memberNames: [] };
-
-    let rsvpsByEvent = loadJson(RSVP_KEY, APP_DATA.rsvps);
-    let comments = loadJson(COMMENTS_KEY, APP_DATA.comments);
-    let projectsData = (loadJson(PROJECTS_KEY, PROJ_SEED.projects) || []).filter((p) => String(p['Task'] || '').trim().toLowerCase() !== 'task');
-    let projFilter = 'all';
-    let currentTab = 'events';
-    let eventFilter = 'upcoming';
-    let eventYear = String(new Date().getFullYear());
-    let eventSearch = '';
-    let rosterSearch = '';
-    let docsData = loadJson(DOCS_KEY, INITIAL_MEMBER_DOCS);
-    if (!docsData.some((d) => (d['Title'] || '') === 'Member App Rules & Guidelines')) {
-      docsData.push(INITIAL_MEMBER_DOCS[1]);
-    }
+    const POLLS_KEY = 'magb_polls_v1';
+    const APP_DATA = { events: [], members: [], memberNames: [], rsvps: {}, comments: [] };
 
     const SENSITIVE_DATA_KEYS = new Set([
       'magb_member_rsvps_v1', 'magb_member_comments_v1', 'magb_member_docs_v1',
@@ -1475,6 +1461,22 @@ function doPost(e) {
       if (SENSITIVE_DATA_KEYS.has(key)) return;
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
+
+    let rsvpsByEvent = loadJson(RSVP_KEY, APP_DATA.rsvps) || {};
+    let comments = loadJson(COMMENTS_KEY, APP_DATA.comments) || [];
+    let projectsData = (loadJson(PROJECTS_KEY, PROJ_SEED.projects) || []).filter((p) => String(p['Task'] || '').trim().toLowerCase() !== 'task');
+    let pollsData = loadJson(POLLS_KEY, []) || [];
+    let projFilter = 'all';
+    let currentTab = 'events';
+    let eventFilter = 'upcoming';
+    let eventYear = String(new Date().getFullYear());
+    let eventSearch = '';
+    let rosterSearch = '';
+    let docsData = loadJson(DOCS_KEY, INITIAL_MEMBER_DOCS) || [];
+    if (!docsData.some((d) => (d['Title'] || '') === 'Member App Rules & Guidelines')) {
+      docsData.push(INITIAL_MEMBER_DOCS[1]);
+    }
+    document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
 
 
     const PASSCODE_STORAGE_KEY = 'magb_member_passcode_v1';
@@ -1507,7 +1509,7 @@ function doPost(e) {
       if (gate) gate.classList.add('hidden');
     }
 
-    async function syncFromSheet(notify = false) {
+    async function syncFromSheet(notify = false, _retry = 0) {
       if (!syncUrl) return;
       if (!memberPasscode) { showPasscodeGate(); return; }
       if (!navigator.onLine) {
@@ -1517,9 +1519,12 @@ function doPost(e) {
       }
       const syncLbl = document.getElementById('sync-status-label');
       if (syncLbl) syncLbl.textContent = notify ? 'Refreshing live...' : 'Syncing...';
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
       try {
         const sep = syncUrl.includes('?') ? '&' : '?';
-        const res = await fetch(syncUrl + sep + 'passcode=' + encodeURIComponent(memberPasscode) + (notify ? '&forceRefresh=1' : ''));
+        const res = await fetch(syncUrl + sep + 'passcode=' + encodeURIComponent(memberPasscode) + (notify ? '&forceRefresh=1' : ''), ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const payload = await res.json();
         if (payload && payload.error === 'INVALID_PASSCODE') {
@@ -1571,7 +1576,17 @@ function doPost(e) {
         if (notify) showToast('Synced latest events and RSVPs from Google Sheet!');
         render();
       } catch (err) {
-        if (notify) showToast('Could not connect to Sheet URL — using local data.', true);
+        if (timer) clearTimeout(timer);
+        if (_retry < 1 && navigator.onLine) {
+          const btn = document.getElementById('btn-unlock-member');
+          if (btn && btn.textContent === 'Checking...') btn.textContent = 'Waking up database...';
+          return syncFromSheet(notify, _retry + 1);
+        }
+        const gate = document.getElementById('passcode-gate');
+        if (gate && !gate.classList.contains('hidden')) {
+          showPasscodeGate('Connection timed out — please tap Unlock again.');
+        }
+        if (notify) showToast('Could not connect to Sheet URL — please try again.', true);
       }
     }
 
@@ -1790,8 +1805,8 @@ function doPost(e) {
         el.textContent = msg;
       }
       el.className = isError
-        ? 'mt-4 px-4 py-3 rounded-xl text-sm font-medium border bg-red-950/60 border-red-500/50 text-red-200'
-        : 'mt-4 px-4 py-3 rounded-xl text-sm font-medium border bg-lime-950/60 border-lime-400/50 text-lime-200';
+        ? 'fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-xl text-sm font-medium border shadow-2xl backdrop-blur-md pointer-events-none bg-red-950/95 border-red-500/70 text-red-100'
+        : 'fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-xl text-sm font-medium border shadow-2xl backdrop-blur-md pointer-events-none bg-slate-900/95 border-lime-400/70 text-lime-200';
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.add('hidden'), 3500);
     }
@@ -1802,8 +1817,8 @@ function doPost(e) {
       document.querySelectorAll('.nav-tab').forEach((b) => {
         const active = b.dataset.tab === tab;
         b.className = active
-          ? 'nav-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
-          : 'nav-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
+          ? 'nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
+          : 'nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
       });
       ['events', 'comments', 'roster', 'projects', 'docs', 'polls'].forEach((name) => {
         const p = document.getElementById('panel-' + name);
@@ -2104,7 +2119,7 @@ function doPost(e) {
       document.querySelectorAll('[data-roster-sub]').forEach((b) => {
         const active = b.dataset.rosterSub === sub;
         b.className = active
-          ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950'
+          ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950'
           : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       renderRoster();
@@ -2497,7 +2512,7 @@ function doPost(e) {
         if (!b) return;
         b.className = (k === mode)
           ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white'
-          : 'px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-white';
+          : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
       });
       if (mode === 'my-rsvps' && !myMemberName) showToast('Enter your name in "My Name" to filter your RSVPs!');
       renderEvents();
@@ -2684,8 +2699,6 @@ function doPost(e) {
       .map((n) => `<option value="${escapeHtml(n)}"></option>`)
       .join('');
 
-    const POLLS_KEY = 'magb_polls_v1';
-    let pollsData = loadJson(POLLS_KEY, []);
 
     render();
     if (syncUrl) { updateSyncButtonVisibility(); syncFromSheet(false); }
