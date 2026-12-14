@@ -1,0 +1,21 @@
+{
+  "name": "Massachusetts Ghostbusters \u2014 Member Hub",
+  "short_name": "MAGB Crew",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

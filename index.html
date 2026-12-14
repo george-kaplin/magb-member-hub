@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MAGB Crew" />
   <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512" />
   <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512" />
   <title>Massachusetts Ghostbusters — Member Hub</title>
@@ -23,6 +26,8 @@
       background-color: #090d16;
       background-image: radial-gradient(rgba(163, 230, 53, 0.06) 1px, transparent 1px);
       background-size: 16px 16px;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
     h1, h2, h3, h4, .pixel-font, .nav-tab, button[type="submit"], button[data-action], #btn-open-sync, #btn-open-settings, #filter-upcoming, #filter-all, #btn-add-event, #btn-add-merch, #btn-add-raffle, #btn-add-expense, #btn-add-member, #btn-add-doc {
       font-family: 'Chakra Petch', sans-serif;
@@ -853,7 +858,19 @@
             </g>
           </svg>
         </div>
-        <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center p-2.5 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-open-alerts" type="button" title="Crew Alerts &amp; Announcements" aria-label="Alerts" class="relative inline-flex items-center justify-center p-2.5 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
+          <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center p-2.5 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+        </div>
+      </div>
+
+      <!-- Urgent Unread Alert Banner -->
+      <div id="urgent-alert-banner" class="hidden bg-red-950/60 border-2 border-red-500/70 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 text-[10px] font-bold bg-red-500 text-white shrink-0">URGENT ALERT</span>
+          <span id="urgent-alert-text" class="font-bold text-red-100 truncate"></span>
+        </div>
+        <button id="btn-view-urgent-alert" type="button" class="px-3 py-1 bg-red-500 hover:bg-red-400 text-white font-bold text-[11px] shrink-0">Read Alert</button>
       </div>
 
       <!-- Member Navigation Tabs (Events 1st, Members 2nd, Clean Grid on Mobile) -->
@@ -876,15 +893,15 @@
     <main id="panel-events" class="mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800 shrink-0">
-            <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white">Upcoming</button>
-            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white">All Events</button>
-            <button id="filter-my-rsvps" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-lime-300">My RSVPs</button>
-            <button id="filter-needs-crew" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-amber-300">Needs Crew (&lt;5)</button>
+          <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-1 border border-slate-800 max-w-full">
+            <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white whitespace-nowrap">Upcoming</button>
+            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white whitespace-nowrap">All Events</button>
+            <button id="filter-my-rsvps" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-lime-300 whitespace-nowrap">My RSVPs</button>
+            <button id="filter-needs-crew" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-amber-300 whitespace-nowrap">Needs Crew (&lt;5)</button>
           </div>
-          <select id="event-year-select" aria-label="Filter by year" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
-        <select id="event-sort-select" aria-label="Sort events" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
-          <span id="events-count-label" class="text-xs text-slate-400"></span>
+          <select id="event-year-select" aria-label="Filter by year" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
+          <select id="event-sort-select" aria-label="Sort events" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
+          <span id="events-count-label" class="text-xs text-slate-400 whitespace-nowrap"></span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="my-member-name" type="text" list="member-roster-list" placeholder="My Name (auto-fill RSVPs)..." aria-label="Remember my name" class="w-full sm:w-48 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-lime-200 placeholder-slate-500 focus:outline-none focus:border-lime-400" />
@@ -933,7 +950,7 @@
           <p class="text-xs text-slate-400">Read-only directory of active Massachusetts Ghostbusters members.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <select id="roster-sort" aria-label="Sort members" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+          <select id="roster-sort" aria-label="Sort members" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
             <option value="last-asc" selected>Sort: Last Name (A–Z)</option>
             <option value="last-desc">Last Name (Z–A)</option>
             <option value="first-asc">First Name (A–Z)</option>
@@ -1008,7 +1025,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.1.0</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.4.0</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1318,32 +1335,91 @@ function doPost(e) {
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Member App — Quick Manual</h3>
-          <p class="text-xs text-slate-400">Tap any section below for quick instructions.</p>
+          <p class="text-xs text-slate-400">Tap any section for quick steps, then expand <strong>Learn more</strong> for full details.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-2.5 text-xs text-slate-200 leading-relaxed">
-        <div class="bg-sky-950/40 border border-sky-500/40 rounded-xl p-3 text-xs text-sky-100">
-          <p class="font-bold text-sky-300 mb-1">📱 Save as a Phone App / Home Screen Shortcut</p>
-          <p><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> (square with ↑ arrow) → <strong>Add to Home Screen</strong> → <strong>Add</strong>. &nbsp;|&nbsp; <strong>Android (Chrome):</strong> Tap <strong>⋮</strong> (top right) → <strong>Add to Home screen</strong> (or <strong>Install app</strong>) → <strong>Add</strong>.</p>
+        <div class="bg-sky-950/40 border border-sky-500/40 rounded-xl p-3 text-xs text-sky-100 space-y-1">
+          <p class="font-bold text-sky-300">📱 Install as a Borderless Phone App (Offline-Ready)</p>
+          <p><strong>1.</strong> Open the web link in your phone’s browser while online and <strong>enter the crew passcode once</strong> to cache the app and schedule.<br/><strong>2. iPhone (Safari):</strong> Tap <strong>Share</strong> (square with ↑) → <strong>Add to Home Screen</strong> → <strong>Add</strong>.<br/><strong>3. Android (Chrome):</strong> Tap <strong>⋮</strong> (top right) → <strong>Install app</strong> (or <strong>Add to Home screen</strong>) → <strong>Install</strong>.</p>
         </div>
+
         <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">1. Events, RSVPs &amp; Show-Floor QR</summary>
-          <p class="mt-2 text-slate-300">Enter your name once in <strong>My Name (auto-fill RSVPs)</strong> at the top of Events &amp; RSVP—it remembers your name for future RSVPs and lets you filter by <strong>My RSVPs</strong> or <strong>Needs Crew (&lt;5)</strong>. <strong>Upcoming</strong> automatically hides past events (switch to <strong>All Events</strong> anytime). Tap <strong>+ Calendar</strong> to save an event, <strong>Map</strong> for directions, or <strong>Donate QR</strong> on the show floor.</p>
+          <p class="mt-2 text-slate-300">Enter your name once in <strong>My Name (auto-fill RSVPs)</strong> at the top of Events &amp; RSVP, then filter by <strong>My RSVPs</strong> or <strong>Needs Crew (&lt;5)</strong>. Tap <strong>+ Calendar</strong>, <strong>Map</strong>, or <strong>Donate QR</strong> right from any event card.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Events &amp; RSVPs work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Upcoming vs. All Events:</strong> <em>Upcoming</em> automatically hides past events so your list stays focused; switch to <em>All Events</em> anytime to see past shows.</li>
+              <li><strong>Live Crew Counts:</strong> Your RSVP syncs straight to the master Google Sheet so Coordinators see who’s attending and which days still need crew.</li>
+              <li><strong>Show-Floor Donate QR:</strong> Opens a full-screen QR code for visitors to donate on-site without needing to search for links.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">2. Members Roster, Patches, Chevrons &amp; Annual Dues</summary>
-          <p class="mt-2 text-slate-300">Check your <strong>Member Patch</strong>, <strong>Give Back Patch</strong>, annual <strong>Charity Chevron</strong>, and <strong>Dues</strong> status on your card. If your status shows <em>Dues Outstanding</em>, tap <strong>Pay $100 Dues →</strong> to pay via Zeffy (<strong>Friends &amp; Family</strong> members are exempt from dues). Tap <strong>Edit My Info</strong> to update your phone, email, address, or gear.</p>
+          <p class="mt-2 text-slate-300">Check your <strong>Member Patch</strong>, <strong>Give Back Patch</strong>, annual <strong>Charity Chevron</strong>, and <strong>Dues</strong> status on your card. Tap <strong>Edit My Info</strong> to submit contact or gear updates for Executive review.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Dues &amp; Profile Updates work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Annual Dues:</strong> If your card shows <em>Dues Outstanding</em>, tap <strong>Pay $100 Dues →</strong> to pay via Zeffy. <em>Friends &amp; Family</em> members are automatically exempt.</li>
+              <li><strong>Profile Approval Flow:</strong> Updates submitted via <em>Edit My Info</em> go to the Executive Portal’s <em>Approvals</em> queue so the roster stays accurate before going live.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">3. Event Comments, Projects, Polls &amp; Docs</summary>
-          <p class="mt-2 text-slate-300">Use <strong>Event Comments</strong> to share parking or arrival notes, tap <strong>Offer Help</strong> on any <strong>Project</strong> to volunteer, open shared team guidelines under <strong>Docs</strong>, and tap <strong>🗳️ Polls</strong> to vote on shared <em>Yes/No</em> or <em>Multiple Choice</em> crew polls (or add your own option via <strong>+ Add &amp; Vote</strong> when enabled).</p>
+          <p class="mt-2 text-slate-300">Tap the top-right <strong>🔔 Bell</strong> for important Board <strong>Alerts</strong>, share parking or arrival notes under <strong>Event Comments</strong>, tap <strong>Offer Help</strong> on any <strong>Project</strong>, open shared guides in <strong>Docs</strong>, and vote in <strong>🗳️ Polls</strong>.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Polls &amp; Projects work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Crew Polls:</strong> Vote on shared <em>Yes / No</em> or <em>Multiple Choice</em> polls with one tap. When enabled by Executives, use <strong>+ Add &amp; Vote</strong> to submit your own write-in option.</li>
+              <li><strong>Projects &amp; Docs:</strong> Filter Projects by <em>Needs Help!</em> to find builds that need extra hands, and view member-shared PDFs/Google Docs in the <em>Docs</em> tab.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">4. Themes, Lock &amp; App Settings</summary>
-          <p class="mt-2 text-slate-300">Open <strong>Settings</strong> anytime to switch between <em>Default</em>, <em>Nostromo</em>, and <em>Synthwave</em> themes, toggle <em>Sound Effects</em> or <em>Glitch Effects</em>, change language, or tap <strong>🔒 Lock App</strong> to return to the Crew Access Code screen.</p>
+          <p class="mt-2 text-slate-300">Open <strong>Settings</strong> anytime to switch between <em>Default</em>, <em>Nostromo</em>, and <em>Synthwave</em> themes, toggle <em>Sound/Glitch Effects</em>, change language, or tap <strong>🔒 Lock App</strong>.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Settings &amp; Privacy work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Saved Display Preferences:</strong> Your chosen theme, audio, and language stay saved on your device even if you lock the app.</li>
+              <li><strong>Live Sheet Security:</strong> Locking the app clears cached roster and event data from your device; otherwise your latest unlocked snapshot stays available for offline show-floor viewing.</li>
+            </ul>
+          </details>
         </details>
-      </div>      </div>
+
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-lime-300 cursor-pointer">5. Offline Mode &amp; Borderless Phone Install</summary>
+          <p class="mt-2 text-slate-300">Open the web link in Safari (iPhone) or Chrome (Android) while online, unlock with the crew passcode once, and then install it to your Home Screen for borderless full-screen mode with the MAGB patch icon. Events, RSVPs, and docs remain viewable offline, and new RSVPs queue automatically until signal returns.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Offline RSVPs work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Zero-Signal Launch:</strong> A Service Worker caches the app shell so the Member Hub opens even inside convention halls without Wi-Fi or cell service.</li>
+              <li><strong>Auto-Sync Queue:</strong> RSVPs and comments submitted offline are saved in a pending queue and pushed to the Google Sheet automatically as soon as you’re back online.</li>
+            </ul>
+          </details>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crew Alerts Modal (Read-Only) -->
+  <div id="alerts-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="alerts-modal-title">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 id="alerts-modal-title" class="text-base font-bold text-white">🔔 Crew Alerts &amp; Announcements</h3>
+          <p class="text-xs text-slate-400">Important updates posted by the Executive Board.</p>
+        </div>
+        <button id="btn-close-alerts" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+      <div id="alerts-list-wrap" class="p-5 overflow-y-auto space-y-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -1404,7 +1480,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.1.0';
+    const APP_VERSION = 'v1.4.0';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1457,6 +1533,52 @@ function doPost(e) {
       }
     }
 
+
+    // === OFFLINE SNAPSHOT & QUEUE STORAGE (IndexedDB) ===
+    const MAGB_IDB_NAME = 'magb_offline_db_v1';
+    function magbIdbOp(mode, fn) {
+      return new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        try {
+          const req = indexedDB.open(MAGB_IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              const tx = db.transaction('kv', mode);
+              const store = tx.objectStore('kv');
+              fn(store, resolve, tx);
+            } catch (e) { resolve(null); }
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    function magbIdbGet(key) {
+      return magbIdbOp('readonly', (store, resolve) => {
+        const r = store.get(key);
+        r.onsuccess = () => resolve(r.result ?? null);
+        r.onerror = () => resolve(null);
+      });
+    }
+    function magbIdbSet(key, val) {
+      return magbIdbOp('readwrite', (store, resolve, tx) => {
+        store.put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+    function magbIdbDel(key) {
+      return magbIdbOp('readwrite', (store, resolve, tx) => {
+        store.delete(key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+
     function saveJson(key, val) {
       if (SENSITIVE_DATA_KEYS.has(key)) return;
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
@@ -1466,6 +1588,7 @@ function doPost(e) {
     let comments = loadJson(COMMENTS_KEY, APP_DATA.comments) || [];
     let projectsData = (loadJson(PROJECTS_KEY, PROJ_SEED.projects) || []).filter((p) => String(p['Task'] || '').trim().toLowerCase() !== 'task');
     let pollsData = loadJson(POLLS_KEY, []) || [];
+    let alertsData = [];
     let projFilter = 'all';
     let currentTab = 'events';
     let eventFilter = 'upcoming';
@@ -1531,6 +1654,8 @@ function doPost(e) {
           memberPasscode = '';
           try {
             localStorage.removeItem(PASSCODE_STORAGE_KEY);
+          magbIdbDel('member_snapshot_v1');
+          magbIdbDel('member_queue_v1');
             localStorage.removeItem(EVENTS_KEY);
             localStorage.removeItem(MEMBERS_KEY);
           } catch (e) {}
@@ -1564,6 +1689,7 @@ function doPost(e) {
           docsData = payload.docs.filter((d) => ['true', 'yes'].includes(String(d['Share with Members'] ?? d.shareWithMembers ?? '').trim().toLowerCase()));
           saveJson(DOCS_KEY, docsData);
         }
+        if (Array.isArray(payload.alerts)) alertsData = payload.alerts;
         if (Array.isArray(payload.polls)) {
           pollsData = payload.polls.filter((p) => ['yes', 'true'].includes(String(p['Share with Members'] ?? '').trim().toLowerCase()));
           saveJson(POLLS_KEY, pollsData);
@@ -1573,6 +1699,19 @@ function doPost(e) {
           saveJson(COMMENTS_KEY, comments);
         }
         markSyncedNow();
+        try {
+          magbIdbSet('member_snapshot_v1', {
+            ts: Date.now(),
+            events: APP_DATA.events,
+            members: APP_DATA.members,
+            rsvps: rsvpsByEvent,
+            projects: projectsData,
+            docs: docsData,
+            polls: pollsData,
+            alerts: alertsData,
+            comments: comments
+          });
+        } catch (e) {}
         if (typeof startMemberUsageTracking === 'function') startMemberUsageTracking();
         if (notify) showToast('Synced latest events and RSVPs from Google Sheet!');
         render();
@@ -1591,11 +1730,48 @@ function doPost(e) {
       }
     }
 
+    let memberQueueFlushing = false;
+    async function queueMemberOfflineAction(body) {
+      const q = (await magbIdbGet('member_queue_v1')) || [];
+      q.push({ ts: Date.now(), body });
+      await magbIdbSet('member_queue_v1', q);
+      updateOfflineBanner();
+      showToast('Saved offline — will sync automatically when reconnected.');
+    }
+    async function flushMemberOfflineQueue() {
+      if (memberQueueFlushing || !navigator.onLine || !syncUrl || !memberPasscode) return;
+      const q = (await magbIdbGet('member_queue_v1')) || [];
+      if (!q.length) return;
+      memberQueueFlushing = true;
+      let sent = 0;
+      const remaining = [];
+      for (let i = 0; i < q.length; i++) {
+        try {
+          await fetch(syncUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.assign({}, q[i].body, { passcode: memberPasscode }))
+          });
+          sent++;
+        } catch (e) {
+          remaining.push(...q.slice(i));
+          break;
+        }
+      }
+      await magbIdbSet('member_queue_v1', remaining);
+      memberQueueFlushing = false;
+      updateOfflineBanner();
+      if (sent > 0) {
+        showToast(`Synced ${sent} offline update${sent === 1 ? '' : 's'} to Google Sheet!`);
+        syncFromSheet(false);
+      }
+    }
+
     async function postMemberAction(body) {
       if (!syncUrl) return;
       if (!navigator.onLine) {
-        updateOfflineBanner();
-        showToast('You are offline — reconnect before submitting.', true);
+        await queueMemberOfflineAction(body);
         return;
       }
       const lbl = document.getElementById('sync-status-label');
@@ -1609,7 +1785,7 @@ function doPost(e) {
         });
         setTimeout(() => syncFromSheet(false), 3000);
       } catch (e) {
-        if (lbl) lbl.textContent = 'Sync Error';
+        await queueMemberOfflineAction(body);
       }
     }
 
@@ -2726,6 +2902,8 @@ function doPost(e) {
           memberPasscode = '';
           try {
             localStorage.removeItem(PASSCODE_STORAGE_KEY);
+          magbIdbDel('member_snapshot_v1');
+          magbIdbDel('member_queue_v1');
             localStorage.removeItem(EVENTS_KEY);
             localStorage.removeItem(MEMBERS_KEY);
           } catch (e) {}
@@ -2850,6 +3028,7 @@ function doPost(e) {
               p['Options'] = JSON.stringify(d);
               saveJson(POLLS_KEY, pollsData);
               renderPolls();
+      if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI();
               postMemberAction({ action: 'castPollVote', pollId: p['Poll ID'] || '', rowIndex: p._row || null, memberName: voter, choice });
               showToast(`Vote saved for ${voter}!`);
             });
@@ -2941,13 +3120,133 @@ function doPost(e) {
 
     document.getElementById('poll-voter-name')?.addEventListener('input', renderPolls);
 
-    function updateOfflineBanner() {
-      const b = document.getElementById('offline-banner');
-      if (b) b.classList.toggle('hidden', navigator.onLine);
+
+    // === CREW ALERTS CENTER (Read-Only + Unread Bell & Android App Badge) ===
+    const MEMBER_READ_ALERTS_KEY = 'magb_member_read_alerts_v1';
+    function getMemberReadAlerts() {
+      try { return new Set(JSON.parse(localStorage.getItem(MEMBER_READ_ALERTS_KEY) || '[]')); } catch (e) { return new Set(); }
     }
-    window.addEventListener('online', () => { updateOfflineBanner(); if (memberPasscode) syncFromSheet(false); });
+    function setMemberReadAlerts(setObj) {
+      try { localStorage.setItem(MEMBER_READ_ALERTS_KEY, JSON.stringify(Array.from(setObj).slice(-200))); } catch (e) {}
+    }
+    function updateMemberAlertsUI() {
+      const alerts = Array.isArray(alertsData) ? alertsData : [];
+      const readSet = getMemberReadAlerts();
+      const unreadList = alerts.filter((a) => !readSet.has(String(a['Alert ID'] || a._row || '')));
+      const unread = unreadList.length;
+      const badge = document.getElementById('alerts-unread-badge');
+      if (badge) {
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+      }
+      if ('setAppBadge' in navigator) {
+        if (unread > 0) navigator.setAppBadge(unread).catch(() => {});
+        else if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
+      }
+      const urgentUnread = unreadList.find((a) => String(a['Priority'] || '').trim().toLowerCase() === 'urgent');
+      const banner = document.getElementById('urgent-alert-banner');
+      const bannerTxt = document.getElementById('urgent-alert-text');
+      if (banner && bannerTxt) {
+        if (urgentUnread) {
+          bannerTxt.textContent = urgentUnread['Title'] || urgentUnread['Message'] || 'Important announcement';
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }
+    function renderMemberAlertsModal() {
+      const wrap = document.getElementById('alerts-list-wrap');
+      if (!wrap) return;
+      const alerts = (Array.isArray(alertsData) ? alertsData : []).slice().sort((a, b) =>
+        String(b['Timestamp'] || '').localeCompare(String(a['Timestamp'] || ''))
+      );
+      if (!alerts.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No active crew alerts right now.</p>';
+        return;
+      }
+      wrap.innerHTML = '';
+      alerts.forEach((a) => {
+        const urgent = String(a['Priority'] || '').trim().toLowerCase() === 'urgent';
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-xl border ${urgent ? 'bg-red-950/30 border-red-500/50' : 'bg-slate-950 border-slate-800'} space-y-1.5`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            ${urgent ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">URGENT</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">ANNOUNCEMENT</span>'}
+            <span class="text-[11px] text-slate-500">${escapeHtml(String(a['Timestamp'] || '').slice(0, 16))}</span>
+          </div>
+          <h4 class="text-sm font-bold text-white">${escapeHtml(a['Title'] || 'Alert')}</h4>
+          <p class="text-xs text-slate-300 whitespace-pre-wrap">${escapeHtml(a['Message'] || '')}</p>
+          <p class="text-[11px] text-slate-400 pt-1">Posted by ${escapeHtml(a['Posted By'] || 'Exec Board')}${a['Expires'] ? ' • Expires ' + escapeHtml(a['Expires']) : ''}</p>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+    function openMemberAlertsModal() {
+      const readSet = getMemberReadAlerts();
+      (alertsData || []).forEach((a) => {
+        const k = String(a['Alert ID'] || a._row || '');
+        if (k) readSet.add(k);
+      });
+      setMemberReadAlerts(readSet);
+      updateMemberAlertsUI();
+      renderMemberAlertsModal();
+      document.getElementById('alerts-modal')?.classList.remove('hidden');
+    }
+    document.getElementById('btn-open-alerts')?.addEventListener('click', openMemberAlertsModal);
+    document.getElementById('btn-view-urgent-alert')?.addEventListener('click', openMemberAlertsModal);
+    document.getElementById('btn-close-alerts')?.addEventListener('click', () => document.getElementById('alerts-modal')?.classList.add('hidden'));
+
+    async function updateOfflineBanner() {
+      const b = document.getElementById('offline-banner');
+      if (!b) return;
+      const q = (await magbIdbGet('member_queue_v1')) || [];
+      if (!navigator.onLine) {
+        b.textContent = q.length
+          ? `📡 Offline — viewing cached data (${q.length} pending sync).`
+          : '📡 Offline — viewing cached data. RSVPs will queue until reconnected.';
+        b.classList.remove('hidden');
+      } else if (q.length) {
+        b.textContent = `🔄 Reconnected — ${q.length} offline update${q.length === 1 ? '' : 's'} syncing...`;
+        b.classList.remove('hidden');
+      } else {
+        b.classList.add('hidden');
+      }
+    }
+    window.addEventListener('online', async () => {
+      await updateOfflineBanner();
+      if (memberPasscode) {
+        await flushMemberOfflineQueue();
+        syncFromSheet(false);
+      }
+    });
     window.addEventListener('offline', updateOfflineBanner);
     updateOfflineBanner();
+
+    if (!navigator.onLine && memberPasscode) {
+      magbIdbGet('member_snapshot_v1').then((snap) => {
+        if (!snap) return;
+        if (Array.isArray(snap.events)) APP_DATA.events = snap.events;
+        if (Array.isArray(snap.members)) {
+          APP_DATA.members = snap.members;
+          APP_DATA.memberNames = Array.from(new Set(APP_DATA.members.map((m) => m.name))).sort();
+          const dl = document.getElementById('member-roster-list');
+          if (dl) dl.innerHTML = APP_DATA.memberNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+        if (snap.rsvps && typeof snap.rsvps === 'object') rsvpsByEvent = snap.rsvps;
+        if (Array.isArray(snap.projects)) projectsData = snap.projects;
+        if (Array.isArray(snap.docs)) docsData = snap.docs;
+        if (Array.isArray(snap.polls)) pollsData = snap.polls;
+        if (Array.isArray(snap.alerts)) alertsData = snap.alerts;
+        if (Array.isArray(snap.comments)) comments = snap.comments;
+        hidePasscodeGate();
+        render();
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
 
 
     // === SILENT USAGE TELEMETRY (No UI — logs to Usage Log tab for weekly email digest) ===
