@@ -750,13 +750,23 @@
     <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="text-center space-y-1">
         <div class="text-xs uppercase tracking-widest text-lime-400 font-bold">Massachusetts Ghostbusters</div>
-        <h2 class="text-xl font-extrabold text-white">Crew Access Code</h2>
-        <p class="text-xs text-slate-400">Enter the member passcode to load events, roster, and RSVPs.</p>
+        <h2 class="text-xl font-extrabold text-white">Member Portal Sign-In</h2>
+        <p class="text-xs text-slate-400">Enter your roster email to get a 6-digit login code (Gmail, Yahoo, AOL, etc.).</p>
       </div>
-      <form id="passcode-form" class="space-y-3">
-        <input id="passcode-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter access code..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-lg tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
+      <form id="auth-email-form" class="space-y-3">
+        <input id="auth-email-input" type="email" autocomplete="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
+        <div id="auth-email-error" class="hidden text-xs text-red-400 text-center font-semibold"></div>
+        <button id="btn-send-member-code" type="submit" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Send 6-Digit Code</button>
+      </form>
+      <form id="passcode-form" class="hidden space-y-3">
+        <div class="text-center text-xs text-slate-300">
+          Code sent to <strong id="auth-sent-email" class="text-lime-300"></strong>
+          <button id="btn-change-member-email" type="button" class="ml-1.5 text-sky-300 underline cursor-pointer">Change</button>
+        </div>
+        <input id="passcode-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit code..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-lg tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
         <div id="passcode-error" class="hidden text-xs text-red-400 text-center font-semibold"></div>
-        <button id="btn-unlock-member" type="submit" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Unlock Crew Hub</button>
+        <button id="btn-unlock-member" type="submit" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Verify &amp; Unlock</button>
+        <button id="btn-resend-member-code" type="button" class="w-full text-xs text-slate-400 hover:text-lime-300 py-1 cursor-pointer">Resend 6-digit code</button>
       </form>
     </div>
   </div>
@@ -1025,7 +1035,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.5</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.10</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1480,7 +1490,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.5';
+    const APP_VERSION = 'v1.7.10';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1602,9 +1612,14 @@ function doPost(e) {
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
 
 
-    const PASSCODE_STORAGE_KEY = 'magb_member_passcode_v1';
+    const PASSCODE_STORAGE_KEY = 'magb_member_token_v1';
+    const MEMBER_EMAIL_KEY = 'magb_member_email_v1';
     let memberPasscode = '';
-    try { memberPasscode = localStorage.getItem(PASSCODE_STORAGE_KEY) || ''; } catch (e) {}
+    let memberAuthEmail = '';
+    try {
+      memberPasscode = localStorage.getItem(PASSCODE_STORAGE_KEY) || '';
+      memberAuthEmail = localStorage.getItem(MEMBER_EMAIL_KEY) || '';
+    } catch (e) {}
     if (memberPasscode) {
       const cachedEv = loadJson(EVENTS_KEY, []);
       const cachedMem = loadJson(MEMBERS_KEY, []);
@@ -1646,11 +1661,11 @@ function doPost(e) {
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
       try {
         const sep = syncUrl.includes('?') ? '&' : '?';
-        const res = await fetch(syncUrl + sep + 'passcode=' + encodeURIComponent(memberPasscode) + (notify ? '&forceRefresh=1' : ''), ctrl ? { signal: ctrl.signal } : undefined);
+        const res = await fetch(syncUrl + sep + 'token=' + encodeURIComponent(memberPasscode) + (notify ? '&forceRefresh=1' : ''), ctrl ? { signal: ctrl.signal } : undefined);
         if (timer) clearTimeout(timer);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const payload = await res.json();
-        if (payload && payload.error === 'INVALID_PASSCODE') {
+        if (payload && (payload.error === 'INVALID_SESSION' || payload.error === 'INVALID_PASSCODE')) {
           memberPasscode = '';
           try {
             localStorage.removeItem(PASSCODE_STORAGE_KEY);
@@ -1662,11 +1677,18 @@ function doPost(e) {
           APP_DATA.events = []; APP_DATA.members = []; APP_DATA.memberNames = [];
           rsvpsByEvent = {}; projectsData = []; docsData = []; comments = [];
           render();
-          showPasscodeGate('Incorrect or updated access code. Please try again.');
+          showPasscodeGate('Session expired or email not on roster. Please sign in again.');
           return;
         }
         try { localStorage.setItem(PASSCODE_STORAGE_KEY, memberPasscode); } catch (e) {}
         hidePasscodeGate();
+        if (payload.currentUser && payload.currentUser.name) {
+          try {
+            if (!localStorage.getItem('magb_member_active_name')) {
+              localStorage.setItem('magb_member_active_name', payload.currentUser.name);
+            }
+          } catch (e) {}
+        }
         if (Array.isArray(payload.events) && payload.events.length) {
           APP_DATA.events = payload.events.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
           saveJson(EVENTS_KEY, APP_DATA.events);
@@ -1751,7 +1773,7 @@ function doPost(e) {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(Object.assign({}, q[i].body, { passcode: memberPasscode }))
+            body: JSON.stringify(Object.assign({}, q[i].body, { token: memberPasscode }))
           });
           sent++;
         } catch (e) {
@@ -1781,7 +1803,7 @@ function doPost(e) {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(Object.assign({}, body, { passcode: memberPasscode }))
+          body: JSON.stringify(Object.assign({}, body, { token: memberPasscode }))
         });
         setTimeout(() => syncFromSheet(false), 3000);
       } catch (e) {
@@ -2884,28 +2906,106 @@ function doPost(e) {
     if (syncUrl) { updateSyncButtonVisibility(); syncFromSheet(false); }
   
     (function wirePasscodeGate() {
-      const form = document.getElementById('passcode-form');
+      const emailForm = document.getElementById('auth-email-form');
+      const emailInput = document.getElementById('auth-email-input');
+      const emailErr = document.getElementById('auth-email-error');
+      const codeForm = document.getElementById('passcode-form');
       const input = document.getElementById('passcode-input');
-      if (form && input) {
-        form.addEventListener('submit', async (e) => {
+      const sentLbl = document.getElementById('auth-sent-email');
+      if (emailInput && memberAuthEmail) emailInput.value = memberAuthEmail;
+
+      async function sendCodeRequest(email) {
+        if (emailErr) emailErr.classList.add('hidden');
+        const sendBtn = document.getElementById('btn-send-member-code');
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending...'; }
+        try {
+          const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'requestMemberCode', email })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            if (emailErr) { emailErr.textContent = (data && data.message) || 'Email not found on roster.'; emailErr.classList.remove('hidden'); }
+            return;
+          }
+          memberAuthEmail = data.email || email;
+          try { localStorage.setItem(MEMBER_EMAIL_KEY, memberAuthEmail); } catch (e) {}
+          if (sentLbl) sentLbl.textContent = memberAuthEmail;
+          if (emailForm) emailForm.classList.add('hidden');
+          if (codeForm) codeForm.classList.remove('hidden');
+          if (input) { input.value = ''; input.focus(); }
+        } catch (err) {
+          if (emailErr) { emailErr.textContent = 'Could not reach server. Check your connection.'; emailErr.classList.remove('hidden'); }
+        } finally {
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send 6-Digit Code'; }
+        }
+      }
+
+      if (emailForm && emailInput) {
+        emailForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const code = (input.value || '').trim();
-          if (!code) return;
-          memberPasscode = code;
-          const btn = document.getElementById('btn-unlock-member');
-          if (btn) btn.textContent = 'Checking...';
-          await syncFromSheet(false);
-          if (btn) btn.textContent = 'Unlock Crew Hub';
+          const em = (emailInput.value || '').trim().toLowerCase();
+          if (!em) return;
+          await sendCodeRequest(em);
         });
       }
+
+      document.getElementById('btn-change-member-email')?.addEventListener('click', () => {
+        if (codeForm) codeForm.classList.add('hidden');
+        if (emailForm) emailForm.classList.remove('hidden');
+        if (emailErr) emailErr.classList.add('hidden');
+        emailInput?.focus();
+      });
+
+      document.getElementById('btn-resend-member-code')?.addEventListener('click', async () => {
+        const em = memberAuthEmail || (emailInput?.value || '').trim().toLowerCase();
+        if (em) await sendCodeRequest(em);
+      });
+
+      if (codeForm && input) {
+        codeForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const code = (input.value || '').trim();
+          const em = memberAuthEmail || (emailInput?.value || '').trim().toLowerCase();
+          const errEl = document.getElementById('passcode-error');
+          if (!code || !em) return;
+          if (errEl) errEl.classList.add('hidden');
+          const btn = document.getElementById('btn-unlock-member');
+          if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+          try {
+            const res = await fetch(syncUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'verifyMemberCode', email: em, code })
+            });
+            const data = await res.json();
+            if (!data || !data.ok || !data.token) {
+              if (errEl) { errEl.textContent = (data && data.message) || 'Invalid or expired code.'; errEl.classList.remove('hidden'); }
+              return;
+            }
+            memberPasscode = data.token;
+            try {
+              localStorage.setItem(PASSCODE_STORAGE_KEY, memberPasscode);
+              if (data.memberName) localStorage.setItem('magb_member_active_name', data.memberName);
+            } catch (err) {}
+            await syncFromSheet(false);
+          } catch (err) {
+            if (errEl) { errEl.textContent = 'Connection error — please try again.'; errEl.classList.remove('hidden'); }
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = 'Verify & Unlock'; }
+          }
+        });
+      }
+
       const lockBtn = document.getElementById('btn-lock-member');
       if (lockBtn) {
         lockBtn.addEventListener('click', () => {
           memberPasscode = '';
           try {
             localStorage.removeItem(PASSCODE_STORAGE_KEY);
-          magbIdbDel('member_snapshot_v1');
-          magbIdbDel('member_queue_v1');
+            magbIdbDel('member_snapshot_v1');
+            magbIdbDel('member_queue_v1');
             localStorage.removeItem(EVENTS_KEY);
             localStorage.removeItem(MEMBERS_KEY);
           } catch (e) {}
@@ -2913,6 +3013,8 @@ function doPost(e) {
           const sm = document.getElementById('settings-modal');
           if (sm) sm.classList.add('hidden');
           if (input) input.value = '';
+          if (codeForm) codeForm.classList.add('hidden');
+          if (emailForm) emailForm.classList.remove('hidden');
           render();
           showPasscodeGate();
         });
@@ -3268,7 +3370,7 @@ function doPost(e) {
       const knownName = (typeof myMemberName !== 'undefined' && myMemberName) ? myMemberName : ((document.getElementById('my-member-name')?.value || '').trim());
       const payloadObj = {
         action: 'logUsage',
-        passcode: memberPasscode,
+        token: memberPasscode,
         sessionId: memberUsageSessionId,
         memberName: knownName || '',
         durationSec: memberUsageActiveSec,
