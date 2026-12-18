@@ -891,6 +891,7 @@
         <button type="button" data-tab="projects" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="2" height="4" fill="currentColor"/><rect x="10" y="1" width="2" height="4" fill="currentColor"/><rect x="3" y="5" width="10" height="9" fill="currentColor"/><rect x="5" y="7" width="6" height="3" fill="#090d16"/><rect x="6" y="11" width="4" height="2" fill="#090d16"/></svg>Projects</button>
         <button type="button" data-tab="docs" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="8" height="14" fill="currentColor"/><rect x="11" y="3" width="2" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#090d16"/><rect x="5" y="8" width="6" height="2" fill="#090d16"/><rect x="5" y="11" width="4" height="2" fill="#090d16"/></svg>Docs</button>
         <button type="button" data-tab="polls" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
+        <button type="button" data-tab="tasks" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-sky-300">✅ My Tasks <span id="nav-tasks-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
       </nav>
     </header>
 
@@ -1019,6 +1020,17 @@
     </section>
 
     <!-- TAB 6: CREW VOTES (Persistent Yea / Nay Polls) -->
+    <section id="panel-tasks" class="hidden mt-4 space-y-4">
+      <div class="bg-slate-900 border border-slate-700 p-4">
+        <h2 class="text-base font-bold text-white">✅ My Assigned Tasks</h2>
+        <p class="text-xs text-slate-400">Tasks assigned to you by MAGB Execs. Replies and completions automatically notify the assigning exec.</p>
+      </div>
+      <div id="member-tasks-open-list" class="space-y-3"></div>
+      <details id="member-tasks-done-drawer" class="bg-slate-900/70 border border-slate-800 p-3">
+        <summary class="cursor-pointer text-xs font-bold text-slate-300 select-none">Completed Tasks (<span id="member-tasks-done-count">0</span>)</summary>
+        <div id="member-tasks-done-list" class="space-y-2 mt-3"></div>
+      </details>
+    </section>
     <section id="panel-polls" class="hidden mt-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -1035,7 +1047,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.13</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.25</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1138,6 +1150,7 @@
       zip: String(r[mIdx('Zip Code')] || '').trim(),
       yearJoined: String(r[mIdx('Year Joined')] || '').trim(),
       email: String(r[mIdx('Email Address')] || '').trim(),
+      secondaryEmail: String(r[mIdx('Secondary Email')] || '').trim(),
       phone: String(r[mIdx('Phone Number')] || '').trim(),
       discord: String(r[mIdx('Discord Name')] || '').trim(),
       patch: String(r[mIdx('Patch Name')] || '').trim(),
@@ -1206,6 +1219,7 @@ function doPost(e) {
           setCol('Zip Code', data.zip || '');
           setCol('Phone Number', data.phone || '');
           setCol('Email Address', data.email || '');
+          setCol('Secondary Email', data.secondaryEmail || '');
           setCol('Discord Name', data.discord || '');
           setCol('Year Joined', data.yearJoined || '');
           setCol('Patch Name', data.patch || '');
@@ -1276,6 +1290,10 @@ function doPost(e) {
         <div>
           <label class="block text-[11px] font-medium text-slate-400 mb-1">Email Address</label>
           <input id="mc-email" type="email" class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Secondary Email (Optional Backup)</label>
+          <input id="mc-secondary-email" type="email" class="w-full bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
         </div>
         <div>
           <label class="block text-[11px] font-medium text-slate-400 mb-1">Discord Name</label>
@@ -1490,7 +1508,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.13';
+    const APP_VERSION = 'v1.7.25';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2097,6 +2115,7 @@ function doPost(e) {
       else if (currentTab === 'roster') renderRoster();
       else if (currentTab === 'docs') renderDocs();
       else if (currentTab === 'polls') renderPolls();
+      else if (currentTab === 'tasks' && typeof renderMemberTasks === 'function') renderMemberTasks();
       else renderProjects();
       updatePollsBadge();
     }
@@ -2159,6 +2178,31 @@ function doPost(e) {
       const groupCounts = {};
       list.forEach((ev) => { const gn = getGroupName(ev); if (gn) groupCounts[gn] = (groupCounts[gn] || 0) + 1; });
       const renderedGroups = new Set();
+
+      if (!list.length) {
+        const isUp = eventFilter === 'upcoming' && !eventSearch;
+        const yrTxt = eventYear !== 'ALL' ? eventYear : 'this year';
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-3';
+        emptyCard.innerHTML = isUp
+          ? `<div class="text-3xl">👻🚫</div>
+             <h3 class="text-base font-bold text-white">No more events scheduled for ${escapeHtml(yrTxt)}!</h3>
+             <p class="text-xs text-slate-400 max-w-md mx-auto">The containment unit is topped off and Ecto-1 is parked for the season. See you next year, crew — or switch to All Events to look back at past gigs.</p>
+             <button type="button" id="btn-empty-view-all-events" class="px-4 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">View All Events</button>`
+          : `<div class="text-2xl">🔍</div>
+             <h3 class="text-sm font-bold text-white">No events match your current filter.</h3>
+             <p class="text-xs text-slate-400">Try clearing your search or switching to All Events.</p>
+             <button type="button" id="btn-empty-view-all-events" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 font-bold text-xs">Show All Events</button>`;
+        container.appendChild(emptyCard);
+        emptyCard.querySelector('#btn-empty-view-all-events')?.addEventListener('click', () => {
+          eventSearch = '';
+          const sEl = document.getElementById('event-search'); if (sEl) sEl.value = '';
+          eventYear = 'ALL';
+          const ySel = document.getElementById('event-year-select'); if (ySel) ySel.value = 'ALL';
+          document.getElementById('filter-all')?.click();
+        });
+        return;
+      }
 
       const buildMemberCard = (evt, targetParent) => {
         const entries = rsvpsByEvent[evt.title] || [];
@@ -2343,7 +2387,7 @@ function doPost(e) {
         (m.name || '').toLowerCase().includes(q) ||
         (m.town || m.city || '').toLowerCase().includes(q) ||
         (m.role || '').toLowerCase().includes(q) ||
-        (m.email || '').toLowerCase().includes(q) ||
+        (m.email || '').toLowerCase().includes(q) || (m.secondaryEmail || '').toLowerCase().includes(q) ||
         (m.phone || '').toLowerCase().includes(q) ||
         (m.discord || '').toLowerCase().includes(q) ||
         (m.gear || '').toLowerCase().includes(q) ||
@@ -2431,6 +2475,7 @@ function doPost(e) {
       const rows = [
         { label: 'Phone', value: m.phone ? `<a href="tel:${escapeHtml(m.phone)}" class="text-lime-300 hover:underline">${escapeHtml(m.phone)}</a>` : '<span class="text-slate-500">Not listed</span>' },
         { label: 'Email', value: m.email ? `<a href="mailto:${escapeHtml(m.email)}" class="text-lime-300 hover:underline break-all">${escapeHtml(m.email)}</a>` : '<span class="text-slate-500">Not listed</span>' },
+        ...(m.secondaryEmail ? [{ label: 'Secondary Email', value: `<a href="mailto:${escapeHtml(m.secondaryEmail)}" class="text-sky-300 hover:underline break-all">${escapeHtml(m.secondaryEmail)}</a>` }] : []),
         { label: 'Discord', value: escapeHtml(m.discord || 'Not listed') },
         { label: 'Year Joined', value: escapeHtml(m.yearJoined || 'Not listed') },
         { label: 'Patch Name', value: escapeHtml(m.patch || 'Not listed') },
@@ -2459,6 +2504,7 @@ function doPost(e) {
       const parts = (m.town || '').split(',').map((s) => s.trim());
       document.getElementById('mc-phone').value = m.phone || '';
       document.getElementById('mc-email').value = m.email || '';
+      const mcSec = document.getElementById('mc-secondary-email'); if (mcSec) mcSec.value = m.secondaryEmail || '';
       document.getElementById('mc-discord').value = m.discord || '';
       document.getElementById('mc-year-joined').value = m.yearJoined || '';
       document.getElementById('mc-street').value = m.street || '';
@@ -2485,6 +2531,7 @@ function doPost(e) {
       const m = activeModalMember;
       const phone = document.getElementById('mc-phone').value.trim();
       const email = document.getElementById('mc-email').value.trim();
+      const secondaryEmail = (document.getElementById('mc-secondary-email')?.value || '').trim();
       const discord = document.getElementById('mc-discord').value.trim();
       const yearJoined = document.getElementById('mc-year-joined').value.trim();
       const street = document.getElementById('mc-street').value.trim();
@@ -2499,7 +2546,7 @@ function doPost(e) {
       postMemberAction({
         action: 'updateMemberContact',
         memberName: m.name,
-        phone, email, discord, yearJoined, street, city, state: stateVal, zip, patch, gear, specialty
+        phone, email, secondaryEmail, discord, yearJoined, street, city, state: stateVal, zip, patch, gear, specialty
       });
       showToast(`Profile update for ${m.name} submitted for officer approval!`);
       document.getElementById('member-modal').classList.add('hidden');
@@ -3047,7 +3094,11 @@ function doPost(e) {
         const ca = String(a['Status'] || 'Open').toLowerCase() === 'closed' ? 1 : 0;
         const cb = String(b['Status'] || 'Open').toLowerCase() === 'closed' ? 1 : 0;
         if (ca !== cb) return ca - cb;
-        return String(b['Created Date'] || '').localeCompare(String(a['Created Date'] || ''));
+        const dCmp = String(b['Created Date'] || '').localeCompare(String(a['Created Date'] || ''));
+        if (dCmp !== 0) return dCmp;
+        const rDiff = (Number(b._row) || 0) - (Number(a._row) || 0);
+        if (rDiff !== 0) return rDiff;
+        return (pollsData || []).indexOf(b) - (pollsData || []).indexOf(a);
       });
       listEl.innerHTML = '';
       if (!sorted.length) {
@@ -3400,6 +3451,132 @@ function doPost(e) {
       });
       window.addEventListener('pagehide', () => sendMemberUsagePing(true));
     }
+
+  
+    // === v1.7.25 MY TASKS MODULE (MEMBER) ===
+    window._memberTasks = window._memberTasks || [];
+    function parseMemberTaskReplies(raw) {
+      if (Array.isArray(raw)) return raw;
+      try { const a = JSON.parse(String(raw || '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function renderMemberTasks() {
+      const tasks = Array.isArray(window._memberTasks) ? window._memberTasks : [];
+      const today = new Date().toISOString().slice(0, 10);
+      const openTasks = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
+      const doneTasks = tasks.filter((t) => String(t['Status'] || '').trim().toLowerCase() === 'done');
+
+      const badge = document.getElementById('nav-tasks-badge');
+      if (badge) {
+        badge.textContent = String(openTasks.length);
+        badge.classList.toggle('hidden', openTasks.length === 0);
+      }
+      const doneCnt = document.getElementById('member-tasks-done-count');
+      if (doneCnt) doneCnt.textContent = String(doneTasks.length);
+
+      const renderCard = (t, isDone) => {
+        const tid = String(t['Task ID'] || '').trim();
+        const due = String(t['Due Date'] || '').trim();
+        const isOverdue = !isDone && due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < today;
+        const borderCls = isDone ? 'border-slate-800 opacity-80' : (isOverdue ? 'border-red-500 bg-red-950/20' : 'border-slate-700');
+        const evName = String(t['Event Name'] || '').trim();
+        const replies = parseMemberTaskReplies(t['Replies JSON']);
+        return `
+          <div class="bg-slate-900 border ${borderCls} p-4 space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t['Title'] || 'Untitled Task')}</span>
+                  ${isOverdue ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white">OVERDUE</span>' : ''}
+                  ${evName ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/20 border border-amber-400/40 text-amber-200">📅 ${escapeHtml(evName)}</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-400">
+                  From <strong class="text-sky-300">${escapeHtml(t['Assigned By Name'] || t['Assigned By Email'] || 'Exec Team')}</strong>
+                  ${due ? ` • Due <strong class="${isOverdue ? 'text-red-300' : 'text-slate-100'}">${escapeHtml(due)}</strong>` : ''}
+                </p>
+                ${t['Details'] ? `<p class="text-xs text-slate-200 whitespace-pre-wrap">${escapeHtml(t['Details'])}</p>` : ''}
+              </div>
+              <button type="button" data-mtask-toggle="${escapeHtml(tid)}" data-next-status="${isDone ? 'Open' : 'Done'}" class="px-3 py-1.5 text-xs font-bold ${isDone ? 'bg-amber-400 text-slate-950' : 'bg-lime-400 hover:bg-lime-300 text-slate-950'} cursor-pointer">${isDone ? '↺ Reopen' : '✓ Mark Complete'}</button>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              ${replies.length ? replies.map((r) => `<div class="text-xs bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><strong class="${r.role === 'member' ? 'text-pink-300' : 'text-sky-300'}">${escapeHtml(r.author || 'User')}</strong> <span class="text-slate-500 text-[10px]">${escapeHtml(String(r.timestamp || '').slice(0, 16).replace('T', ' '))}</span><div class="text-slate-200 mt-0.5">${escapeHtml(r.text || '')}</div></div>`).join('') : '<div class="text-[11px] text-slate-500">No replies yet.</div>'}
+              <form class="flex gap-1.5" data-mtask-reply-form="${escapeHtml(tid)}">
+                <input type="text" placeholder="Reply or leave an update..." class="flex-1 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" required />
+                <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Reply</button>
+              </form>
+            </div>
+          </div>`;
+      };
+
+      const openWrap = document.getElementById('member-tasks-open-list');
+      if (openWrap) {
+        openWrap.innerHTML = openTasks.length
+          ? openTasks.slice().reverse().map((t) => renderCard(t, false)).join('')
+          : '<div class="bg-slate-900/60 border border-slate-800 p-6 text-center text-xs text-slate-400">You have no open tasks assigned right now!</div>';
+      }
+      const doneWrap = document.getElementById('member-tasks-done-list');
+      if (doneWrap) {
+        doneWrap.innerHTML = doneTasks.length
+          ? doneTasks.slice().reverse().map((t) => renderCard(t, true)).join('')
+          : '<div class="text-xs text-slate-500">No completed tasks yet.</div>';
+      }
+    }
+
+    document.getElementById('panel-tasks')?.addEventListener('click', async (e) => {
+      const tog = e.target.closest('[data-mtask-toggle]');
+      if (!tog) return;
+      const taskId = tog.dataset.mtaskToggle;
+      const status = tog.dataset.nextStatus;
+      const syncUrl = typeof SHEET_SYNC_URL !== 'undefined' ? SHEET_SYNC_URL : '';
+      const token = (typeof localStorage !== 'undefined' && localStorage.getItem('magb_member_token_v1')) || '';
+      tog.disabled = true;
+      try {
+        const res = await fetch(syncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'completeMemberTask', taskId, status, token })
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          const item = (window._memberTasks || []).find((x) => String(x['Task ID']) === taskId);
+          if (item) item['Status'] = data.newStatus;
+          renderMemberTasks();
+          showToast(status === 'Done' ? 'Task completed & exec notified!' : 'Task reopened.');
+        } else showToast((data && data.message) || 'Could not update task.', true);
+      } catch (err) {
+        showToast('Could not reach server.', true);
+      } finally {
+        tog.disabled = false;
+      }
+    });
+
+    document.getElementById('panel-tasks')?.addEventListener('submit', async (e) => {
+      const form = e.target.closest('[data-mtask-reply-form]');
+      if (!form) return;
+      e.preventDefault();
+      const inp = form.querySelector('input');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      const taskId = form.dataset.mtaskReplyForm;
+      const syncUrl = typeof SHEET_SYNC_URL !== 'undefined' ? SHEET_SYNC_URL : '';
+      const token = (typeof localStorage !== 'undefined' && localStorage.getItem('magb_member_token_v1')) || '';
+      try {
+        const res = await fetch(syncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'replyMemberTask', taskId, text, token })
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          const item = (window._memberTasks || []).find((x) => String(x['Task ID']) === taskId);
+          if (item) item['Replies JSON'] = JSON.stringify(data.replies || []);
+          inp.value = '';
+          renderMemberTasks();
+          showToast('Reply sent & exec notified!');
+        } else showToast((data && data.message) || 'Could not send reply.', true);
+      } catch (err) {
+        showToast('Could not reach server.', true);
+      }
+    });
 
   </script>
 </body>
