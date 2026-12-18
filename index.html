@@ -105,7 +105,7 @@
       transition: transform 0.06s steps(2, end), box-shadow 0.06s steps(2, end), filter 0.1s ease;
     }
     .nav-tab, button[type="submit"], button[data-action], #btn-open-sync, #btn-open-settings, #filter-upcoming, #filter-all,
-    [id^="btn-add-"], #btn-toggle-sfx, #btn-toggle-crt, #btn-theme-default, #btn-theme-nostromo, #btn-lang-en, #btn-lang-sumerian {
+    [id^="btn-add-"], #btn-toggle-sfx, #btn-toggle-crt, #btn-theme-default, #btn-lang-en, #btn-lang-sumerian {
       box-shadow: inset 1px 1px 0px rgba(255,255,255,0.22), inset -1px -1px 0px rgba(0,0,0,0.45), 3px 3px 0px #000000 !important;
     }
     .nav-tab:active, button[type="submit"]:active, button[data-action]:active, #btn-open-sync:active, #btn-open-settings:active,
@@ -197,97 +197,8 @@
     }
 
 
-    /* Nostromo / Blade Runner CRT Theme (3rd Theme Option) */
-    body.nostromo-mode {
-      background-color: #040806 !important;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(56, 255, 122, 0.08), transparent 60%),
-        linear-gradient(rgba(56, 255, 122, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 255, 122, 0.035) 1px, transparent 1px) !important;
-      background-size: 100% 100%, 28px 28px, 28px 28px !important;
-      color: #d6ffe2 !important;
-      font-family: 'IBM Plex Mono', monospace !important;
-    }
-    body.nostromo-mode h1, body.nostromo-mode h2, body.nostromo-mode h3, body.nostromo-mode h4,
-    body.nostromo-mode .pixel-font, body.nostromo-mode .nav-tab,
-    body.nostromo-mode button[type="submit"], body.nostromo-mode button[data-action],
-    body.nostromo-mode #btn-open-sync, body.nostromo-mode #btn-open-settings,
-    body.nostromo-mode #filter-upcoming, body.nostromo-mode #filter-all,
-    body.nostromo-mode [id^="btn-add-"] {
-      font-family: 'IBM Plex Mono', monospace !important;
-      letter-spacing: 0.06em !important;
-      text-transform: uppercase;
-    }
-    body.nostromo-mode .slimer-track {
-      background: linear-gradient(90deg, rgba(4, 24, 12, 0.9), rgba(10, 36, 20, 0.85), rgba(4, 24, 12, 0.9)) !important;
-      border-bottom: 2px solid #38ff7a !important;
-    }
-    body.nostromo-mode .slime-drip-bar { filter: hue-rotate(-15deg) saturate(1.4); }
-    body.nostromo-mode .bg-slate-950 { background-color: #030705 !important; }
-    body.nostromo-mode .bg-slate-900,
-    body.nostromo-mode article {
-      background-color: #07100c !important;
-      border-color: rgba(56, 255, 122, 0.35) !important;
-      border-width: 1px !important;
-      border-radius: 0 !important;
-      box-shadow: 0 0 18px rgba(56, 255, 122, 0.06), inset 0 0 16px rgba(0, 0, 0, 0.65) !important;
-    }
-    body.nostromo-mode .bg-slate-800 { background-color: #0b1912 !important; border-color: rgba(56, 255, 122, 0.3) !important; }
-    body.nostromo-mode .border-slate-800,
-    body.nostromo-mode .border-slate-700,
-    body.nostromo-mode .border-pink-500\/40,
-    body.nostromo-mode .border-red-500\/40 { border-color: rgba(56, 255, 122, 0.35) !important; }
-    body.nostromo-mode .text-white,
-    body.nostromo-mode .text-slate-100,
-    body.nostromo-mode .text-slate-200 { color: #d6ffe2 !important; }
-    body.nostromo-mode .text-slate-300,
-    body.nostromo-mode .text-slate-400,
-    body.nostromo-mode .text-slate-500 { color: #6ea884 !important; }
-    body.nostromo-mode .text-lime-200,
-    body.nostromo-mode .text-lime-300 { color: #38ff7a !important; }
-    body.nostromo-mode .text-pink-200,
-    body.nostromo-mode .text-pink-300,
-    body.nostromo-mode .text-pink-400,
-    body.nostromo-mode .text-amber-200,
-    body.nostromo-mode .text-amber-300 { color: #ffb000 !important; }
-    body.nostromo-mode .text-sky-300,
-    body.nostromo-mode .text-sky-400 { color: #4deeea !important; }
-    body.nostromo-mode .bg-lime-400 {
-      background-color: #ffb000 !important;
-      border-color: #ffb000 !important;
-      box-shadow: 0 0 14px rgba(255, 176, 0, 0.35) !important;
-    }
-    body.nostromo-mode .bg-lime-400,
-    body.nostromo-mode .bg-lime-400 * { color: #040806 !important; }
-    body.nostromo-mode .bg-lime-400\/15,
-    body.nostromo-mode .bg-lime-400\/20 { background-color: rgba(56, 255, 122, 0.10) !important; border-color: #38ff7a !important; }
-    body.nostromo-mode .bg-pink-500\/20 { background-color: rgba(255, 176, 0, 0.12) !important; border-color: #ffb000 !important; }
-    body.nostromo-mode input,
-    body.nostromo-mode select,
-    body.nostromo-mode textarea {
-      background-color: #030705 !important;
-      color: #d6ffe2 !important;
-      border-color: rgba(56, 255, 122, 0.4) !important;
-      border-radius: 0 !important;
-    }
-
-
     /* Nostromo Full Immersion: Logo, Monochromatic Patch, Scanlines, Black Slime, Xenomorph, Tab Glitch */
-    .nostromo-scanlines {
-      display: block;
-      pointer-events: none;
-      position: fixed;
-      inset: 0;
-      z-index: 45;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.08) 0px,
-        rgba(0, 0, 0, 0.08) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-    }
-    body.nostromo-mode .nostromo-scanlines {
+body.nostromo-mode .nostromo-scanlines {
       display: block;
       background: repeating-linear-gradient(
         0deg,
@@ -298,18 +209,10 @@
       );
     }
     input[type="date"] { color-scheme: dark; }
-    body.nostromo-mode header svg[aria-label="Massachusetts Ghostbusters"] text {
-      fill: #040806 !important;
-      stroke: #ffb000 !important;
-      filter: drop-shadow(0 0 8px rgba(255, 176, 0, 0.85)) drop-shadow(0 0 18px rgba(56, 255, 122, 0.35));
-    }
-    body.nostromo-mode header svg[aria-label="Massachusetts Ghostbusters"] g {
+body.nostromo-mode header svg[aria-label="Massachusetts Ghostbusters"] g {
       filter: none !important;
     }
-    body.nostromo-mode img[alt="Massachusetts Ghostbusters Patch"] {
-      filter: grayscale(100%) sepia(100%) hue-rotate(82deg) saturate(210%) contrast(1.18) brightness(0.92) drop-shadow(0 0 10px rgba(56, 255, 122, 0.45));
-    }
-    body.nostromo-mode .slimer-sprite { display: none !important; }
+body.nostromo-mode .slimer-sprite { display: none !important; }
     .xeno-sprite {
       display: none;
       position: absolute;
@@ -321,8 +224,7 @@
       animation: slimerMove 11s linear infinite, slimerFlip 11s steps(1, end) infinite;
       filter: drop-shadow(0 0 8px rgba(56, 255, 122, 0.45));
     }
-    body.nostromo-mode .xeno-sprite { display: block; }
-    .nostromo-eggs {
+.nostromo-eggs {
       display: none;
       position: absolute;
       bottom: 0;
@@ -335,15 +237,9 @@
       background-repeat: repeat-x;
       background-size: 480px 44px;
     }
-    body.nostromo-mode .nostromo-eggs { display: block; }
-    body.nostromo-mode .slime-drops span { background: #1e3a28; box-shadow: 0 0 5px rgba(56, 255, 122, 0.35); }
-    body.synthwave-mode .slime-drops, body.synthwave-mode .nostromo-eggs { display: none !important; }
-    body.nostromo-mode .slime-drip-bar {
-      filter: none !important;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='10' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='64' height='3' fill='%23050807'/%3E%3Crect x='4' y='3' width='4' height='4' fill='%23050807'/%3E%3Crect x='6' y='7' width='2' height='3' fill='%231e2923'/%3E%3Crect x='16' y='3' width='6' height='3' fill='%23050807'/%3E%3Crect x='18' y='6' width='2' height='2' fill='%2338ff7a' fill-opacity='0.35'/%3E%3Crect x='30' y='3' width='4' height='5' fill='%23050807'/%3E%3Crect x='32' y='8' width='2' height='2' fill='%231e2923'/%3E%3Crect x='44' y='3' width='8' height='2' fill='%23050807'/%3E%3Crect x='46' y='5' width='4' height='3' fill='%231e2923'/%3E%3Crect x='58' y='3' width='4' height='4' fill='%23050807'/%3E%3C/svg%3E") !important;
-      border-bottom: 1px solid rgba(56, 255, 122, 0.25);
-    }
-    body.nostromo-mode .hazard-bar {
+body.nostromo-mode .slime-drops span { background: #1e3a28; box-shadow: 0 0 5px rgba(56, 255, 122, 0.35); }
+    body.synthwave-mode .slime-drops { display: none !important; }
+body.nostromo-mode .hazard-bar {
       background: repeating-linear-gradient(
         90deg,
         #ffb000 0px,
@@ -352,14 +248,7 @@
         #040806 32px
       ) !important;
     }
-    @keyframes nostromoGlitch {
-      0%   { opacity: 0.4; transform: translateX(-4px) skewX(-2deg); filter: brightness(1.6) contrast(1.4); }
-      25%  { opacity: 0.9; transform: translateX(4px) skewX(1.5deg); filter: hue-rotate(25deg) brightness(1.3); }
-      50%  { opacity: 0.65; transform: translateX(-2px); filter: brightness(1.4); }
-      75%  { opacity: 0.95; transform: translateX(2px); }
-      100% { opacity: 1; transform: none; filter: none; }
-    }
-    .nostromo-glitch {
+.nostromo-glitch {
       animation: nostromoGlitch 240ms steps(4, end);
     }
     @keyframes retroGlitch {
@@ -374,75 +263,7 @@
     }
 
 
-    /* #3 Weyland-Yutani / Esper Amber Corner Brackets in Nostromo Mode */
-    body.nostromo-mode article,
-    body.nostromo-mode .bg-slate-900,
-    body.nostromo-mode [role="dialog"] > div {
-      position: relative;
-    }
-    body.nostromo-mode article::before,
-    body.nostromo-mode .bg-slate-900::before,
-    body.nostromo-mode [role="dialog"] > div::before {
-      content: "";
-      position: absolute;
-      top: -1px;
-      left: -1px;
-      width: 10px;
-      height: 10px;
-      border-top: 2px solid #ffb000;
-      border-left: 2px solid #ffb000;
-      pointer-events: none;
-    }
-    body.nostromo-mode article::after,
-    body.nostromo-mode .bg-slate-900::after,
-    body.nostromo-mode [role="dialog"] > div::after {
-      content: "";
-      position: absolute;
-      bottom: -1px;
-      right: -1px;
-      width: 10px;
-      height: 10px;
-      border-bottom: 2px solid #ffb000;
-      border-right: 2px solid #ffb000;
-      pointer-events: none;
-    }
-
-
-    @keyframes xenoTongue {
-      0%, 52%, 100% { transform: translateX(-5px); opacity: 0; }
-      62%, 84% { transform: translateX(0px); opacity: 1; }
-    }
-    .xeno-tongue {
-      animation: xenoTongue 1.9s steps(2, end) infinite;
-    }
-    @keyframes xenoLegL {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2px); }
-    }
-    @keyframes xenoLegR {
-      0%, 100% { transform: translateY(-2px); }
-      50% { transform: translateY(0px); }
-    }
-    .xeno-leg-l {
-      animation: xenoLegL 0.36s steps(2, end) infinite;
-    }
-    .xeno-leg-r {
-      animation: xenoLegR 0.36s steps(2, end) infinite;
-    }
-    body.nostromo-mode .bg-lime-400 span.bg-slate-800 {
-      background-color: #040806 !important;
-      color: #38ff7a !important;
-      border-color: #38ff7a !important;
-    }
-    body.nostromo-mode .footer-patch-bar {
-      background: linear-gradient(90deg, rgba(4, 24, 12, 0.9), rgba(10, 36, 20, 0.85), rgba(4, 24, 12, 0.9)) !important;
-      border-top: 2px solid #38ff7a !important;
-    }
-
-    .bg-slate-900, .bg-slate-950, main, section { min-width: 0; }
-    .bg-slate-900 p, .bg-slate-900 h2, .bg-slate-900 h3, .bg-slate-900 h4, .bg-slate-900 a { overflow-wrap: anywhere; }
-  
-                /* =====================================================================
+    /* =====================================================================
        THEME 3: SYNTHWAVE (Purple / Yellow / Blue + Round Sun + Waving Slimer)
        ===================================================================== */
     #synth-laser-stage {
@@ -717,17 +538,8 @@
       background-color: #0f172a !important;
       color: #f1f5f9 !important;
     }
-    body.nostromo-mode select {
-      color-scheme: dark;
-      background-color: #030705 !important;
-      color: #d6ffe2 !important;
-    }
-    body.nostromo-mode select option,
-    body.nostromo-mode select optgroup {
-      background-color: #030705 !important;
-      color: #d6ffe2 !important;
-    }
-    body.synthwave-mode select {
+body.nostromo-mode select option,
+body.synthwave-mode select {
       color-scheme: dark;
       background-color: #140832 !important;
       color: #fde047 !important;
@@ -737,6 +549,93 @@
       background-color: #140832 !important;
       color: #f8fafc !important;
     }
+
+    /* Proton Stream & Sparks Task Alert (v1.7.30) */
+    @keyframes protonStream {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes protonPulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(251, 146, 60, 0.55), 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(251, 146, 60, 0.14); }
+      50% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.8), 0 0 26px rgba(249, 115, 22, 0.6), inset 0 0 18px rgba(56, 189, 248, 0.22); }
+    }
+    @keyframes protonSparkDriftA {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+      18% { opacity: 1; transform: translate(28px, -7px) scale(1.2); }
+      45% { opacity: 0.7; transform: translate(75px, 6px) scale(0.8); }
+      72% { opacity: 1; transform: translate(125px, -5px) scale(1.1); }
+      100% { opacity: 0; transform: translate(165px, 4px) scale(0.4); }
+    }
+    @keyframes protonSparkDriftB {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+      22% { opacity: 1; transform: translate(-34px, 6px) scale(1.15); }
+      55% { opacity: 0.6; transform: translate(-90px, -6px) scale(0.75); }
+      80% { opacity: 1; transform: translate(-135px, 5px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-175px, -4px) scale(0.35); }
+    }
+    .proton-task-banner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(95deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.95), rgba(67, 20, 7, 0.92), rgba(15, 23, 42, 0.96));
+      border: 2px solid transparent;
+      border-image: linear-gradient(90deg, #f97316, #facc15, #38bdf8, #f43f5e, #f97316) 1;
+      animation: protonPulseGlow 2.2s ease-in-out infinite;
+    }
+    .proton-task-banner::before,
+    .proton-task-banner::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #f97316, #fde047, #38bdf8, #fb923c, #fde047, #38bdf8, #f97316);
+      background-size: 200% 100%;
+      animation: protonStream 1.4s linear infinite;
+      pointer-events: none;
+    }
+    .proton-task-banner::before { top: 0; }
+    .proton-task-banner::after { bottom: 0; animation-direction: reverse; }
+    .proton-task-banner.is-overdue {
+      border-image: linear-gradient(90deg, #ef4444, #f97316, #facc15, #ef4444) 1;
+    }
+    .proton-spark {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #fef08a;
+      box-shadow: 0 0 6px #fb923c, 0 0 10px #38bdf8;
+      pointer-events: none;
+    }
+    .proton-spark.s1 { top: 28%; left: 10%; animation: protonSparkDriftA 1.9s linear infinite; }
+    .proton-spark.s2 { top: 64%; left: 42%; animation: protonSparkDriftA 2.3s linear infinite 0.5s; }
+    .proton-spark.s3 { top: 32%; right: 12%; animation: protonSparkDriftB 2.0s linear infinite 0.25s; }
+    .proton-spark.s4 { top: 66%; right: 34%; animation: protonSparkDriftB 2.4s linear infinite 0.8s; }
+    .nav-tab.has-proton-tasks {
+      position: relative;
+      overflow: hidden;
+      border-color: #fb923c !important;
+      animation: protonPulseGlow 1.9s ease-in-out infinite;
+    }
+    .nav-tab.has-proton-tasks::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #f97316, #fde047, #38bdf8, #f97316);
+      background-size: 200% 100%;
+      animation: protonStream 1.1s linear infinite;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .proton-task-banner, .proton-task-banner::before, .proton-task-banner::after,
+      .proton-spark, .nav-tab.has-proton-tasks, .nav-tab.has-proton-tasks::after {
+        animation: none !important;
+      }
+    }
+
   </style>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
@@ -771,14 +670,12 @@
     </div>
   </div>
 
-  <div class="nostromo-scanlines" aria-hidden="true"></div>
   <!-- Ghostbusters Caution Stripe -->
   <div class="hazard-bar w-full"></div>
   <!-- 8-Bit Flying Slimer Marquee -->
   <div class="slimer-track w-full" aria-hidden="true">
     <div class="slime-drip-bar" aria-hidden="true"></div>
     <div class="slime-drops" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    <div class="nostromo-eggs" aria-hidden="true"></div>
     <img src="https://lh3.googleusercontent.com/d/144FhlDXKlPjny0DkihZIJ8fqZbl928Dh" alt="8-bit Slimer" class="slimer-sprite" />
     <svg class="xeno-sprite" viewBox="0 0 40 24" shape-rendering="crispEdges" aria-hidden="true">
       <!-- Arched Segmented Tail & Stinger -->
@@ -893,6 +790,17 @@
         <button type="button" data-tab="polls" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
         <button type="button" data-tab="tasks" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-sky-300">✅ My Tasks <span id="nav-tasks-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
       </nav>
+      <button id="my-tasks-proton-banner" type="button" class="hidden proton-task-banner w-full mt-2 px-4 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group">
+        <span class="proton-spark s1" aria-hidden="true"></span>
+        <span class="proton-spark s2" aria-hidden="true"></span>
+        <span class="proton-spark s3" aria-hidden="true"></span>
+        <span class="proton-spark s4" aria-hidden="true"></span>
+        <span class="relative z-10 flex items-center gap-2 text-xs sm:text-sm font-extrabold tracking-wide text-amber-200">
+          <span class="text-base leading-none">⚡</span>
+          <span id="my-tasks-proton-text">PKE ALERT: You have assigned tasks waiting!</span>
+        </span>
+        <span class="relative z-10 shrink-0 px-2.5 py-1 bg-amber-400 group-hover:bg-lime-300 text-slate-950 text-[11px] font-black uppercase tracking-wider">Open Tasks →</span>
+      </button>
     </header>
 
     <datalist id="member-roster-list"></datalist>
@@ -1048,7 +956,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.28</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.30</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1463,7 +1371,7 @@ function doPost(e) {
         <div class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3">
           <div>
             <p class="text-xs font-bold text-white">Sound Effects (Theme Audio)</p>
-            <p class="text-[11px] text-slate-400">Retro 8-Bit (Default) • Aliens / Blade Runner (Nostromo)</p>
+            <p class="text-[11px] text-slate-400">Retro 8-Bit (Default) • Neon Outrun (Synthwave)</p>
           </div>
           <button id="btn-toggle-sfx" type="button" class="px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-lime-400 text-slate-950 font-bold">ON</button>
         </div>
@@ -1477,11 +1385,10 @@ function doPost(e) {
         <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 space-y-2">
           <div>
             <p class="text-xs font-bold text-white">Appearance</p>
-            <p class="text-[11px] text-slate-400">Choose Default, Nostromo, or Synthwave</p>
+            <p class="text-[11px] text-slate-400">Choose Default or Synthwave</p>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <button id="btn-theme-default" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">Default</button>
-            <button id="btn-theme-nostromo" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Nostromo</button>
             <button id="btn-theme-synthwave" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Synthwave</button>
           </div>
         </div>
@@ -1509,7 +1416,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.28';
+    const APP_VERSION = 'v1.7.30';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2056,9 +1963,9 @@ function doPost(e) {
         const p = document.getElementById('panel-' + name);
         if (name === tab) {
           p.classList.remove('hidden');
-          p.classList.remove('nostromo-glitch', 'retro-glitch');
+          p.classList.remove('retro-glitch');
           if (glitchEnabled) {
-            const cls = document.body.classList.contains('nostromo-mode') ? 'nostromo-glitch' : 'retro-glitch';
+            const cls = 'retro-glitch';
             void p.offsetWidth;
             p.classList.add(cls);
           }
@@ -2130,6 +2037,7 @@ function doPost(e) {
       else if (currentTab === 'docs') renderDocs();
       else if (currentTab === 'polls') renderPolls();
       else if (currentTab === 'tasks' && typeof renderMemberTasks === 'function') renderMemberTasks();
+      if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert();
       else renderProjects();
       updatePollsBadge();
     }
@@ -2824,10 +2732,11 @@ function doPost(e) {
 
     function applyTheme(mode) {
       const norm = mode === 'hardcore' ? 'synthwave' : mode;
-      const valid = ['default', 'nostromo', 'synthwave'];
+      const valid = ['default', 'synthwave'];
+      if (m === 'nostromo') m = 'default';
       const m = valid.includes(norm) ? norm : 'default';
       document.body.classList.remove('light-mode', 'synthwave-hardcore-mode');
-      document.body.classList.toggle('nostromo-mode', m === 'nostromo');
+      document.body.classList.remove('nostromo-mode');
       document.body.classList.toggle('synthwave-mode', m === 'synthwave');
       const defBtn = document.getElementById('btn-theme-default');
       const nostromoBtn = document.getElementById('btn-theme-nostromo');
@@ -2951,7 +2860,6 @@ function doPost(e) {
       if (sfxEnabled) play8BitBeep(glitchEnabled ? 880 : 440, 0.08);
     });
     document.getElementById('btn-theme-default').addEventListener('click', () => applyTheme('default'));
-    document.getElementById('btn-theme-nostromo').addEventListener('click', () => applyTheme('nostromo'));
     document.getElementById('btn-theme-synthwave')?.addEventListener('click', () => applyTheme('synthwave'));
     const langEnBtn = document.getElementById('btn-lang-en');
     const langSumBtn = document.getElementById('btn-lang-sumerian');
@@ -3463,12 +3371,34 @@ function doPost(e) {
     }
 
   
-    // === v1.7.28 MY TASKS MODULE (MEMBER) ===
+    // === v1.7.30 MY TASKS MODULE (MEMBER) ===
     window._memberTasks = window._memberTasks || [];
     function parseMemberTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
       try { const a = JSON.parse(String(raw || '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
+    function syncMemberProtonTaskAlert() {
+      const tasks = Array.isArray(window._memberTasks) ? window._memberTasks : [];
+      const myOpen = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
+      const today = new Date().toISOString().slice(0, 10);
+      const overdueCnt = myOpen.filter((t) => {
+        const d = String(t['Due Date'] || '').trim();
+        return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < today;
+      }).length;
+      const banner = document.getElementById('my-tasks-proton-banner');
+      const textEl = document.getElementById('my-tasks-proton-text');
+      const navBtn = document.querySelector('.nav-tab[data-tab="tasks"]');
+      if (navBtn) navBtn.classList.toggle('has-proton-tasks', myOpen.length > 0);
+      if (banner) {
+        banner.classList.toggle('hidden', myOpen.length === 0 || currentTab === 'tasks');
+        banner.classList.toggle('is-overdue', overdueCnt > 0);
+      }
+      if (textEl && myOpen.length > 0) {
+        const n = myOpen.length;
+        textEl.textContent = `PKE ALERT: You have ${n} assigned task${n === 1 ? '' : 's'} in the Containment Unit${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;
+      }
+    }
+
     function renderMemberTasks() {
       const tasks = Array.isArray(window._memberTasks) ? window._memberTasks : [];
       const today = new Date().toISOString().slice(0, 10);
@@ -3482,6 +3412,7 @@ function doPost(e) {
       }
       const doneCnt = document.getElementById('member-tasks-done-count');
       if (doneCnt) doneCnt.textContent = String(doneTasks.length);
+      syncMemberProtonTaskAlert();
 
       const renderCard = (t, isDone) => {
         const tid = String(t['Task ID'] || '').trim();
@@ -3531,6 +3462,7 @@ function doPost(e) {
       }
     }
 
+    document.getElementById('my-tasks-proton-banner')?.addEventListener('click', () => { if (typeof switchTab === 'function') switchTab('tasks'); });
     document.getElementById('panel-tasks')?.addEventListener('click', async (e) => {
       const tog = e.target.closest('[data-mtask-toggle]');
       if (!tog) return;
