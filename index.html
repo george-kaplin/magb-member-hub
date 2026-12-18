@@ -550,7 +550,7 @@ body.synthwave-mode select {
       color: #f8fafc !important;
     }
 
-    /* Proton Stream & Sparks Task Alert (v1.7.31) */
+    /* Proton Stream & Sparks Task Alert (v1.7.32) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -956,7 +956,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.31</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.32</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1416,7 +1416,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.31';
+    const APP_VERSION = 'v1.7.32';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -3371,7 +3371,7 @@ function doPost(e) {
     }
 
   
-    // === v1.7.31 MY TASKS MODULE (MEMBER) ===
+    // === v1.7.32 MY TASKS MODULE (MEMBER) ===
     window._memberTasks = window._memberTasks || [];
     function parseMemberTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
@@ -3438,6 +3438,24 @@ function doPost(e) {
               </div>
               <button type="button" data-mtask-toggle="${escapeHtml(tid)}" data-next-status="${isDone ? 'Open' : 'Done'}" class="px-3 py-1.5 text-xs font-bold ${isDone ? 'bg-amber-400 text-slate-950' : 'bg-lime-400 hover:bg-lime-300 text-slate-950'} cursor-pointer">${isDone ? '↺ Reopen' : '✓ Mark Complete'}</button>
             </div>
+            ${Array.isArray(t.groupRollCall) && t.groupRollCall.length > 1 ? (() => {
+              const rc = t.groupRollCall;
+              const rcDone = rc.filter((m) => m.status === 'Done');
+              const rcOpen = rc.filter((m) => m.status !== 'Done');
+              const pct = Math.round((rcDone.length / rc.length) * 100);
+              return `
+                <div class="bg-slate-950/80 border border-slate-800 p-2.5 space-y-2">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold uppercase tracking-wider text-sky-300">👥 Squad Roll Call</span>
+                    <span class="font-bold ${rcOpen.length === 0 ? 'text-lime-300' : 'text-amber-300'}">${rcDone.length} / ${rc.length} Done (${pct}%)</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-800 overflow-hidden"><div class="h-full ${rcOpen.length === 0 ? 'bg-lime-400' : 'bg-amber-400'}" style="width:${pct}%"></div></div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${rcDone.map((m) => `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-lime-500/20 border border-lime-400/40 text-lime-200">✓ ${escapeHtml(m.name)}${m.completedDate ? ` (${escapeHtml(m.completedDate.slice(5))})` : ''}</span>`).join('')}
+                    ${rcOpen.map((m) => `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-red-500/20 border border-red-400/50 text-red-200">⏳ ${escapeHtml(m.name)}</span>`).join('')}
+                  </div>
+                </div>`;
+            })() : ''}
             <div class="pt-2 border-t border-slate-800 space-y-2">
               ${replies.length ? replies.map((r) => `<div class="text-xs bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><strong class="${r.role === 'member' ? 'text-pink-300' : 'text-sky-300'}">${escapeHtml(r.author || 'User')}</strong> <span class="text-slate-500 text-[10px]">${escapeHtml(String(r.timestamp || '').slice(0, 16).replace('T', ' '))}</span><div class="text-slate-200 mt-0.5">${escapeHtml(r.text || '')}</div></div>`).join('') : '<div class="text-[11px] text-slate-500">No replies yet.</div>'}
               <form class="flex gap-1.5" data-mtask-reply-form="${escapeHtml(tid)}">
