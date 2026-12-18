@@ -550,7 +550,7 @@ body.synthwave-mode select {
       color: #f8fafc !important;
     }
 
-    /* Proton Stream & Sparks Task Alert (v1.7.56) */
+    /* Proton Stream & Sparks Task Alert (v1.7.57) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -637,7 +637,7 @@ body.synthwave-mode select {
     }
 
   </style>
-  <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.56) -->
+  <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.57) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -960,7 +960,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.56</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.57</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1438,7 +1438,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.56';
+    const APP_VERSION = 'v1.7.57';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -3396,7 +3396,7 @@ function doPost(e) {
     }
 
   
-    // === v1.7.56 MY TASKS MODULE (MEMBER) ===
+    // === v1.7.57 MY TASKS MODULE (MEMBER) ===
     window._memberTasks = window._memberTasks || [];
     function parseMemberTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
@@ -3573,7 +3573,7 @@ function doPost(e) {
   </script>
 
   <script>
-    // === v1.7.56 MEMBER APP FIREBASE FIRESTORE BRIDGE ===
+    // === v1.7.57 MEMBER APP FIREBASE FIRESTORE BRIDGE ===
     const MAGB_MFB_CONFIG = {
       apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
       authDomain: "magb-suite.firebaseapp.com",
@@ -3674,6 +3674,31 @@ function doPost(e) {
       });
     }
 
+    function mapFbEventToMemberEvent(r) {
+      if (!r || typeof r !== 'object') return null;
+      const title = String(r['Event Name'] || r.title || '').trim();
+      if (!title) return null;
+      return {
+        id: r['Event ID'] || r.id || '',
+        title,
+        date: normIsoDate(r['Start Date'] || r.date || ''),
+        endDate: normIsoDate(r['End Date'] || r.endDate || ''),
+        status: String(r['Status'] || r.status || 'Booked').trim(),
+        type: String(r['Event Type'] || r.type || '').trim(),
+        location: String(r['Location'] || r.location || '').trim(),
+        venue: String(r['Venue'] || r.venue || '').trim(),
+        address: String(r['Street Address'] || r.address || '').trim(),
+        city: String(r['City'] || r.city || '').trim(),
+        state: String(r['State'] || r.state || '').trim(),
+        lead: String(r['Lead Coordinator'] || r.lead || '').trim(),
+        coLead: String(r['Co-Coordinator'] || r.coLead || '').trim(),
+        charity: String(r['Charity'] || r.charity || '').trim(),
+        notes: String(r['Notes'] || r.notes || '').trim(),
+        additionalInfo: String(r['Additional Information'] || r.additionalInfo || '').trim(),
+        eventGroup: String(r['Event Group'] || r.eventGroup || '').trim()
+      };
+    }
+
     document.getElementById('btn-mfb-load')?.addEventListener('click', async () => {
       if (!window.magbDb) { mfbLog('❌ Firestore unavailable.'); return; }
       const btn = document.getElementById('btn-mfb-load');
@@ -3688,18 +3713,30 @@ function doPost(e) {
           window.magbDb.collection('meta').doc('appConfig').get()
         ]);
         const ms = Math.round(performance.now() - t0);
-        if (typeof state !== 'undefined' && state) {
-          if (evSnap.size) state.events = evSnap.docs.map((d) => d.data());
-          if (taskSnap.size) state.tasks = taskSnap.docs.map((d) => d.data());
-          if (docSnap.size) state.docs = docSnap.docs.map((d) => d.data()).filter((d) => String(d['Share with Members'] || '').toLowerCase() === 'true' || d['Share with Members'] === true);
-          if (metaDoc && metaDoc.exists) {
-            const m = metaDoc.data() || {};
-            if (m.rsvps) state.rsvps = m.rsvps;
-          }
-          if (typeof saveState === 'function') saveState();
-          if (typeof renderAll === 'function') renderAll();
+        const mappedEvents = evSnap.docs.map((d) => mapFbEventToMemberEvent(d.data())).filter(Boolean);
+        mappedEvents.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+        if (mappedEvents.length && typeof APP_DATA !== 'undefined') {
+          APP_DATA.events = mappedEvents;
         }
-        mfbLog(`⚡ Loaded ${evSnap.size} events, ${taskSnap.size} tasks & shared docs in ${ms} ms!`);
+        if (taskSnap.size) {
+          window._memberTasks = taskSnap.docs.map((d) => d.data());
+        }
+        if (docSnap.size && typeof docsData !== 'undefined') {
+          const shared = docSnap.docs.map((d) => d.data()).filter((d) => {
+            const v = String(d['Share with Members'] || '').trim().toLowerCase();
+            return v === 'true' || v === 'yes' || d['Share with Members'] === true;
+          });
+          if (shared.length) docsData = shared;
+        }
+        if (metaDoc && metaDoc.exists && typeof rsvpsByEvent !== 'undefined') {
+          const m = metaDoc.data() || {};
+          if (m.rsvps && typeof m.rsvps === 'object') rsvpsByEvent = m.rsvps;
+        }
+        try { if (typeof render === 'function') render(); } catch (_e) {}
+        try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) {}
+        try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) {}
+        try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
+        mfbLog(`⚡ Loaded ${mappedEvents.length} events, ${taskSnap.size} tasks & shared docs into app in ${ms} ms!`);
       } catch (err) {
         mfbLog('❌ Load error: ' + (err && err.message ? err.message : String(err)));
       } finally {
