@@ -896,6 +896,7 @@
     </header>
 
     <datalist id="member-roster-list"></datalist>
+    <datalist id="core-member-roster-list"></datalist>
 
     <!-- Toast Notification -->
     <div id="toast" class="hidden fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-xl text-sm font-medium border shadow-2xl backdrop-blur-md pointer-events-none" role="status" aria-live="polite"></div>
@@ -932,7 +933,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <select id="comment-event" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"></select>
-          <input id="comment-author" type="text" list="member-roster-list" placeholder="Your Name..." required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          <input id="comment-author" type="text" list="core-member-roster-list" placeholder="Your Name..." required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
         </div>
         <textarea id="comment-text" rows="3" placeholder="Write your comment or feedback about this event..." required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400"></textarea>
         <div class="flex justify-end">
@@ -1038,7 +1039,7 @@
           <p class="text-xs text-slate-400">Vote on polls shared with the crew—Yes/No or Multiple Choice options. Uses your saved name from Events &amp; RSVP.</p>
         </div>
         <div class="flex items-center gap-2">
-          <input id="poll-voter-name" type="text" list="member-roster-list" placeholder="Your name..." class="w-48 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400" />
+          <input id="poll-voter-name" type="text" list="core-member-roster-list" placeholder="Your name..." class="w-48 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400" />
         </div>
       </div>
       <div id="polls-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch"></div>
@@ -1047,7 +1048,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.26</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.28</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1079,7 +1080,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-sky-200/90 mb-1">Owner</label>
-            <input id="pm-owner" type="text" list="member-roster-list" placeholder="Your name..." required class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white" />
+            <input id="pm-owner" type="text" list="core-member-roster-list" placeholder="Your name..." required class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 px-3 py-2 text-xs text-white" />
           </div>
           <div>
             <label class="block text-xs font-medium text-sky-200/90 mb-1">Could You Use Help?</label>
@@ -1508,7 +1509,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.26';
+    const APP_VERSION = 'v1.7.28';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1642,11 +1643,27 @@ function doPost(e) {
       const cachedEv = loadJson(EVENTS_KEY, []);
       const cachedMem = loadJson(MEMBERS_KEY, []);
       if (Array.isArray(cachedEv) && cachedEv.length) APP_DATA.events = cachedEv;
+
+    function syncMemberRosterDatalists() {
+      const members = Array.isArray(APP_DATA.members) ? APP_DATA.members : [];
+      const allNames = Array.from(new Set(members.map((m) => m.name).filter(Boolean))).sort();
+      const coreNames = Array.from(new Set(members.filter((m) => {
+        const st = String(m.status || 'Active').trim().toLowerCase();
+        const mt = String(m.membership || '').trim().toLowerCase();
+        const role = String(m.role || '').trim().toLowerCase();
+        const isCore = mt ? (mt === 'executive' || mt === 'member') : !/family|friend/i.test(role);
+        return isCore && st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced';
+      }).map((m) => m.name).filter(Boolean))).sort();
+      APP_DATA.memberNames = allNames;
+      const dl = document.getElementById('member-roster-list');
+      if (dl) dl.innerHTML = allNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+      const cdl = document.getElementById('core-member-roster-list');
+      if (cdl) cdl.innerHTML = coreNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+    }
+
       if (Array.isArray(cachedMem) && cachedMem.length) {
         APP_DATA.members = cachedMem;
-        APP_DATA.memberNames = Array.from(new Set(APP_DATA.members.map((m) => m.name))).sort();
-        const dl = document.getElementById('member-roster-list');
-        if (dl) dl.innerHTML = APP_DATA.memberNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+        syncMemberRosterDatalists();
       }
     }
 
@@ -1715,10 +1732,7 @@ function doPost(e) {
           APP_DATA.members = payload.members.sort((a, b) => a.name.localeCompare(b.name));
           saveJson(MEMBERS_KEY, APP_DATA.members);
           try { localStorage.removeItem(CONTACT_OVERRIDES_KEY); } catch (e) {}
-          APP_DATA.memberNames = Array.from(new Set(APP_DATA.members.map((m) => m.name))).sort();
-          document.getElementById('member-roster-list').innerHTML = APP_DATA.memberNames
-            .map((n) => `<option value="${escapeHtml(n)}"></option>`)
-            .join('');
+          syncMemberRosterDatalists();
         }
         if (payload.rsvps && typeof payload.rsvps === 'object') {
           rsvpsByEvent = payload.rsvps;
@@ -2612,7 +2626,7 @@ function doPost(e) {
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
             <p class="text-xs text-slate-400">Volunteers: <span class="text-lime-300">${escapeHtml(p['Volunteers'] || 'None yet')}</span></p>
             <form class="flex flex-wrap gap-2">
-              <input type="text" list="member-roster-list" placeholder="Your name to help..." class="w-44 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+              <input type="text" list="core-member-roster-list" placeholder="Your name to help..." class="w-44 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
               <button type="submit" class="px-3 py-1.5 bg-pink-500 hover:bg-pink-400 text-slate-950 font-bold text-xs">Offer Help</button>
             </form>
           </div>
@@ -2944,9 +2958,7 @@ function doPost(e) {
     if (langEnBtn) langEnBtn.addEventListener('click', () => applyLanguage('en'));
     if (langSumBtn) langSumBtn.addEventListener('click', () => applyLanguage('sumerian'));
 
-    document.getElementById('member-roster-list').innerHTML = APP_DATA.memberNames
-      .map((n) => `<option value="${escapeHtml(n)}"></option>`)
-      .join('');
+    syncMemberRosterDatalists();
 
 
     render();
@@ -3378,9 +3390,7 @@ function doPost(e) {
         if (Array.isArray(snap.events)) APP_DATA.events = snap.events;
         if (Array.isArray(snap.members)) {
           APP_DATA.members = snap.members;
-          APP_DATA.memberNames = Array.from(new Set(APP_DATA.members.map((m) => m.name))).sort();
-          const dl = document.getElementById('member-roster-list');
-          if (dl) dl.innerHTML = APP_DATA.memberNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+          syncMemberRosterDatalists();
         }
         if (snap.rsvps && typeof snap.rsvps === 'object') rsvpsByEvent = snap.rsvps;
         if (Array.isArray(snap.projects)) projectsData = snap.projects;
@@ -3453,7 +3463,7 @@ function doPost(e) {
     }
 
   
-    // === v1.7.26 MY TASKS MODULE (MEMBER) ===
+    // === v1.7.28 MY TASKS MODULE (MEMBER) ===
     window._memberTasks = window._memberTasks || [];
     function parseMemberTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
