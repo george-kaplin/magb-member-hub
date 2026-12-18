@@ -550,7 +550,7 @@ body.synthwave-mode select {
       color: #f8fafc !important;
     }
 
-    /* Proton Stream & Sparks Task Alert (v1.7.59) */
+    /* Proton Stream & Sparks Task Alert (v1.7.63) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -637,7 +637,7 @@ body.synthwave-mode select {
     }
 
   </style>
-  <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.59) -->
+  <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.63) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -960,7 +960,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.59</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.63</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1438,7 +1438,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.59';
+    const APP_VERSION = 'v1.7.63';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1769,7 +1769,9 @@ function doPost(e) {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(Object.assign({}, body, { token: memberPasscode }))
         });
-        setTimeout(() => syncFromSheet(false), 3000);
+        if (!(typeof window.magbMemberFbIsLive === 'function' && window.magbMemberFbIsLive())) {
+          setTimeout(() => syncFromSheet(false), 3000);
+        }
       } catch (e) {
         await queueMemberOfflineAction(body);
       }
@@ -1978,6 +1980,7 @@ function doPost(e) {
     function switchTab(tab) {
       if (currentTab !== tab) playPkeChirp();
       currentTab = tab;
+      try { localStorage.setItem('magb_member_active_tab', tab); } catch (_e) {}
       if (typeof memberVisitedTabs !== 'undefined') memberVisitedTabs.add(tab);
       document.querySelectorAll('.nav-tab').forEach((b) => {
         const active = b.dataset.tab === tab;
@@ -3396,7 +3399,7 @@ function doPost(e) {
     }
 
   
-    // === v1.7.59 MY TASKS MODULE (MEMBER) ===
+    // === v1.7.63 MY TASKS MODULE (MEMBER) ===
     window._memberTasks = window._memberTasks || [];
     function parseMemberTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
@@ -3573,7 +3576,7 @@ function doPost(e) {
   </script>
 
   <script>
-    // === v1.7.59 MEMBER APP FIREBASE FIRESTORE BRIDGE ===
+    // === v1.7.63 MEMBER APP FIREBASE FIRESTORE BRIDGE ===
     const MAGB_MFB_CONFIG = {
       apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
       authDomain: "magb-suite.firebaseapp.com",
@@ -3706,10 +3709,11 @@ function doPost(e) {
       btn.textContent = 'Loading...';
       try {
         const t0 = performance.now();
-        const [evSnap, taskSnap, docSnap, metaDoc] = await Promise.all([
+        const [evSnap, taskSnap, docSnap, projSnap, metaDoc] = await Promise.all([
           window.magbDb.collection('events').get(),
           window.magbDb.collection('tasks').get(),
           window.magbDb.collection('docs').get(),
+          window.magbDb.collection('projects').get(),
           window.magbDb.collection('meta').doc('appConfig').get()
         ]);
         const ms = Math.round(performance.now() - t0);
@@ -3728,6 +3732,15 @@ function doPost(e) {
           });
           if (shared.length) docsData = shared;
         }
+        if (projSnap && projSnap.size && typeof projectsData !== 'undefined') {
+          const loadedProjects = projSnap.docs
+            .map((d) => d.data())
+            .filter((p) => p && String(p['Task'] || '').trim() && String(p['Task'] || '').trim().toLowerCase() !== 'task');
+          if (loadedProjects.length) {
+            projectsData = loadedProjects;
+            try { if (typeof saveJson === 'function' && typeof PROJECTS_KEY !== 'undefined') saveJson(PROJECTS_KEY, projectsData); } catch (_e) {}
+          }
+        }
         if (metaDoc && metaDoc.exists && typeof rsvpsByEvent !== 'undefined') {
           const m = metaDoc.data() || {};
           if (m.rsvps && typeof m.rsvps === 'object') rsvpsByEvent = m.rsvps;
@@ -3735,8 +3748,9 @@ function doPost(e) {
         try { if (typeof render === 'function') render(); } catch (_e) {}
         try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) {}
         try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) {}
+        try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) {}
         try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
-        mfbLog(`⚡ Loaded ${mappedEvents.length} events, ${taskSnap.size} tasks & shared docs into app in ${ms} ms!`);
+        mfbLog(`⚡ Loaded ${mappedEvents.length} events, ${taskSnap.size} tasks, ${projSnap ? projSnap.size : 0} projects & shared docs into app in ${ms} ms!`);
       } catch (err) {
         mfbLog('❌ Load error: ' + (err && err.message ? err.message : String(err)));
       } finally {
@@ -3744,6 +3758,17 @@ function doPost(e) {
         btn.textContent = '⚡ Load from Firestore';
       }
     });
+  
+    // === v1.7.63 RESTORE LAST ACTIVE TAB ON RELOAD ===
+    (function restoreMemberLastTab() {
+      try {
+        const validTabs = ['events', 'comments', 'roster', 'projects', 'docs', 'polls', 'tasks'];
+        const saved = localStorage.getItem('magb_member_active_tab');
+        if (saved && validTabs.includes(saved) && saved !== 'events' && typeof switchTab === 'function') {
+          switchTab(saved);
+        }
+      } catch (_e) {}
+    })();
   </script>
 </body>
 </html>
