@@ -550,7 +550,7 @@ body.synthwave-mode select {
       color: #f8fafc !important;
     }
 
-    /* Proton Stream & Sparks Task Alert (v1.7.67) */
+    /* Proton Stream & Sparks Task Alert (v1.7.69) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -650,7 +650,7 @@ body.synthwave-mode select {
 #ann-rich-editor:empty:before { content: attr(data-placeholder); color: #64748b; pointer-events: none; }
 
   </style>
-  <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.67) -->
+  <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.69) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -986,7 +986,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.67</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.69</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1518,7 +1518,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.67';
+    const APP_VERSION = 'v1.7.69';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -3759,7 +3759,7 @@ function doPost(e) {
     }
 
   
-    // === v1.7.67 MY TASKS MODULE (MEMBER) ===
+    // === v1.7.69 MY TASKS MODULE (MEMBER) ===
     window._memberTasks = window._memberTasks || [];
     function parseMemberTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
@@ -3974,7 +3974,7 @@ function doPost(e) {
   </script>
 
   <script>
-    // === v1.7.67 MEMBER APP FIREBASE FIRESTORE BRIDGE ===
+    // === v1.7.69 MEMBER APP FIREBASE FIRESTORE BRIDGE ===
     const MAGB_MFB_CONFIG = {
       apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
       authDomain: "magb-suite.firebaseapp.com",
@@ -3986,7 +3986,10 @@ function doPost(e) {
     };
     const MAGB_MFB_LIVE_KEY = 'magb_member_use_firestore_v1';
     window.magbMemberFbIsLive = function() {
-      try { return localStorage.getItem(MAGB_MFB_LIVE_KEY) === '1'; } catch (e) { return false; }
+      try {
+        const v = localStorage.getItem(MAGB_MFB_LIVE_KEY);
+        return v === null ? true : v === '1';
+      } catch (e) { return true; }
     };
 
     window.magbDb = null;
@@ -4007,6 +4010,10 @@ function doPost(e) {
         if (pill) {
           pill.textContent = window.magbMemberFbIsLive() ? 'LIVE • magb-suite' : 'Ready • magb-suite';
           pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-lime-400/15 text-lime-300 border border-lime-400/40';
+        }
+        // v1.7.69: Silent Anonymous Auth behind Member Hub 6-digit OTP gate
+        if (window.magbAuth && !window.magbAuth.currentUser && window.magbAuth.signInAnonymously) {
+          window.magbAuth.signInAnonymously().catch(() => {});
         }
       } catch (err) {
         if (pill) pill.textContent = 'Init error';
@@ -4163,7 +4170,7 @@ function doPost(e) {
       }
     });
   
-    // === v1.7.67 RESTORE LAST ACTIVE TAB ON RELOAD ===
+    // === v1.7.69 RESTORE LAST ACTIVE TAB ON RELOAD ===
     (function restoreMemberLastTab() {
       try {
         const savedMComms = localStorage.getItem('magb_member_comms_sub');
