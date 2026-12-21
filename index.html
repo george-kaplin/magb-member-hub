@@ -550,7 +550,7 @@ body.synthwave-mode select {
       color: #f8fafc !important;
     }
 
-    /* Proton Stream & Sparks Task Alert (v1.7.64) */
+    /* Proton Stream & Sparks Task Alert (v1.7.67) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -636,8 +636,21 @@ body.synthwave-mode select {
       }
     }
 
+  
+/* === ANNOUNCEMENT RICH-TEXT EDITOR & RENDERED BODY === */
+.ann-rich-body ul, #ann-rich-editor ul { list-style: disc; padding-left: 1.35rem; margin: 0.35rem 0; }
+.ann-rich-body ol, #ann-rich-editor ol { list-style: decimal; padding-left: 1.35rem; margin: 0.35rem 0; }
+.ann-rich-body li, #ann-rich-editor li { margin: 0.15rem 0; }
+.ann-rich-body h3, #ann-rich-editor h3 { font-size: 0.95rem; font-weight: 800; color: #f8fafc; margin: 0.45rem 0 0.2rem; }
+.ann-rich-body p, #ann-rich-editor p { margin: 0.25rem 0; }
+.ann-rich-body a, #ann-rich-editor a { color: #38bdf8; text-decoration: underline; }
+.ann-rich-body strong, .ann-rich-body b, #ann-rich-editor strong, #ann-rich-editor b { font-weight: 800; color: #ffffff; }
+.ann-rich-body em, .ann-rich-body i, #ann-rich-editor em, #ann-rich-editor i { font-style: italic; }
+.ann-rich-body u, #ann-rich-editor u { text-decoration: underline; }
+#ann-rich-editor:empty:before { content: attr(data-placeholder); color: #64748b; pointer-events: none; }
+
   </style>
-  <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.64) -->
+  <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.67) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -770,7 +783,7 @@ body.synthwave-mode select {
           </svg>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-open-alerts" type="button" title="Crew Alerts &amp; Announcements" aria-label="Alerts" class="relative inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
+          <button id="btn-open-alerts" type="button" title="Firehouse Dispatch — View Bulletins" aria-label="Alerts" class="relative inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
           <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         </div>
       </div>
@@ -778,21 +791,19 @@ body.synthwave-mode select {
       <!-- Urgent Unread Alert Banner -->
       <div id="urgent-alert-banner" class="hidden bg-red-950/60 border-2 border-red-500/70 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="px-2 py-0.5 text-[10px] font-bold bg-red-500 text-white shrink-0">URGENT ALERT</span>
+          <span class="px-2 py-0.5 text-[10px] font-bold bg-red-500 text-white shrink-0">🚨 CODE RED</span>
           <span id="urgent-alert-text" class="font-bold text-red-100 truncate"></span>
         </div>
-        <button id="btn-view-urgent-alert" type="button" class="px-3 py-1 bg-red-500 hover:bg-red-400 text-white font-bold text-[11px] shrink-0">Read Alert</button>
+        <button id="btn-view-urgent-alert" type="button" class="px-3 py-1 bg-red-500 hover:bg-red-400 text-white font-bold text-[11px] shrink-0">Read Bulletin</button>
       </div>
 
       <!-- Member Navigation Tabs (Events 1st, Members 2nd, Clean Grid on Mobile) -->
       <nav class="grid grid-cols-2 md:flex md:items-center md:justify-start gap-2 md:gap-1 bg-slate-900 p-2 border-2 border-pink-500/40" aria-label="Member Sections">
         <button type="button" data-tab="events" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="currentColor"/><rect x="3" y="3" width="10" height="2" fill="currentColor"/><rect x="2" y="5" width="12" height="6" fill="currentColor"/><rect x="4" y="6" width="2" height="2" fill="#090d16"/><rect x="10" y="6" width="2" height="2" fill="#090d16"/><rect x="2" y="11" width="3" height="3" fill="currentColor"/><rect x="6" y="11" width="4" height="3" fill="currentColor"/><rect x="11" y="11" width="3" height="3" fill="currentColor"/></svg>Events &amp; RSVP</button>
         <button type="button" data-tab="roster" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="5" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="3" y="8" width="10" height="6" fill="currentColor"/><rect x="6" y="9" width="4" height="2" fill="#090d16"/></svg>Members</button>
-        <button type="button" data-tab="comments" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="9" fill="currentColor"/><rect x="4" y="5" width="8" height="2" fill="#090d16"/><rect x="4" y="11" width="4" height="2" fill="currentColor"/><rect x="4" y="13" width="2" height="2" fill="currentColor"/></svg>Event Comments</button>
         <button type="button" data-tab="projects" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="2" height="4" fill="currentColor"/><rect x="10" y="1" width="2" height="4" fill="currentColor"/><rect x="3" y="5" width="10" height="9" fill="currentColor"/><rect x="5" y="7" width="6" height="3" fill="#090d16"/><rect x="6" y="11" width="4" height="2" fill="#090d16"/></svg>Projects</button>
         <button type="button" data-tab="docs" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="8" height="14" fill="currentColor"/><rect x="11" y="3" width="2" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#090d16"/><rect x="5" y="8" width="6" height="2" fill="#090d16"/><rect x="5" y="11" width="4" height="2" fill="#090d16"/></svg>Docs</button>
-        <button type="button" data-tab="polls" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
-        <button type="button" data-tab="tasks" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-sky-300">✅ My Tasks <span id="nav-tasks-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
+        <button type="button" data-tab="comms" class="nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-sky-300">📡 Dispatch <span id="nav-comms-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-amber-400 text-slate-950 font-bold rounded">0</span></button>
       </nav>
       <button id="my-tasks-proton-banner" type="button" class="hidden proton-task-banner w-full mt-2 px-4 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group">
         <span class="proton-spark s1" aria-hidden="true"></span>
@@ -803,9 +814,24 @@ body.synthwave-mode select {
           <span class="text-base leading-none">⚡</span>
           <span id="my-tasks-proton-text">FIREHOUSE DISPATCH: You have assigned tasks waiting!</span>
         </span>
-        <span class="relative z-10 shrink-0 px-2.5 py-1 bg-amber-400 group-hover:bg-lime-300 text-slate-950 text-[11px] font-black uppercase tracking-wider">Open Tasks →</span>
+        <span id="my-tasks-proton-cta" class="relative z-10 shrink-0 px-2.5 py-1 bg-amber-400 group-hover:bg-lime-300 text-slate-950 text-[11px] font-black uppercase tracking-wider">Open Dispatch →</span>
       </button>
     </header>
+
+    <div id="subnav-comms" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
+      <button type="button" data-comms-sub="announcements" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 cursor-pointer">📢 Bulletin Board <span id="sub-announcements-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-red-500 text-white font-bold rounded">0</span></button>
+      <button type="button" data-comms-sub="comments" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 cursor-pointer">🎙️ Crew Chatter</button>
+      <button type="button" data-comms-sub="polls" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 cursor-pointer">🗳️ Crew Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
+      <button type="button" data-comms-sub="tasks" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300 cursor-pointer">📋 Work Orders <span id="nav-tasks-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
+    </div>
+
+    <section id="panel-announcements" class="hidden mt-4 space-y-4">
+      <div>
+        <h2 class="text-base font-bold text-white">📢 Firehouse Bulletin Board</h2>
+        <p class="text-xs text-slate-400">Official dispatches and updates from Command Staff.</p>
+      </div>
+      <div id="member-announcements-list" class="space-y-3"></div>
+    </section>
 
     <datalist id="member-roster-list"></datalist>
     <datalist id="core-member-roster-list"></datalist>
@@ -960,7 +986,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.64</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.67</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1257,6 +1283,58 @@ function doPost(e) {
   <button id="btn-back-to-top" type="button" title="Back to Top" aria-label="Back to Top" class="hidden fixed bottom-5 right-5 z-40 px-3 py-2 bg-slate-900 border-2 border-lime-400 text-lime-300 pixel-font text-xs shadow-lg hover:bg-lime-400 hover:text-slate-950">↑ TOP</button>
 
   <!-- Donate QR Modal -->
+  <!-- Event Photos Gallery & Uploader Modal -->
+  <div id="event-photos-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="event-photos-title">
+    <div class="w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-800">
+        <div class="min-w-0">
+          <h2 id="event-photos-title" class="text-base font-bold text-white truncate">📸 Event Photos</h2>
+          <p id="event-photos-subtitle" class="text-[11px] text-slate-400">Stored directly in Google Drive (Event Photos Shared Drive)</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-refresh-event-photos" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold cursor-pointer">🔄 Refresh</button>
+          <a id="link-event-photos-drive" href="https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold">📂 Open in Drive</a>
+          <button id="btn-close-event-photos" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-xs rounded-lg cursor-pointer">
+            <span>⬆️ Upload Photos</span>
+            <input id="event-photos-file-input" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+          <span class="text-[11px] text-slate-400">Select up to 10 shots (auto-resized for fast Wi-Fi upload).</span>
+        </div>
+        <span id="event-photos-status" class="text-xs font-semibold text-amber-300"></span>
+      </div>
+
+      <div id="event-photos-grid-wrap" class="p-5 overflow-y-auto flex-1">
+        <div id="event-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Photo Full-Screen Lightbox -->
+  <div id="event-photo-lightbox" class="hidden fixed inset-0 z-[60] bg-black/95 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-5xl flex items-center justify-between gap-3 mb-3 text-xs">
+      <div class="min-w-0">
+        <p id="lightbox-photo-name" class="font-bold text-white truncate"></p>
+        <p id="lightbox-photo-meta" class="text-[11px] text-slate-400 truncate"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="lightbox-open-drive" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold">📂 Original</a>
+        <button id="btn-lightbox-delete" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-red-300 border border-red-500/40 font-semibold cursor-pointer">🗑️ Delete</button>
+        <button id="btn-lightbox-close" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">✕</button>
+      </div>
+    </div>
+    <div class="relative w-full max-w-5xl flex-1 flex items-center justify-center min-h-0">
+      <button id="btn-lightbox-prev" type="button" class="absolute left-1 sm:left-3 z-10 px-3 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white text-lg font-bold cursor-pointer">‹</button>
+      <img id="lightbox-img" src="" alt="Event photo preview" class="max-h-[78vh] max-w-full object-contain rounded-lg border border-slate-800 shadow-2xl" />
+      <button id="btn-lightbox-next" type="button" class="absolute right-1 sm:right-3 z-10 px-3 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white text-lg font-bold cursor-pointer">›</button>
+    </div>
+  </div>
+
   <div id="donate-qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-5 space-y-4 text-center shadow-2xl">
       <div class="flex items-center justify-between">
@@ -1312,37 +1390,39 @@ function doPost(e) {
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">3. Event Comments, Projects, Polls &amp; Docs</summary>
-          <p class="mt-2 text-slate-300">Tap the top-right <strong>🔔 Bell</strong> for important Board <strong>Alerts</strong>, share parking or arrival notes under <strong>Event Comments</strong>, tap <strong>Offer Help</strong> on any <strong>Project</strong>, open shared guides in <strong>Docs</strong>, and vote in <strong>🗳️ Polls</strong>.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">3. 📡 Dispatch Hub, 📸 Event Photos, Projects &amp; Docs</summary>
+          <p class="mt-2 text-slate-300">Open <strong>📡 Dispatch</strong> (or tap the <strong>FIREHOUSE DISPATCH</strong> banner / <strong>🔔 Bell</strong>) for the <strong>📢 Bulletin Board</strong>, <strong>🎙️ Crew Chatter</strong>, <strong>🗳️ Crew Polls</strong>, and your assigned <strong>📋 Work Orders</strong>. Tap <strong>📸 Photos</strong> on any event card to browse or upload show photos straight to the troop’s Google Drive album.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Polls &amp; Projects work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Dispatch &amp; Event Photos work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Crew Polls:</strong> Vote on shared <em>Yes / No</em> or <em>Multiple Choice</em> polls with one tap. When enabled by Executives, use <strong>+ Add &amp; Vote</strong> to submit your own write-in option.</li>
-              <li><strong>Projects &amp; Docs:</strong> Filter Projects by <em>Needs Help!</em> to find builds that need extra hands, and view member-shared PDFs/Google Docs in the <em>Docs</em> tab.</li>
+              <li><strong>Bulletin Board &amp; Work Orders:</strong> Read formatted announcements from Command Staff (including <em>🚨 Code Red</em> alerts), complete solo or group work orders, and send replies that email the assigning officer automatically.</li>
+              <li><strong>Event Photo Gallery:</strong> Upload up to 10 phone shots at once (auto-resized for fast Wi-Fi upload and credited to your name) or tap <strong>📂 Open in Drive</strong> to browse full-resolution originals.</li>
+              <li><strong>Crew Polls, Projects &amp; Docs:</strong> Vote in <em>Crew Polls</em> (with write-in support when enabled), filter <em>Projects</em> by <em>Needs Help!</em>, and view shared PDFs/Google Docs in <em>Docs</em>.</li>
             </ul>
           </details>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">4. Themes, Lock &amp; App Settings</summary>
-          <p class="mt-2 text-slate-300">Open <strong>Settings</strong> anytime to switch between <em>Default</em>, <em>Nostromo</em>, and <em>Synthwave</em> themes, toggle <em>Sound/Glitch Effects</em>, change language, or tap <strong>🔒 Lock App</strong>.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">4. Themes, Persistent Tabs, Fast Database &amp; App Settings</summary>
+          <p class="mt-2 text-slate-300">Open <strong>Settings ⚙️</strong> anytime to switch between <em>Default</em> and <em>Synthwave</em> themes, toggle <em>Sound/Glitch Effects</em>, change language, enable <strong>🔥 Fast Database (Firebase Firestore)</strong>, or tap <strong>🔒 Lock App</strong>. Your active tab is automatically remembered across reloads.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Settings &amp; Privacy work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Settings, Fast Database &amp; Privacy work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Saved Display Preferences:</strong> Your chosen theme, audio, and language stay saved on your device even if you lock the app.</li>
-              <li><strong>Live Sheet Security:</strong> Locking the app clears cached roster and event data from your device; otherwise your latest unlocked snapshot stays available for offline show-floor viewing.</li>
+              <li><strong>Fast Database (Firebase Firestore):</strong> Toggle <em>Live Mode</em> in Settings to load events, tasks, projects, and shared docs in ~160 ms while keeping Google Sheets synced in the background.</li>
+              <li><strong>Saved Preferences &amp; Active Tab:</strong> Your chosen theme, audio, language, and last visited tab stay saved on your device across reloads.</li>
+              <li><strong>App Lock Privacy:</strong> Locking the app clears cached roster and event data from your device; otherwise your latest unlocked snapshot stays available for offline show-floor viewing.</li>
             </ul>
           </details>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">5. Offline Mode &amp; Borderless Phone Install</summary>
-          <p class="mt-2 text-slate-300">Open the web link in Safari (iPhone) or Chrome (Android) while online, unlock with the crew passcode once, and then install it to your Home Screen for borderless full-screen mode with the MAGB patch icon. Events, RSVPs, and docs remain viewable offline, and new RSVPs queue automatically until signal returns.</p>
+          <p class="mt-2 text-slate-300">Open the web link in Safari (iPhone) or Chrome (Android) while online, unlock with the crew passcode once, and then install it to your Home Screen for borderless full-screen mode with the MAGB patch icon. Events, RSVPs, projects, and docs remain viewable offline, and new RSVPs queue automatically until signal returns.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Offline RSVPs work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Zero-Signal Launch:</strong> A Service Worker caches the app shell so the Member Hub opens even inside convention halls without Wi-Fi or cell service.</li>
-              <li><strong>Auto-Sync Queue:</strong> RSVPs and comments submitted offline are saved in a pending queue and pushed to the Google Sheet automatically as soon as you’re back online.</li>
+              <li><strong>Zero-Signal Launch:</strong> A Service Worker and Firestore offline persistence cache the app shell and data so the Member Hub opens even inside convention halls without Wi-Fi or cell service.</li>
+              <li><strong>Auto-Sync Queue:</strong> RSVPs and comments submitted offline are saved in a pending queue and pushed automatically as soon as you’re back online.</li>
             </ul>
           </details>
         </details>
@@ -1438,7 +1518,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.64';
+    const APP_VERSION = 'v1.7.67';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1977,7 +2057,41 @@ function doPost(e) {
     }
 
     const memberVisitedTabs = new Set(['events']);
+    let memberCommsSubTab = 'announcements';
+    function switchMemberCommsSubTab(sub) {
+      memberCommsSubTab = ['announcements', 'comments', 'polls', 'tasks'].includes(sub) ? sub : 'announcements';
+      try { localStorage.setItem('magb_member_comms_sub', memberCommsSubTab); } catch (_e) {}
+      document.querySelectorAll('#subnav-comms [data-comms-sub]').forEach((b) => {
+        const active = b.dataset.commsSub === memberCommsSubTab;
+        b.className = active
+          ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 cursor-pointer'
+          : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 cursor-pointer';
+      });
+      ['announcements', 'comments', 'polls', 'tasks'].forEach((name) => {
+        const p = document.getElementById('panel-' + name);
+        if (!p) return;
+        if (name === memberCommsSubTab) {
+          p.classList.remove('hidden');
+          p.classList.remove('retro-glitch');
+          if (glitchEnabled) { void p.offsetWidth; p.classList.add('retro-glitch'); }
+        } else {
+          p.classList.add('hidden');
+        }
+      });
+      if (memberCommsSubTab === 'announcements') {
+        if (typeof markMemberAnnouncementsRead === 'function') markMemberAnnouncementsRead();
+        if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements();
+      } else if (memberCommsSubTab === 'comments') renderComments();
+      else if (memberCommsSubTab === 'polls') renderPolls();
+      else if (memberCommsSubTab === 'tasks' && typeof renderMemberTasks === 'function') renderMemberTasks();
+      if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert();
+    }
+
     function switchTab(tab) {
+      if (['announcements', 'comments', 'polls', 'tasks'].includes(tab)) {
+        memberCommsSubTab = tab;
+        tab = 'comms';
+      }
       if (currentTab !== tab) playPkeChirp();
       currentTab = tab;
       try { localStorage.setItem('magb_member_active_tab', tab); } catch (_e) {}
@@ -1988,9 +2102,11 @@ function doPost(e) {
           ? 'nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
           : 'nav-tab w-full md:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
       });
-      ['events', 'comments', 'roster', 'projects', 'docs', 'polls'].forEach((name) => {
+      document.getElementById('subnav-comms')?.classList.toggle('hidden', tab !== 'comms');
+      ['events', 'comments', 'roster', 'projects', 'docs', 'polls', 'tasks', 'announcements'].forEach((name) => {
         const p = document.getElementById('panel-' + name);
-        if (name === tab) {
+        if (!p) return;
+        if (tab !== 'comms' && name === tab) {
           p.classList.remove('hidden');
           p.classList.remove('retro-glitch');
           if (glitchEnabled) {
@@ -1998,9 +2114,11 @@ function doPost(e) {
             void p.offsetWidth;
             p.classList.add(cls);
           }
+        } else {
+          p.classList.add('hidden');
         }
-        else p.classList.add('hidden');
       });
+      if (tab === 'comms') switchMemberCommsSubTab(memberCommsSubTab);
       render();
     }
 
@@ -2061,14 +2179,17 @@ function doPost(e) {
 
     function render() {
       if (currentTab === 'events') renderEvents();
-      else if (currentTab === 'comments') renderComments();
       else if (currentTab === 'roster') renderRoster();
+      else if (currentTab === 'projects') renderProjects();
       else if (currentTab === 'docs') renderDocs();
-      else if (currentTab === 'polls') renderPolls();
-      else if (currentTab === 'tasks' && typeof renderMemberTasks === 'function') renderMemberTasks();
-      if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert();
-      else renderProjects();
+      else if (currentTab === 'comms') {
+        if (memberCommsSubTab === 'announcements' && typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements();
+        else if (memberCommsSubTab === 'comments') renderComments();
+        else if (memberCommsSubTab === 'polls') renderPolls();
+        else if (memberCommsSubTab === 'tasks' && typeof renderMemberTasks === 'function') renderMemberTasks();
+      }
       updatePollsBadge();
+      if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert();
     }
 
     function populateYearSelect() {
@@ -2197,6 +2318,7 @@ function doPost(e) {
                 <a href="${buildCalUrl(evt.title, evt.date, evt.location)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-lime-300 hover:underline">+ Calendar</a>
                 <a href="${buildMapUrl(evt.location)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-300 hover:underline">Map</a>
                 <button type="button" data-action="show-qr" class="text-xs font-semibold text-pink-300 hover:underline">Donate QR</button>
+                <button type="button" data-action="event-photos" class="text-xs font-semibold text-amber-300 hover:underline cursor-pointer">📸 Photos</button>
               </div>
               ${(evt.additionalInfo || '').trim() ? `
                 <div class="mt-2">
@@ -2247,6 +2369,8 @@ function doPost(e) {
           document.getElementById('qr-modal-title').textContent = `Donate QR — ${evt.title}`;
           document.getElementById('donate-qr-modal').classList.remove('hidden');
         });
+        const epBtn = card.querySelector('[data-action="event-photos"]');
+        if (epBtn) epBtn.addEventListener('click', () => openMemberEventPhotosModal(evt.title, evt.date || ''));
         card.querySelectorAll('[data-pick-name]').forEach((btn) => {
           btn.addEventListener('click', () => {
             input.value = btn.dataset.pickName;
@@ -2702,6 +2826,153 @@ function doPost(e) {
     }
     document.getElementById('btn-close-qr').addEventListener('click', () => document.getElementById('donate-qr-modal').classList.add('hidden'));
 
+    // === EVENT PHOTO GALLERY & SHARED DRIVE UPLOADER (MEMBER APP) ===
+    let _mepState = { eventName: '', eventDate: '', photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0 };
+
+    function resizeMemberPhotoFile(file, maxDim = 1920, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callMemberPhotosApi(payload) {
+      const url = syncUrl || (typeof SHEET_SYNC_URL !== 'undefined' ? SHEET_SYNC_URL : '');
+      if (!url) throw new Error('No sync URL configured');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, token: memberPasscode || '', passcode: memberPasscode || '' })
+      });
+      return res.json();
+    }
+
+    function renderMemberEventPhotosGrid() {
+      const grid = document.getElementById('event-photos-grid');
+      const link = document.getElementById('link-event-photos-drive');
+      const sub = document.getElementById('event-photos-subtitle');
+      if (link && _mepState.folderUrl) link.href = _mepState.folderUrl;
+      if (sub) {
+        sub.textContent = _mepState.photos.length
+          ? `${_mepState.photos.length} photo${_mepState.photos.length === 1 ? '' : 's'} in Google Drive • Tap any shot to enlarge`
+          : 'No photos in this event folder yet — be the first to upload show shots!';
+      }
+      if (!grid) return;
+      if (!_mepState.photos.length) {
+        grid.innerHTML = '<div class="col-span-full bg-slate-950 border border-slate-800 rounded-xl p-8 text-center text-xs text-slate-400">📸 No photos here yet! Tap <strong>⬆️ Upload Photos</strong> above to share your shots from this event.</div>';
+        return;
+      }
+      grid.innerHTML = _mepState.photos.map((p, i) => `
+        <button type="button" data-photo-idx="${i}" class="group relative aspect-square bg-slate-950 border border-slate-800 hover:border-lime-400 rounded-xl overflow-hidden text-left cursor-pointer">
+          <img src="${escapeHtml(p.thumbUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2 py-1.5">
+            <p class="text-[10px] text-slate-200 truncate">${escapeHtml(p.uploader || p.name)}</p>
+          </div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('[data-photo-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => openMemberPhotoLightbox(Number(btn.dataset.photoIdx)));
+      });
+    }
+
+    function openMemberPhotoLightbox(idx) {
+      if (!_mepState.photos.length) return;
+      _mepState.idx = ((idx % _mepState.photos.length) + _mepState.photos.length) % _mepState.photos.length;
+      const p = _mepState.photos[_mepState.idx];
+      document.getElementById('lightbox-img').src = p.fullUrl || p.thumbUrl;
+      document.getElementById('lightbox-photo-name').textContent = p.name || 'Event Photo';
+      document.getElementById('lightbox-photo-meta').textContent = `${p.uploader ? p.uploader + ' • ' : ''}${p.created ? p.created.slice(0, 10) : ''} (${_mepState.idx + 1} of ${_mepState.photos.length})`;
+      document.getElementById('lightbox-open-drive').href = p.viewUrl || _mepState.folderUrl;
+      document.getElementById('event-photo-lightbox')?.classList.remove('hidden');
+    }
+
+    async function loadMemberEventPhotos() {
+      const grid = document.getElementById('event-photos-grid');
+      const status = document.getElementById('event-photos-status');
+      if (grid) grid.innerHTML = '<div class="col-span-full py-10 text-center text-xs text-slate-400">Scanning Event Photos Shared Drive...</div>';
+      if (status) status.textContent = '';
+      try {
+        const res = await callMemberPhotosApi({ action: 'listEventPhotos', eventName: _mepState.eventName, eventDate: _mepState.eventDate });
+        if (res && res.ok) {
+          _mepState.photos = Array.isArray(res.photos) ? res.photos : [];
+          if (res.folderUrl) _mepState.folderUrl = res.folderUrl;
+          renderMemberEventPhotosGrid();
+        } else {
+          if (grid) grid.innerHTML = '<div class="col-span-full py-8 text-center text-xs text-amber-300">Could not load photos right now. Make sure the updated Code_Member.gs is deployed.</div>';
+        }
+      } catch (err) {
+        if (grid) grid.innerHTML = '<div class="col-span-full py-8 text-center text-xs text-red-300">Could not reach Event Photos folder.</div>';
+      }
+    }
+
+    function openMemberEventPhotosModal(eventName, eventDate) {
+      _mepState = { eventName: String(eventName || 'Event'), eventDate: String(eventDate || ''), photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0 };
+      const titleEl = document.getElementById('event-photos-title');
+      if (titleEl) titleEl.textContent = `📸 ${_mepState.eventName}${_mepState.eventDate ? ' (' + _mepState.eventDate + ')' : ''}`;
+      document.getElementById('event-photos-modal')?.classList.remove('hidden');
+      loadMemberEventPhotos();
+    }
+
+    document.getElementById('btn-close-event-photos')?.addEventListener('click', () => document.getElementById('event-photos-modal')?.classList.add('hidden'));
+    document.getElementById('event-photos-modal')?.addEventListener('click', (e) => { if (e.target.id === 'event-photos-modal') e.target.classList.add('hidden'); });
+    document.getElementById('btn-refresh-event-photos')?.addEventListener('click', loadMemberEventPhotos);
+    document.getElementById('btn-lightbox-close')?.addEventListener('click', () => document.getElementById('event-photo-lightbox')?.classList.add('hidden'));
+    document.getElementById('btn-lightbox-prev')?.addEventListener('click', () => openMemberPhotoLightbox(_mepState.idx - 1));
+    document.getElementById('btn-lightbox-next')?.addEventListener('click', () => openMemberPhotoLightbox(_mepState.idx + 1));
+
+    document.getElementById('event-photos-file-input')?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 10);
+      e.target.value = '';
+      if (!files.length) return;
+      const status = document.getElementById('event-photos-status');
+      const uploader = myMemberName || (window._memberUser && window._memberUser.name) || 'MAGB Crew';
+      let uploaded = 0;
+      for (let i = 0; i < files.length; i++) {
+        if (status) status.textContent = `Uploading ${i + 1} of ${files.length}...`;
+        try {
+          const dataUrl = await resizeMemberPhotoFile(files[i], 1920, 0.82);
+          const res = await callMemberPhotosApi({
+            action: 'uploadEventPhoto',
+            eventName: _mepState.eventName,
+            eventDate: _mepState.eventDate,
+            dataUrl,
+            uploader,
+            fileName: files[i].name
+          });
+          if (res && res.ok && res.photo) {
+            uploaded++;
+            if (res.folderUrl) _mepState.folderUrl = res.folderUrl;
+            _mepState.photos.unshift(res.photo);
+            renderMemberEventPhotosGrid();
+          }
+        } catch (err) {
+          console.warn('Member photo upload failed:', err);
+        }
+      }
+      if (status) status.textContent = uploaded ? `✅ Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'}!` : 'Upload failed — check connection.';
+      if (uploaded) showToast(`Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'} to Event Photos!`, 'success');
+    });
+
+
     function setEventFilterBtn(mode) {
       eventFilter = mode;
       const map = { 'upcoming': 'filter-upcoming', 'all': 'filter-all', 'my-rsvps': 'filter-my-rsvps', 'needs-crew': 'filter-needs-crew' };
@@ -2768,12 +3039,10 @@ function doPost(e) {
       document.body.classList.remove('nostromo-mode');
       document.body.classList.toggle('synthwave-mode', m === 'synthwave');
       const defBtn = document.getElementById('btn-theme-default');
-      const nostromoBtn = document.getElementById('btn-theme-nostromo');
       const synthBtn = document.getElementById('btn-theme-synthwave');
       const activeCls = 'px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950';
       const idleCls = 'px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200';
       if (defBtn) defBtn.className = m === 'default' ? activeCls : idleCls;
-      if (nostromoBtn) nostromoBtn.className = m === 'nostromo' ? activeCls : idleCls;
       if (synthBtn) synthBtn.className = m === 'synthwave' ? activeCls : idleCls;
       try { localStorage.setItem(THEME_KEY, m); } catch (e) {}
     }
@@ -3291,7 +3560,98 @@ function doPost(e) {
       renderMemberAlertsModal();
       document.getElementById('alerts-modal')?.classList.remove('hidden');
     }
-    document.getElementById('btn-open-alerts')?.addEventListener('click', openMemberAlertsModal);
+    function sanitizeMemberAnnouncementHtml(raw) {
+      const str = String(raw || '').trim();
+      if (!str) return '';
+      if (!/<[a-z][\s\S]*>/i.test(str)) {
+        return escapeHtml(str).replace(/\n/g, '<br>');
+      }
+      const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'H3', 'P', 'BR', 'UL', 'OL', 'LI', 'A', 'DIV', 'SPAN']);
+      const doc = new DOMParser().parseFromString('<div>' + str + '</div>', 'text/html');
+      const walk = (node) => {
+        if (node.nodeType === 3) return escapeHtml(node.nodeValue || '');
+        if (node.nodeType !== 1) return '';
+        const tag = node.tagName.toUpperCase();
+        const inner = Array.from(node.childNodes).map(walk).join('');
+        if (!allowed.has(tag)) return inner;
+        if (tag === 'BR') return '<br>';
+        if (tag === 'A') {
+          let href = String(node.getAttribute('href') || '').trim();
+          if (!/^https?:\/\//i.test(href) && !/^mailto:/i.test(href)) href = '';
+          return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${inner || escapeHtml(href)}</a>` : inner;
+        }
+        const low = tag.toLowerCase();
+        return `<${low}>${inner}</${low}>`;
+      };
+      return Array.from(doc.body.firstChild ? doc.body.firstChild.childNodes : []).map(walk).join('');
+    }
+    function getCrewActiveAnnouncements() {
+      const today = new Date().toISOString().slice(0, 10);
+      return (Array.isArray(alertsData) ? alertsData : []).filter((a) => {
+        const st = String(a['Status'] || 'Active').trim().toLowerCase();
+        if (['archived', 'expired', 'closed', 'inactive'].includes(st)) return false;
+        const aud = String(a['Audience'] || 'All Crew').trim().toLowerCase();
+        if (aud.includes('exec')) return false;
+        const exp = String(a['Expires'] || '').trim();
+        if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && exp < today) return false;
+        return true;
+      });
+    }
+    function getUnreadMemberAnnouncements() {
+      const readSet = getMemberReadAlerts();
+      return getCrewActiveAnnouncements().filter((a) => !readSet.has(String(a['Alert ID'] || a._row || '')));
+    }
+    function markMemberAnnouncementsRead() {
+      const readSet = getMemberReadAlerts();
+      getCrewActiveAnnouncements().forEach((a) => {
+        const k = String(a['Alert ID'] || a._row || '');
+        if (k) readSet.add(k);
+      });
+      setMemberReadAlerts(readSet);
+      updateMemberAlertsBadge();
+      if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert();
+    }
+    function renderMemberAnnouncements() {
+      const wrap = document.getElementById('member-announcements-list');
+      if (!wrap) return;
+      const list = getCrewActiveAnnouncements().slice().sort((a, b) => {
+        const pinA = String(a['Pinned'] || '').toLowerCase() === 'yes' ? 1 : 0;
+        const pinB = String(b['Pinned'] || '').toLowerCase() === 'yes' ? 1 : 0;
+        if (pinB !== pinA) return pinB - pinA;
+        const urgA = String(a['Priority'] || '').toLowerCase() === 'urgent' ? 1 : 0;
+        const urgB = String(b['Priority'] || '').toLowerCase() === 'urgent' ? 1 : 0;
+        if (urgB !== urgA) return urgB - urgA;
+        return String(b['Timestamp'] || '').localeCompare(String(a['Timestamp'] || ''));
+      });
+      if (!list.length) {
+        wrap.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">All quiet at the Firehouse — no active bulletins right now.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map((a) => {
+        const urgent = String(a['Priority'] || '').trim().toLowerCase() === 'urgent';
+        const pinned = String(a['Pinned'] || '').trim().toLowerCase() === 'yes';
+        return `
+          <div class="p-4 rounded-xl border ${urgent ? 'bg-red-950/25 border-red-500/50' : pinned ? 'bg-slate-900 border-lime-400/50' : 'bg-slate-900 border-slate-700'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${pinned ? '<span class="px-2 py-0.5 text-[10px] font-extrabold bg-lime-400 text-slate-950">📌 PINNED</span>' : ''}
+                ${urgent ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">🚨 CODE RED</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">📋 BULLETIN</span>'}
+              </div>
+              <span class="text-[11px] text-slate-500">${escapeHtml(String(a['Timestamp'] || '').slice(0, 16))}</span>
+            </div>
+            <h3 class="text-sm font-bold text-white">${escapeHtml(a['Title'] || 'Announcement')}</h3>
+            <div class="ann-rich-body text-xs text-slate-200 leading-relaxed">${sanitizeMemberAnnouncementHtml(a['Message'] || '')}</div>
+            <div class="pt-1.5 border-t border-slate-800/70 text-[11px] text-slate-400">Posted by ${escapeHtml(a['Posted By'] || 'Exec Board')}</div>
+          </div>`;
+      }).join('');
+    }
+    document.querySelectorAll('#subnav-comms [data-comms-sub]').forEach((b) => {
+      b.addEventListener('click', () => switchMemberCommsSubTab(b.dataset.commsSub));
+    });
+    document.getElementById('btn-open-alerts')?.addEventListener('click', () => {
+      switchTab('comms');
+      switchMemberCommsSubTab('announcements');
+    });
     document.getElementById('btn-view-urgent-alert')?.addEventListener('click', openMemberAlertsModal);
     document.getElementById('btn-close-alerts')?.addEventListener('click', () => document.getElementById('alerts-modal')?.classList.add('hidden'));
 
@@ -3399,7 +3759,7 @@ function doPost(e) {
     }
 
   
-    // === v1.7.64 MY TASKS MODULE (MEMBER) ===
+    // === v1.7.67 MY TASKS MODULE (MEMBER) ===
     window._memberTasks = window._memberTasks || [];
     function parseMemberTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
@@ -3408,22 +3768,57 @@ function doPost(e) {
     function syncMemberProtonTaskAlert() {
       const tasks = Array.isArray(window._memberTasks) ? window._memberTasks : [];
       const myOpen = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
+      const unreadAnns = typeof getUnreadMemberAnnouncements === 'function' ? getUnreadMemberAnnouncements() : [];
       const today = new Date().toISOString().slice(0, 10);
       const overdueCnt = myOpen.filter((t) => {
         const d = String(t['Due Date'] || '').trim();
         return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < today;
       }).length;
+      const hasUrgentAnn = unreadAnns.some((a) => String(a['Priority'] || '').toLowerCase() === 'urgent');
       const banner = document.getElementById('my-tasks-proton-banner');
       const textEl = document.getElementById('my-tasks-proton-text');
-      const navBtn = document.querySelector('.nav-tab[data-tab="tasks"]');
-      if (navBtn) navBtn.classList.toggle('has-proton-tasks', myOpen.length > 0);
-      if (banner) {
-        banner.classList.toggle('hidden', myOpen.length === 0 || currentTab === 'tasks');
-        banner.classList.toggle('is-overdue', overdueCnt > 0);
+      const ctaEl = document.getElementById('my-tasks-proton-cta');
+      const navBtn = document.querySelector('.nav-tab[data-tab="comms"]');
+      const hasAny = myOpen.length > 0 || unreadAnns.length > 0;
+      if (navBtn) navBtn.classList.toggle('has-proton-tasks', hasAny);
+      const subAnnBadge = document.getElementById('sub-announcements-badge');
+      if (subAnnBadge) {
+        subAnnBadge.textContent = unreadAnns.length > 99 ? '99+' : String(unreadAnns.length);
+        subAnnBadge.classList.toggle('hidden', unreadAnns.length === 0);
       }
-      if (textEl && myOpen.length > 0) {
-        const n = myOpen.length;
-        textEl.textContent = `FIREHOUSE DISPATCH: You have ${n} assigned task${n === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;
+      const pollsBadge = document.getElementById('nav-polls-badge');
+      const pollsCnt = (pollsBadge && !pollsBadge.classList.contains('hidden')) ? (parseInt(pollsBadge.textContent || '0', 10) || 0) : 0;
+      const totalComms = unreadAnns.length + myOpen.length + pollsCnt;
+      const commsBadge = document.getElementById('nav-comms-badge');
+      if (commsBadge) {
+        commsBadge.textContent = totalComms > 99 ? '99+' : String(totalComms);
+        commsBadge.classList.toggle('hidden', totalComms === 0);
+      }
+      const onTargetAlready = (currentTab === 'comms') && (
+        (unreadAnns.length > 0 && memberCommsSubTab === 'announcements' && myOpen.length === 0) ||
+        (myOpen.length > 0 && memberCommsSubTab === 'tasks' && unreadAnns.length === 0)
+      );
+      if (banner) {
+        banner.classList.toggle('hidden', !hasAny || onTargetAlready);
+        banner.classList.toggle('is-overdue', overdueCnt > 0 || hasUrgentAnn);
+        banner.dataset.dispatchTarget = unreadAnns.length > 0 ? 'announcements' : 'tasks';
+      }
+      if (textEl && hasAny) {
+        const dispatchPrefix = hasUrgentAnn ? '🚨 CODE RED DISPATCH' : 'FIREHOUSE DISPATCH';
+        if (unreadAnns.length > 0 && myOpen.length > 0) {
+          textEl.textContent = `${dispatchPrefix}: ${unreadAnns.length} new bulletin${unreadAnns.length === 1 ? '' : 's'} & ${myOpen.length} work order${myOpen.length === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;
+          if (ctaEl) ctaEl.textContent = 'Read Bulletin →';
+        } else if (unreadAnns.length > 0) {
+          const topTitle = String(unreadAnns[0]['Title'] || 'New Bulletin').trim();
+          textEl.textContent = unreadAnns.length === 1
+            ? `${dispatchPrefix}: "${topTitle}"`
+            : `${dispatchPrefix}: ${unreadAnns.length} new bulletins on the board!`;
+          if (ctaEl) ctaEl.textContent = 'Read Bulletin →';
+        } else {
+          const n = myOpen.length;
+          textEl.textContent = `FIREHOUSE DISPATCH: You have ${n} work order${n === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;
+          if (ctaEl) ctaEl.textContent = 'Open Work Orders →';
+        }
       }
     }
 
@@ -3505,7 +3900,7 @@ function doPost(e) {
       if (openWrap) {
         openWrap.innerHTML = openTasks.length
           ? openTasks.slice().reverse().map((t) => renderCard(t, false)).join('')
-          : '<div class="bg-slate-900/60 border border-slate-800 p-6 text-center text-xs text-slate-400">You have no open tasks assigned right now!</div>';
+          : '<div class="bg-slate-900/60 border border-slate-800 p-6 text-center text-xs text-slate-400">All quiet at the Firehouse — you have no open work orders right now!</div>';
       }
       const doneWrap = document.getElementById('member-tasks-done-list');
       if (doneWrap) {
@@ -3515,7 +3910,10 @@ function doPost(e) {
       }
     }
 
-    document.getElementById('my-tasks-proton-banner')?.addEventListener('click', () => { if (typeof switchTab === 'function') switchTab('tasks'); });
+    document.getElementById('my-tasks-proton-banner')?.addEventListener('click', () => {
+      const tgt = document.getElementById('my-tasks-proton-banner')?.dataset.dispatchTarget || 'tasks';
+      if (typeof switchTab === 'function') { switchTab('comms'); switchMemberCommsSubTab(tgt); }
+    });
     document.getElementById('panel-tasks')?.addEventListener('click', async (e) => {
       const tog = e.target.closest('[data-mtask-toggle]');
       if (!tog) return;
@@ -3576,7 +3974,7 @@ function doPost(e) {
   </script>
 
   <script>
-    // === v1.7.64 MEMBER APP FIREBASE FIRESTORE BRIDGE ===
+    // === v1.7.67 MEMBER APP FIREBASE FIRESTORE BRIDGE ===
     const MAGB_MFB_CONFIG = {
       apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
       authDomain: "magb-suite.firebaseapp.com",
@@ -3709,11 +4107,12 @@ function doPost(e) {
       btn.textContent = 'Loading...';
       try {
         const t0 = performance.now();
-        const [evSnap, taskSnap, docSnap, projSnap, metaDoc] = await Promise.all([
+        const [evSnap, taskSnap, docSnap, projSnap, alertSnap, metaDoc] = await Promise.all([
           window.magbDb.collection('events').get(),
           window.magbDb.collection('tasks').get(),
           window.magbDb.collection('docs').get(),
           window.magbDb.collection('projects').get(),
+          window.magbDb.collection('alerts').get().catch(() => ({ size: 0, docs: [] })),
           window.magbDb.collection('meta').doc('appConfig').get()
         ]);
         const ms = Math.round(performance.now() - t0);
@@ -3741,6 +4140,11 @@ function doPost(e) {
             try { if (typeof saveJson === 'function' && typeof PROJECTS_KEY !== 'undefined') saveJson(PROJECTS_KEY, projectsData); } catch (_e) {}
           }
         }
+        if (alertSnap && alertSnap.size && typeof alertsData !== 'undefined') {
+          alertsData = alertSnap.docs.map((d) => d.data());
+          try { if (typeof updateMemberAlertsBadge === 'function') updateMemberAlertsBadge(); } catch (_e) {}
+          try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) {}
+        }
         if (metaDoc && metaDoc.exists && typeof rsvpsByEvent !== 'undefined') {
           const m = metaDoc.data() || {};
           if (m.rsvps && typeof m.rsvps === 'object') rsvpsByEvent = m.rsvps;
@@ -3759,10 +4163,12 @@ function doPost(e) {
       }
     });
   
-    // === v1.7.64 RESTORE LAST ACTIVE TAB ON RELOAD ===
+    // === v1.7.67 RESTORE LAST ACTIVE TAB ON RELOAD ===
     (function restoreMemberLastTab() {
       try {
-        const validTabs = ['events', 'comments', 'roster', 'projects', 'docs', 'polls', 'tasks'];
+        const savedMComms = localStorage.getItem('magb_member_comms_sub');
+        if (savedMComms && typeof memberCommsSubTab !== 'undefined') memberCommsSubTab = savedMComms;
+        const validTabs = ['events', 'roster', 'projects', 'docs', 'comms', 'announcements', 'comments', 'polls', 'tasks'];
         const saved = localStorage.getItem('magb_member_active_tab');
         if (saved && validTabs.includes(saved) && saved !== 'events' && typeof switchTab === 'function') {
           switchTab(saved);
