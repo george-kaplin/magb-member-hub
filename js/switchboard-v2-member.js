@@ -36,8 +36,8 @@
   const SKIN_ICONS = {
     gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', workshop:'5', docs:'48', settings:'45' },
     synthwave: { events:'synth_ferrari', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', workshop:'sw_5', docs:'sw_48', settings:'sw_45' },
-    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'20', dispatch:'7', janine:'30', polls:'9', roster:'27', workshop:'23', docs:'48', settings:'46' },
-    atc:       { events:'28', rsvp:'43', photos:'20', dispatch:'7', janine:'31', polls:'9', roster:'24', workshop:'22', docs:'48', settings:'47' },
+    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', workshop:'23', docs:'rgb_docs', settings:'46' },
+    atc:       { events:'28', rsvp:'43', photos:'atc_holtzmann', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', workshop:'22', docs:'atc_docs', settings:'47' },
     sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', workshop:'13', docs:'53', settings:'36' }
   };
 
@@ -500,7 +500,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.0.4 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.0.7 • 5 Skins • Native Pixel Scaling</span>
             <span>501(c)(3) Nonprofit</span>
           </div>
         </div>`;
