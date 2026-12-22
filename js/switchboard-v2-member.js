@@ -10,11 +10,11 @@
   const MAGB_FCM_VAPID_KEY = 'BBrWrCSWSv9DMHxGl1F9eBFio7JYHWl0i_39iF1934oog1zToCq7v4MgqFyTqxnq5RsyMy3_oGZFfnn-pZwX7tA';
 
   const BANNERS = {
-    gb1984:    'https://lh3.googleusercontent.com/d/1f2C4b3yX0z5A6q9M8nL7pR2wV1cK3dE9=w1600',
+    gb1984:    'https://lh3.googleusercontent.com/d/1gYO_jr0SuPdIWH6V-UdPlxzBfh-m9ijR=w1600',
     synthwave: 'https://lh3.googleusercontent.com/d/1xNWWkczemQ9kTXD_8C8qF5obvtdPtL7e=w1600',
-    rgb:       'https://lh3.googleusercontent.com/d/1f2C4b3yX0z5A6q9M8nL7pR2wV1cK3dE9=w1600',
-    atc:       'https://lh3.googleusercontent.com/d/1f2C4b3yX0z5A6q9M8nL7pR2wV1cK3dE9=w1600',
-    sumerian:  'https://lh3.googleusercontent.com/d/1f2C4b3yX0z5A6q9M8nL7pR2wV1cK3dE9=w1600'
+    rgb:       'https://lh3.googleusercontent.com/d/15-VRPnfaGSsgkF2GiL3xEHUdoLr1c-nx=w1600',
+    atc:       'https://lh3.googleusercontent.com/d/1NPQRFuCTmkjwwDyLilrB2J-QZ0Pb7fFT=w1600',
+    sumerian:  'https://lh3.googleusercontent.com/d/1gYO_jr0SuPdIWH6V-UdPlxzBfh-m9ijR=w1600'
   };
 
   const ECTO_SPRITES = {
