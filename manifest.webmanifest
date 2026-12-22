@@ -1,6 +1,6 @@
 {
-  "name": "Massachusetts Ghostbusters \u2014 Executive Portal",
-  "short_name": "MAGB Exec",
+  "name": "Massachusetts Ghostbusters \u2014 Member Hub",
+  "short_name": "MAGB Crew",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

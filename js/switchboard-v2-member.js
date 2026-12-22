@@ -188,11 +188,61 @@
     return `./icons/${(arr && arr[idx]) || (SKIN_ICONS[v2.skin] && SKIN_ICONS[v2.skin][tileId]) || '15'}.png`;
   }
 
+  function getMemberLiveState() {
+    let appData = null;
+    let polls = [];
+    try { if (typeof APP_DATA !== 'undefined' && APP_DATA) appData = APP_DATA; } catch (_e) {}
+    try { if (typeof pollsData !== 'undefined' && Array.isArray(pollsData)) polls = pollsData; } catch (_e) {}
+    const base = appData || window.state || {};
+    return {
+      events: Array.isArray(base.events) ? base.events : [],
+      members: Array.isArray(base.members) ? base.members : [],
+      tasks: Array.isArray(base.tasks) ? base.tasks : [],
+      alerts: Array.isArray(base.alerts) ? base.alerts : [],
+      polls: polls.length ? polls : (Array.isArray(base.polls) ? base.polls : [])
+    };
+  }
+
+  function getMemberUserLabel() {
+    let email = '';
+    try { if (typeof memberAuthEmail !== 'undefined' && memberAuthEmail) email = String(memberAuthEmail).trim().toLowerCase(); } catch (_e) {}
+    if (!email) {
+      try { email = (localStorage.getItem('magb_member_email_v1') || localStorage.getItem('magb_member_email') || '').trim().toLowerCase(); } catch (_e) {}
+    }
+    if (window.currentMemberUser && (window.currentMemberUser.name || window.currentMemberUser.email)) {
+      return window.currentMemberUser.name || window.currentMemberUser.email;
+    }
+    if (email) {
+      const st = getMemberLiveState();
+      const hit = st.members.find(m => String(m.email || m.Email || '').toLowerCase() === email || String(m.secondaryEmail || m['Secondary Email'] || '').toLowerCase() === email);
+      if (hit && (hit.name || hit['Full Name'])) return hit.name || hit['Full Name'];
+      return email;
+    }
+    return 'CREW MEMBER';
+  }
+
+  async function postMemberActionJson(body) {
+    let url = '';
+    let tok = '';
+    try { if (typeof syncUrl !== 'undefined' && syncUrl) url = syncUrl; } catch (_e) {}
+    try { if (typeof memberPasscode !== 'undefined' && memberPasscode) tok = memberPasscode; } catch (_e) {}
+    if (!url) return { ok: false, error: 'SYNC_URL_NOT_SET' };
+    if (!navigator.onLine) return { ok: false, error: 'OFFLINE' };
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({}, body, tok ? { token: tok } : {}))
+    });
+    let parsed = null;
+    try { parsed = await resp.json(); } catch (_e) {}
+    return parsed || { ok: false, error: 'NON_JSON_RESPONSE' };
+  }
+
   function getLiveCounts() {
-    const st = window.state || {};
-    const tasks = Array.isArray(st.tasks) ? st.tasks.filter(t => !/done|complete|closed/i.test(String(t.Status || t.status || ''))).length : 0;
-    const alerts = Array.isArray(st.alerts) ? st.alerts.filter(a => a && !a.expired).length : 0;
-    const polls = Array.isArray(st.polls) ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || ''))).length : 0;
+    const st = getMemberLiveState();
+    const tasks = st.tasks.filter(t => !/done|complete|closed/i.test(String(t.Status || t.status || ''))).length;
+    const alerts = st.alerts.filter(a => a && !a.expired).length;
+    const polls = st.polls.filter(p => !/closed|ended/i.test(String(p.Status || ''))).length;
     const total = tasks + polls;
     window.magbUpdateAppBadge(total);
     return { dispatch: tasks + (alerts > 0 ? 1 : 0), polls, total };
@@ -282,7 +332,7 @@
 
   function renderJaninePanel() {
     const isKevin = v2.skin === 'atc';
-    const events = Array.isArray((window.state || {}).events) ? window.state.events : [];
+    const events = getMemberLiveState().events;
     const drop = v2.pendingDrop;
     let confirmHtml = '';
     if (drop) {
@@ -406,8 +456,7 @@
     if (!mount) return;
     applyBodyClasses();
     const counts = getLiveCounts();
-    const userLabel = (window.currentMemberUser && (window.currentMemberUser.name || window.currentMemberUser.email))
-      || localStorage.getItem('magb_member_email') || 'CREW MEMBER';
+    const userLabel = getMemberUserLabel();
 
     if (!v2.activeTile) {
       const tiles = orderedTiles().filter(t => isTileAllowedByAdmin(t.id) && !v2.hiddenTiles.includes(t.id));
@@ -542,7 +591,7 @@
     reader.onload = () => {
       const promptVal = (document.getElementById('v2-m-janine-input')?.value || '').toLowerCase();
       const looksLikeReceipt = /receipt|expense|cost|\$|bought|paid|reimburs/.test(promptVal) || /receipt|invoice/.test(file.name.toLowerCase());
-      const events = Array.isArray((window.state || {}).events) ? window.state.events : [];
+      const events = getMemberLiveState().events;
       let matched = events[0] ? String(events[0].title || events[0]['Event Name'] || 'General') : 'General';
       if (promptVal) {
         const hit = events.find(e => {
@@ -567,8 +616,8 @@
       const drop = v2.pendingDrop;
       const base64 = String(drop.dataUrl || '').split(',')[1] || '';
       if (drop.mode === 'photo') {
-        const ev = ((window.state || {}).events || []).find(e => String(e.title || e['Event Name']) === drop.targetEvent) || {};
-        const res = await postMemberAction({
+        const ev = getMemberLiveState().events.find(e => String(e.title || e['Event Name']) === drop.targetEvent) || {};
+        const res = await postMemberActionJson({
           action: 'uploadEventPhoto',
           eventName: drop.targetEvent,
           eventDate: String(ev.date || ev['Event Date'] || new Date().toISOString().slice(0, 10)),
@@ -581,7 +630,7 @@
           text: res && res.ok ? `Uploaded "${drop.file.name}" straight to Event Photos → ${drop.targetEvent} (zero AI quota used!).` : 'Upload failed — check your connection.'
         });
       } else {
-        const res = await postMemberAction({
+        const res = await postMemberActionJson({
           action: 'scanReceiptWithGemini',
           mimeType: drop.file.type || 'image/jpeg',
           base64Data: base64
@@ -606,15 +655,22 @@
     v2.janineMessages.push({ role: 'user', text: q });
     renderV2();
     try {
-      const st = window.state || {};
-      const nextEvents = (st.events || []).slice(0, 5).map(e => `${e.date || ''} ${e.title || ''}`).join('; ');
-      const res = await postMemberAction({
+      const st = getMemberLiveState();
+      const nextEvents = (st.events || []).slice(0, 8).map(e => `${e.date || e['Start Date'] || ''} ${e.title || e['Event Name'] || ''}`).join('; ');
+      const res = await postMemberActionJson({
         action: 'askJanine',
         prompt: q,
         persona: v2.skin === 'atc' ? 'kevin' : 'janine',
         contextSummary: `Upcoming events: ${nextEvents || 'None listed'}.`
       });
-      v2.janineMessages.push({ role: 'bot', text: (res && res.ok && res.reply) ? res.reply : 'Janine is on break right now.' });
+      const rawReply = res && res.reply;
+      let replyText = typeof rawReply === 'string' ? rawReply.trim() : (rawReply && (rawReply.text || rawReply.message) || '');
+      if (!replyText) {
+        replyText = (res && (res.error || res.message))
+          ? `Janine couldn't reach HQ (${res.error || res.message}).`
+          : 'Janine is on break right now — make sure MAGB Member Sync is redeployed with a Gemini API key.';
+      }
+      v2.janineMessages.push({ role: 'bot', text: replyText });
     } catch (e) {
       v2.janineMessages.push({ role: 'bot', text: 'Connection hiccup: ' + e.message });
     }
