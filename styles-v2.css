@@ -1,0 +1,1252 @@
+/* ============================================================================
+   MAGB EXECUTIVE PORTAL v2.0.0 — 8-BIT / 16-BIT FIREHOUSE SWITCHBOARD STYLES
+   5 Playable Skins • 0px Sharp Corners • Inset Footer • Uniform Sub-Nav Grids
+   ============================================================================ */
+
+    /* GLOBAL RETRO 8-BIT RULE: SHARP 0px CORNERS THROUGHOUT */
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; border-radius: 0px !important; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== 5 PLAYABLE v2.0 SKINS (RICH ORIGINAL DETAILS) ========== */
+    /* 1. Default (Live v1.7.69 Ecto-Lime Green + Midnight Slate Base) */
+    :root, body.skin-gb1984 {
+      --bg-app: #090d16;
+      --bg-card: #0f172a;
+      --bg-elev: #162033;
+      --key-top: #1e293b;
+      --key-bot: #0f172a;
+      --border-console: #a3e635;
+      --border-soft: #334155;
+      --border-hi: #bef264;
+      --accent: #a3e635;
+      --accent-glow: rgba(163, 230, 53, 0.36);
+      --accent-2: #a3e635;
+      --active-fill: linear-gradient(180deg, #a3e635 0%, #84cc16 100%);
+      --active-border: #bef264;
+      --title-grad: linear-gradient(180deg, #ffffff 0%, #bae6fd 55%, #38bdf8 100%);
+      --grid-line: rgba(163, 230, 53, 0.08);
+      --badge-bg: #f59e0b;
+      --banner-filter: contrast(1.06) brightness(0.9);
+    }
+
+    /* 2. Synthwave (Live v1.7.69 Purple / Electric Blue / Gold) */
+    body.skin-synthwave {
+      --bg-app: #0b041e;
+      --bg-card: #140834;
+      --bg-elev: #1e0c44;
+      --key-top: #3b0764;
+      --key-bot: #172554;
+      --border-console: #38bdf8;
+      --border-soft: rgba(56, 189, 248, 0.55);
+      --border-hi: #facc15;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.42);
+      --accent-2: #fef08a;
+      --active-fill: linear-gradient(180deg, #7e22ce 0%, #2563eb 100%);
+      --active-border: #facc15;
+      --title-grad: linear-gradient(180deg, #ffffff 0%, #bae6fd 30%, #38bdf8 48%, #312e81 52%, #a855f7 76%, #facc15 100%);
+      --grid-line: rgba(168, 85, 247, 0.18);
+      --badge-bg: #7e22ce;
+      --banner-filter: contrast(1.05) brightness(0.96);
+    }
+
+    /* 3. The Real Ghostbusters (Blue + Cartoon Uniform Accents: Teal, Pink, Yellow, Tan) */
+    body.skin-rgb {
+      --bg-app: #08122b;
+      --bg-surface: #0e1e45;
+      --bg-card: #0f204a;
+      --bg-elev: #162e66;
+      --key-top: #1d3c82;
+      --key-bot: #0c1a3d;
+      --border-console: #2dd4bf;
+      --border-soft: #3b5ec7;
+      --border-hi: #facc15;
+      --accent: #2dd4bf;
+      --accent-glow: rgba(45, 212, 191, 0.44);
+      --accent-2: #facc15;
+      --active-fill: linear-gradient(90deg, #0d9488 0%, #2563eb 100%);
+      --active-border: #f472b6;
+      --title-grad: linear-gradient(90deg, #facc15 0%, #2dd4bf 50%, #f472b6 100%);
+      --grid-line: rgba(45, 212, 191, 0.14);
+      --badge-bg: #f43f5e;
+      --banner-filter: saturate(1.18) contrast(1.06) brightness(0.95);
+    }
+
+    /* 4. Answer the Call 2016 (Safety Orange & Brushed Metallic Silver) */
+    body.skin-atc {
+      --bg-app: #090d12;
+      --bg-card: #121821;
+      --bg-elev: #1b2432;
+      --key-top: #263142;
+      --key-bot: #10161f;
+      --border-console: #f97316;
+      --border-soft: #4e5d73;
+      --border-hi: #e2e8f0;
+      --accent: #f97316;
+      --accent-glow: rgba(249, 115, 22, 0.42);
+      --accent-2: #e2e8f0;
+      --active-fill: linear-gradient(90deg, #c2410c 0%, #ea580c 100%);
+      --active-border: #e2e8f0;
+      --title-grad: linear-gradient(90deg, #f8fafc 0%, #cbd5e1 45%, #f97316 100%);
+      --grid-line: rgba(203, 213, 225, 0.1);
+      --badge-bg: #ea580c;
+      --banner-filter: contrast(1.1) brightness(0.92);
+    }
+
+    /* 5. Sumerian / Gozer (Black & Crimson-Red + Eerie English + All 14 Monsters) */
+    body.skin-sumerian {
+      --bg-app: #050102;
+      --bg-card: #100305;
+      --bg-elev: #1a0508;
+      --key-top: #26070c;
+      --key-bot: #0c0203;
+      --border-console: #dc2626;
+      --border-soft: #5f1119;
+      --border-hi: #f87171;
+      --accent: #ef4444;
+      --accent-glow: rgba(220, 38, 38, 0.52);
+      --accent-2: #fca5a5;
+      --active-fill: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 100%);
+      --active-border: #f87171;
+      --title-grad: linear-gradient(90deg, #fee2e2 0%, #ef4444 55%, #991b1b 100%);
+      --grid-line: rgba(220, 38, 38, 0.15);
+      --badge-bg: #b91c1c;
+      --banner-filter: grayscale(0.75) sepia(1) hue-rotate(-48deg) saturate(2.6) brightness(0.55) contrast(1.25);
+    }
+
+    .bg-grid {
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Top Preview Controls */
+    .preview-bar {
+      position: sticky; top: 0; z-index: 60;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px;
+      background: rgba(5, 6, 10, 0.94);
+      border-bottom: 2px solid var(--border-console);
+      font-size: 11.5px;
+    }
+    .preview-pill {
+      padding: 4px 10px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em;
+      border: 1.5px solid #3f4456; background: #141620; color: #e2e8f0;
+    }
+    .preview-pill.active {
+      background: var(--accent); color: #05060a; border-color: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .app-shell { max-width: 960px; margin: 0 auto; padding: 12px 12px 48px; }
+    .console-frame {
+      background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+      border: 2px solid var(--border-console);
+      box-shadow: 0 0 28px var(--accent-glow), 0 18px 44px rgba(0,0,0,0.65);
+      overflow: hidden;
+    }
+
+    /* ========== REAL 16-BIT CITYSCAPE BANNER + NON-SHRINKING DRIVE-THROUGH ECTO ========== */
+    .hero-banner {
+      position: relative;
+      height: 176px;
+      overflow: hidden;
+      border-bottom: 2px solid var(--border-console);
+      container-type: inline-size;
+      background: #08090f;
+    }
+    .banner-bg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center bottom;
+      filter: var(--banner-filter);
+      pointer-events: none;
+    }
+    .banner-vignette {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.18) 55%, rgba(0,0,0,0.58) 100%);
+      pointer-events: none;
+    }
+    /* Crisp non-shrinking Ecto sprite driving cleanly off-screen left -> right */
+    .ecto-cruiser {
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      width: 215px;
+      height: auto;
+      max-width: none !important;
+      flex-shrink: 0;
+      pointer-events: none;
+      image-rendering: auto;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.85));
+      animation: ectoDriveAcross 9.5s linear infinite, ectoBounce 0.55s ease-in-out infinite;
+      z-index: 4;
+    }
+    @keyframes ectoDriveAcross {
+      0%   { transform: translateX(calc(100cqw + 240px)); }
+      100% { transform: translateX(-240px); }
+    }
+    @keyframes ectoBounce {
+      0%, 100% { bottom: 6px; }
+      50%      { bottom: 9px; }
+    }
+    @keyframes ectoBounceGozer {
+      0%, 100% { bottom: 4px; }
+      50%      { bottom: 7px; }
+    }
+    body.skin-sumerian .ecto-cruiser {
+      width: 255px; bottom: 4px;
+      animation: ectoDriveAcross 9.5s linear infinite, ectoBounceGozer 0.55s ease-in-out infinite;
+    }
+    body.skin-synthwave .ecto-cruiser {
+      width: 225px;
+      animation: testarossaDrive 7.8s linear infinite;
+    }
+    @keyframes testarossaDrive {
+      0%   { transform: translateX(-220px); }
+      100% { transform: translateX(calc(100cqw + 220px)); }
+    }
+
+    .logo-overlay {
+      position: relative; z-index: 5;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      padding: 16px 14px 0; text-align: center; pointer-events: none;
+    }
+    .brand-kicker {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--accent-2); text-shadow: 0 2px 6px rgba(0,0,0,0.95);
+      margin-bottom: 3px;
+    }
+    .brand-logo {
+      font-size: clamp(24px, 5.2vw, 38px); font-weight: 900; letter-spacing: 0.04em; line-height: 1;
+      text-transform: uppercase; margin: 0;
+      filter: drop-shadow(0 3px 10px rgba(0,0,0,0.95));
+    }
+    body.skin-gb1984 .brand-logo {
+      font-family: 'Bungee', sans-serif;
+      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 55%, #38bdf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45)) drop-shadow(0 3px 8px rgba(0,0,0,0.95));
+    }
+    body.skin-synthwave .brand-logo {
+      font-family: 'Bungee', sans-serif;
+      background: var(--title-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    body.skin-rgb .brand-logo {
+      font-family: 'Bungee', sans-serif; color: #facc15;
+      -webkit-text-stroke: 1.5px #0f172a;
+      text-shadow: 0 4px 0 #1d4ed8, 0 6px 16px rgba(0,0,0,0.9);
+    }
+    body.skin-rgb .brand-kicker {
+      background: #f43f5e; color: #fff; padding: 2px 9px;
+      border: 1.5px solid #facc15; letter-spacing: 0.22em;
+    }
+    body.skin-atc .brand-logo {
+      font-family: 'Bungee', sans-serif;
+      background: var(--title-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    body.skin-sumerian .brand-logo {
+      font-family: 'Cinzel', serif; font-weight: 900; letter-spacing: 0.12em;
+      background: var(--title-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    /* Crisp Retro Topbar & Buttons */
+    .tool-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 14px; background: var(--bg-elev); border-bottom: 1.5px solid var(--border-soft);
+    }
+    .hq-btn {
+      padding: 6px 12px; font-weight: 800; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em;
+      background: var(--key-top); border: 1.5px solid var(--border-console); color: #f8fafc;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .role-badge {
+      font-size: 11px; font-weight: 800; padding: 4px 10px;
+      background: rgba(0,0,0,0.35); border: 1.5px solid var(--border-soft); color: var(--accent-2);
+    }
+
+    /* Dispatch Ticker */
+
+    /* Clean Retro Alert Highlight (Crisp Border Glow + Status LED Dot, Zero Chunky Overlays) */
+    .dispatch-banner {
+      position: relative;
+      margin: 12px 14px 6px; padding: 11px 15px;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.22) 0%, var(--bg-elev) 65%);
+      border: 2px solid var(--accent-2);
+      border-left: 6px solid var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12.5px; cursor: pointer;
+    }
+    .alert-led {
+      display: inline-block; width: 8px; height: 8px; margin-right: 7px;
+      background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2);
+      animation: ledBlink 1.6s ease-in-out infinite;
+    }
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Banks & Switchboard Grid */
+    .bank { padding: 12px 14px 6px; }
+    .bank-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--accent-2); margin-bottom: 8px;
+      padding-bottom: 4px; border-bottom: 1px solid var(--border-soft);
+    }
+    .bank-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .bank-grid.command { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    /* Tactile 0px Square Arcade Switchboard Key */
+    .switch-key {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      padding: 14px 8px 12px;
+      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bot) 100%);
+      border: 1.5px solid var(--border-soft);
+      color: #f8fafc; cursor: pointer; user-select: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 0 rgba(0,0,0,0.55);
+      transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .switch-key:hover {
+      border-color: var(--border-console);
+      box-shadow: 0 0 16px var(--accent-glow), 0 4px 0 rgba(0,0,0,0.55);
+      transform: translateY(-1px);
+    }
+    .switch-key:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.55); }
+    .switch-key.has-alert {
+      border-color: var(--active-border);
+      box-shadow: inset 0 2px 0 var(--active-border), 0 0 12px var(--accent-glow), 0 4px 0 rgba(0,0,0,0.55);
+    }
+    @keyframes protonPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250,204,21,0.35), 0 4px 0 rgba(0,0,0,0.55); }
+      50% { box-shadow: 0 0 16px 2px var(--accent-glow), 0 4px 0 rgba(0,0,0,0.55); }
+    }
+    /* SMOOTH CRISP ICON SCALING (removes jagged nearest-neighbor artifacts!) */
+    .switch-key img {
+      width: 64px; height: 64px; object-fit: contain;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.75));
+      pointer-events: none;
+    }
+    .switch-title {
+      font-size: 12px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase;
+      text-align: center; line-height: 1.15;
+    }
+    .switch-sub { font-size: 10px; color: #cbd5e1; opacity: 0.78; text-align: center; }
+    .key-badge {
+      position: absolute; top: 5px; right: 5px;
+      min-width: 20px; height: 20px; padding: 0 5px;
+      background: var(--badge-bg); color: #fff; font-size: 10px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid #fff;
+    }
+    .jiggle-active .switch-key { animation: jiggle 0.28s infinite alternate ease-in-out; }
+    @keyframes jiggle { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+    .hide-dot {
+      display: none; position: absolute; top: -6px; left: -6px;
+      width: 22px; height: 22px; background: #ef4444; color: #fff; font-weight: 900; font-size: 14px;
+      border: 2px solid #fff; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .jiggle-active .hide-dot { display: flex; }
+
+    /* Sub-Nav Bar (Uniform Equal-Width Grid across 100% width on Desktop & Mobile) */
+    .subnav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 6px;
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.34);
+      border-bottom: 1.5px solid var(--border-soft);
+    }
+    .subtab {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-width: 0;
+      padding: 8px 10px; font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+      text-align: center; line-height: 1.2;
+      background: var(--bg-elev); border: 1.5px solid var(--border-soft); color: #cbd5e1; cursor: pointer;
+    }
+    .subtab.active { background: var(--active-fill); border-color: var(--active-border); color: #fff; }
+    .subtab img { width: 32px; height: 32px; flex-shrink: 0; image-rendering: pixelated; image-rendering: crisp-edges; object-fit: contain; }
+    @media (max-width: 560px) {
+      .subnav[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .subnav[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .subnav[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .subtab {
+        flex-direction: column; gap: 5px;
+        padding: 8px 6px; font-size: 10px;
+      }
+    }
+
+    /* Panels & Controls */
+    .view-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .panel { background: var(--bg-elev); border: 1.5px solid var(--border-soft); padding: 14px; }
+    .panel h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-2); }
+    .panel p { margin: 0; font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .chip { font-size: 10.5px; font-weight: 800; padding: 3px 8px; background: rgba(0,0,0,0.35); border: 1.5px solid var(--border-soft); color: #f8fafc; text-transform: uppercase; }
+    .chip.ok { background: rgba(16,185,129,0.2); border-color: #10b981; color: #6ee7b7; }
+    .chip.warn { background: rgba(245,158,11,0.2); border-color: #f59e0b; color: #fde047; }
+    .btn {
+      padding: 7px 13px; font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em;
+      background: var(--active-fill); border: 1.5px solid var(--active-border); color: #fff; cursor: pointer;
+    }
+    .btn.ghost { background: transparent; border-color: var(--border-soft); color: #f8fafc; }
+    .skin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+    .skin-card {
+      padding: 10px; border: 1.5px solid var(--border-soft); background: var(--bg-card); cursor: pointer; text-align: left; color: #f8fafc;
+    }
+    .skin-card.active { border-color: var(--active-border); box-shadow: 0 0 12px var(--accent-glow); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 12.5px; }
+    .toggle-btn { padding: 4px 12px; font-size: 11px; font-weight: 900; cursor: pointer; border: 1.5px solid var(--border-soft); background: #1e293b; color: #94a3b8; }
+    .toggle-btn.on { background: #059669; border-color: #34d399; color: #fff; }
+    .janine-bubble { padding: 10px 12px; font-size: 12.5px; line-height: 1.45; background: var(--bg-card); border: 1.5px solid var(--border-soft); }
+    .janine-bubble.user { background: rgba(56,189,248,0.14); border-color: #38bdf8; align-self: flex-end; max-width: 85%; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #facc15; border: 2px solid #facc15;
+      padding: 9px 18px; font-size: 12px; font-weight: 900; text-transform: uppercase;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+    .footer-note {
+      padding: 10px 14px 14px; font-size: 11px; color: #94a3b8;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+      border-top: 1.5px solid var(--border-soft); margin-top: 8px;
+    }
+    .home-footer-box {
+      margin: 14px 14px 14px;
+      background: var(--bg-elev);
+      border: 1.5px solid var(--border-soft);
+      box-sizing: border-box;
+    }
+    .home-footer-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px;
+    }
+    .home-footer-meta {
+      padding: 8px 12px; font-size: 11px; color: #94a3b8;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(0,0,0,0.18);
+    }
+
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 8px 10px; background: rgba(0,0,0,0.28); border: 1.5px solid var(--border-soft);
+    }
+    .fpill {
+      padding: 5px 10px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em;
+      background: var(--bg-card); border: 1.5px solid var(--border-soft); color: #cbd5e1; cursor: pointer;
+    }
+    .fpill.active {
+      background: var(--active-fill); border-color: var(--active-border); color: #fff;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+    .ctrl-select, .ctrl-input {
+      padding: 6px 9px; font-size: 11.5px; font-weight: 700;
+      background: var(--bg-card); border: 1.5px solid var(--border-soft); color: #f8fafc;
+    }
+    .ctrl-input { flex: 1; min-width: 140px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; }
+    .kpi-box {
+      padding: 10px 12px; background: var(--bg-card); border: 1.5px solid var(--border-soft);
+    }
+    .kpi-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; }
+    .kpi-val { font-size: 19px; font-weight: 900; color: var(--accent-2); margin-top: 2px; }
+    .mock-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 10px; }
+    .mock-card {
+      background: var(--bg-card); border: 1.5px solid var(--border-soft); padding: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .mock-card-title { font-size: 13.5px; font-weight: 900; color: #f8fafc; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .mock-meta { font-size: 11.5px; color: #cbd5e1; line-height: 1.4; }
+    .mock-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .stock-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+
+
+    /* Sub-Nav Hero Showcase Banner (Large Framed 8-Bit Icon Left + Title/Summary Right) */
+    .subview-hero {
+      display: flex; align-items: stretch; gap: 14px;
+      padding: 12px 14px;
+      background: linear-gradient(90deg, var(--bg-elev) 0%, color-mix(in srgb, var(--bg-card) 92%, transparent) 100%);
+      border: 2px solid var(--border-console);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .subview-hero-icon {
+      flex: 0 0 144px; min-height: 144px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bot) 100%);
+      border: 2px solid var(--active-border);
+      box-shadow: inset 0 0 14px rgba(0,0,0,0.65), 0 0 12px var(--accent-glow);
+      padding: 8px;
+    }
+    .subview-hero-icon img {
+      width: 128px; height: 128px; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.85));
+    }
+    .subview-hero-info {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0;
+    }
+    .subview-hero-kicker {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--accent-2);
+    }
+    .subview-hero-title {
+      margin: 0; font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em;
+      color: #f8fafc;
+    }
+    .subview-hero-desc {
+      margin: 0; font-size: 12px; color: #cbd5e1; line-height: 1.4;
+    }
+
+
+    /* ========================================================================
+       8-BIT / 16-BIT VIDEO GAME PERSONALITY UPGRADES (DISTINCT PER SKIN!)
+       ======================================================================== */
+
+    /* Optional CRT Scanline Overlay */
+    body.crt-on::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.165) 0px,
+          rgba(0, 0, 0, 0.165) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.27) 100%);
+    }
+
+    /* Skin Trim Ribbon directly below Hero Banner */
+    .skin-trim-bar {
+      height: 8px;
+      width: 100%;
+      border-bottom: 2px solid #000;
+    }
+
+    /* Micro HUD Telemetry Tag inside Bank Headers */
+    .bank-tag {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+      margin-left: 8px;
+    }
+    .key-cursor {
+      display: none;
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--accent-2);
+      pointer-events: none;
+    }
+
+    /* ---------- 1. DEFAULT (LIVE v1.7.69 ECTO-LIME + MIDNIGHT SLATE CONSOLE) ---------- */
+    body.skin-gb1984.bg-grid {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(rgba(163, 230, 53, 0.09) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    body.skin-gb1984 .console-frame {
+      border: 2px solid #334155;
+      outline: 2px solid #000;
+      box-shadow:
+        inset 0 0 0 2px #0f172a,
+        inset 0 0 0 4px rgba(163, 230, 53, 0.65),
+        0 0 26px rgba(163, 230, 53, 0.2),
+        0 18px 44px rgba(0,0,0,0.78);
+    }
+    body.skin-gb1984 .skin-trim-bar {
+      height: 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        #facc15 0px, #facc15 16px,
+        #111827 16px, #111827 32px
+      );
+      border-top: 2px solid #000;
+      border-bottom: 2px solid #a3e635;
+    }
+    body.skin-gb1984 .switch-key {
+      border: 2px solid #334155;
+      /* 4 subtle corner rivets on live slate-900/800 hardware */
+      background-image:
+        radial-gradient(circle, #64748b 1.5px, transparent 2px),
+        radial-gradient(circle, #64748b 1.5px, transparent 2px),
+        radial-gradient(circle, #64748b 1.5px, transparent 2px),
+        radial-gradient(circle, #64748b 1.5px, transparent 2px),
+        linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      background-position: 5px 5px, calc(100% - 5px) 5px, 5px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), 0 0;
+      background-size: 6px 6px, 6px 6px, 6px 6px, 6px 6px, 100% 100%;
+      background-repeat: no-repeat;
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.08),
+        4px 4px 0 #000000;
+    }
+    body.skin-gb1984 .switch-key:hover {
+      border-color: #a3e635;
+      box-shadow:
+        inset 0 0 0 1px rgba(163, 230, 53, 0.35),
+        0 0 14px rgba(163, 230, 53, 0.32),
+        4px 4px 0 #000000;
+    }
+    body.skin-gb1984 .bank-label {
+      border-bottom: 2px solid #a3e635;
+      background: linear-gradient(90deg, rgba(163, 230, 53, 0.14) 0%, transparent 75%);
+      padding: 4px 6px;
+      color: #a3e635;
+    }
+    body.skin-gb1984 .subtab.active,
+    body.skin-gb1984 .btn:not(.ghost),
+    body.skin-gb1984 .fpill.active {
+      color: #090d16 !important;
+      font-weight: 900;
+    }
+    body.skin-gb1984 .key-badge {
+      background: #a3e635;
+      color: #090d16;
+      border-color: #090d16;
+    }
+    body.skin-gb1984 .dispatch-banner {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.24) 0%, #162033 70%);
+      border-color: #f59e0b;
+      border-left: 6px solid #f59e0b;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.32);
+    }
+
+    body.skin-gb1984 .grid-leds {
+      display: inline-flex; align-items: center; gap: 4px; margin-left: 6px;
+    }
+    .grid-led-dot {
+      display: inline-block; width: 7px; height: 7px; background: #22c55e;
+      box-shadow: 0 0 6px #22c55e; border: 1px solid #052e16;
+    }
+    .grid-led-dot.amber { background: #facc15; box-shadow: 0 0 6px #facc15; animation: ledBlink 2.2s infinite; }
+
+    /* ---------- 2. SYNTHWAVE: 1984 ARCADE OUTRUN CABINET ---------- */
+    body.skin-synthwave.bg-grid {
+      background-color: #070314;
+      background-image:
+        radial-gradient(rgba(250,204,21,0.5) 1px, transparent 1px),
+        radial-gradient(rgba(56,189,248,0.45) 1px, transparent 1px),
+        linear-gradient(rgba(244,114,182,0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.16) 1px, transparent 1px);
+      background-size: 96px 96px, 64px 64px, 28px 28px, 28px 28px;
+      background-position: 12px 18px, 44px 30px, 0 0, 0 0;
+    }
+    body.skin-synthwave .console-frame {
+      border: 2px solid #38bdf8;
+      box-shadow:
+        inset 0 0 0 2px #090418,
+        inset 0 0 0 4px #f472b6,
+        0 0 22px rgba(244,114,182,0.55),
+        0 0 48px rgba(56,189,248,0.28);
+    }
+    body.skin-synthwave .skin-trim-bar {
+      height: 6px;
+      background: linear-gradient(90deg, #facc15 0%, #f472b6 34%, #a855f7 66%, #38bdf8 100%);
+      box-shadow: 0 0 14px rgba(244,114,182,0.75);
+      border-bottom: none;
+    }
+    body.skin-synthwave .switch-key {
+      border: 2px solid #a855f7;
+      background: linear-gradient(180deg, rgba(35,20,84,0.95) 0%, rgba(14,7,38,0.98) 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(56,189,248,0.38),
+        0 0 10px rgba(168,85,247,0.28),
+        0 4px 0 #1b063d;
+    }
+    body.skin-synthwave .switch-key:hover {
+      border-color: #38bdf8;
+      box-shadow:
+        inset 0 0 0 1px #f472b6,
+        0 0 18px rgba(56,189,248,0.6),
+        0 0 28px rgba(244,114,182,0.4),
+        0 4px 0 #1b063d;
+    }
+    body.skin-synthwave .bank-label {
+      font-size: 11px;
+      color: #facc15;
+      text-shadow: 0 0 8px rgba(244,114,182,0.8);
+      border-bottom: 2px solid transparent;
+      border-image: linear-gradient(90deg, #facc15, #f472b6, #38bdf8) 1;
+      padding-bottom: 6px;
+    }
+    body.skin-synthwave .subview-hero {
+      border: 2px solid #38bdf8;
+      box-shadow: inset 0 0 0 2px #f472b6, 0 0 20px rgba(244,114,182,0.45);
+    }
+
+    /* ---------- 3. THE REAL GHOSTBUSTERS: 16-BIT SNES CARTOON CARTRIDGE ---------- */
+    body.skin-rgb.bg-grid {
+      background-color: #0b1942;
+      background-image:
+        radial-gradient(rgba(45,212,191,0.22) 2px, transparent 2px);
+      background-size: 16px 16px;
+    }
+    body.skin-rgb .console-frame {
+      border: 4px solid #050a1a;
+      box-shadow:
+        inset 0 0 0 3px #facc15,
+        8px 8px 0 #050a1a;
+    }
+    body.skin-rgb .skin-trim-bar {
+      height: 10px;
+      /* 4-color RGB cartoon jumpsuit stripe: Teal (Peter), Pink (Egon), Yellow (Ray), Tan (Winston) */
+      background: linear-gradient(90deg,
+        #2dd4bf 0%, #2dd4bf 25%,
+        #f472b6 25%, #f472b6 50%,
+        #facc15 50%, #facc15 75%,
+        #d6b286 75%, #d6b286 100%
+      );
+      border-top: 3px solid #050a1a;
+      border-bottom: 3px solid #050a1a;
+    }
+    body.skin-rgb .switch-key {
+      border: 3px solid #050a1a;
+      background: linear-gradient(180deg, #204596 0%, #122861 100%);
+      box-shadow:
+        inset 2px 2px 0 #60a5fa,
+        inset -2px -2px 0 #0a173d,
+        4px 4px 0 #050a1a;
+    }
+    body.skin-rgb .switch-key:hover {
+      border-color: #facc15;
+      background: linear-gradient(180deg, #2554b5 0%, #16337a 100%);
+      box-shadow:
+        inset 2px 2px 0 #fef08a,
+        4px 4px 0 #050a1a;
+      transform: translate(-1px, -1px);
+    }
+    body.skin-rgb .switch-key:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 #050a1a;
+    }
+    body.skin-rgb .switch-key:hover .key-cursor {
+      display: block;
+      color: #facc15;
+      text-shadow: 2px 2px 0 #050a1a;
+      animation: cursorBounce 0.5s steps(2) infinite;
+    }
+    @keyframes cursorBounce {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(3px); }
+    }
+    body.skin-rgb .bank-label {
+      background: #0b1738;
+      border: 2px solid #050a1a;
+      border-left: 6px solid #2dd4bf;
+      padding: 5px 8px;
+      color: #facc15;
+      box-shadow: 3px 3px 0 #050a1a;
+    }
+    body.skin-rgb .panel, body.skin-rgb .mock-card, body.skin-rgb .subview-hero {
+      border: 3px solid #050a1a;
+      box-shadow: 4px 4px 0 #050a1a;
+    }
+    body.skin-rgb .subtab.active::before {
+      content: '▶ ';
+      color: #facc15;
+    }
+
+    /* ---------- 4. ANSWER THE CALL (2016): HOLTZMANN LAB BLUEPRINT & HAZARD HUD ---------- */
+    body.skin-atc.bg-grid {
+      background-color: #080d14;
+      background-image:
+        linear-gradient(rgba(148,163,184,0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.14) 1px, transparent 1px),
+        linear-gradient(rgba(249,115,22,0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(249,115,22,0.09) 1px, transparent 1px);
+      background-size: 56px 56px, 56px 56px, 14px 14px, 14px 14px;
+    }
+    body.skin-atc .console-frame {
+      border: 2px solid #cbd5e1;
+      box-shadow:
+        inset 0 0 0 2px #1e293b,
+        inset 0 0 0 4px #f97316,
+        0 0 26px rgba(249,115,22,0.28);
+    }
+    body.skin-atc .skin-trim-bar {
+      height: 10px;
+      background: repeating-linear-gradient(
+        45deg,
+        #f97316 0px, #f97316 8px,
+        #cbd5e1 8px, #cbd5e1 10px,
+        #0f172a 10px, #0f172a 18px,
+        #cbd5e1 18px, #cbd5e1 20px
+      );
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 2px solid #0f172a;
+    }
+    body.skin-atc .switch-key {
+      border: 1.5px solid #64748b;
+      /* Corner blueprint reticle ticks */
+      background-image:
+        linear-gradient(#f97316, #f97316), linear-gradient(#f97316, #f97316),
+        linear-gradient(#f97316, #f97316), linear-gradient(#f97316, #f97316),
+        linear-gradient(#f97316, #f97316), linear-gradient(#f97316, #f97316),
+        linear-gradient(#f97316, #f97316), linear-gradient(#f97316, #f97316),
+        linear-gradient(180deg, #273447 0%, #111824 100%);
+      background-size:
+        8px 2px, 2px 8px,
+        8px 2px, 2px 8px,
+        8px 2px, 2px 8px,
+        8px 2px, 2px 8px,
+        100% 100%;
+      background-position:
+        0 0, 0 0,
+        100% 0, 100% 0,
+        0 100%, 0 100%,
+        100% 100%, 100% 100%,
+        0 0;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 1px 0 rgba(226,232,240,0.22), 0 4px 0 #070b11;
+    }
+    body.skin-atc .switch-key:hover {
+      border-color: #e2e8f0;
+      box-shadow: inset 0 0 12px rgba(249,115,22,0.28), 0 0 14px rgba(249,115,22,0.4), 0 4px 0 #070b11;
+    }
+    body.skin-atc .bank-label {
+      border-bottom: 1.5px dashed #cbd5e1;
+      border-left: 4px solid #f97316;
+      padding: 3px 8px;
+      color: #e2e8f0;
+      background: rgba(203,213,225,0.06);
+    }
+
+    /* ---------- 5. SUMERIAN / GOZER: TEMPLE OF GOZER DUNGEON RPG ---------- */
+    body.skin-sumerian.bg-grid {
+      background-color: #050102;
+      /* Carved obsidian stone brick pattern */
+      background-image:
+        linear-gradient(rgba(185,28,28,0.14) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(185,28,28,0.12) 2px, transparent 2px),
+        radial-gradient(ellipse at 50% 100%, rgba(220,38,38,0.22) 0%, transparent 65%);
+      background-size: 48px 24px, 48px 24px, 100% 100%;
+    }
+    body.skin-sumerian .console-frame {
+      border: 3px solid #7f1d1d;
+      box-shadow:
+        inset 0 0 0 2px #140204,
+        inset 0 0 0 4px #dc2626,
+        0 0 36px rgba(220,38,38,0.52),
+        0 18px 48px rgba(0,0,0,0.92);
+    }
+    body.skin-sumerian .skin-trim-bar {
+      height: 10px;
+      /* Stepped temple frieze */
+      background: repeating-linear-gradient(
+        90deg,
+        #dc2626 0px, #dc2626 10px,
+        #1a0407 10px, #1a0407 14px,
+        #7f1d1d 14px, #7f1d1d 22px,
+        #1a0407 22px, #1a0407 26px
+      );
+      border-top: 2px solid #fca5a5;
+      border-bottom: 2px solid #000;
+    }
+    body.skin-sumerian .switch-key {
+      border: 2px solid #7f1d1d;
+      /* Stepped ziggurat corner notches */
+      background-image:
+        linear-gradient(#dc2626, #dc2626), linear-gradient(#dc2626, #dc2626),
+        linear-gradient(#dc2626, #dc2626), linear-gradient(#dc2626, #dc2626),
+        linear-gradient(180deg, #24060a 0%, #0d0204 100%);
+      background-size: 6px 6px, 6px 6px, 6px 6px, 6px 6px, 100% 100%;
+      background-position: 0 0, 100% 0, 0 100%, 100% 100%, 0 0;
+      background-repeat: no-repeat;
+      box-shadow:
+        inset 0 0 0 2px #3b080e,
+        inset 0 0 14px rgba(0,0,0,0.85),
+        0 4px 0 #000;
+    }
+    body.skin-sumerian .switch-key:hover {
+      border-color: #f87171;
+      box-shadow:
+        inset 0 0 0 2px #991b1b,
+        0 0 18px rgba(239,68,68,0.65),
+        0 4px 0 #000;
+    }
+    body.skin-sumerian .bank-label {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: #fca5a5;
+      border-bottom: 2px solid #991b1b;
+      background: linear-gradient(90deg, rgba(153,27,27,0.28) 0%, transparent 80%);
+      padding: 4px 8px;
+    }
+    body.skin-sumerian .switch-title {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.08em;
+    }
+    /* Subtle pixel crimson embers in Gozer banner */
+    .gozer-embers {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+    body.skin-sumerian .gozer-embers { display: block; }
+    .ember-px {
+      position: absolute;
+      bottom: -6px;
+      width: 3px; height: 3px;
+      background: #f87171;
+      box-shadow: 0 0 6px #ef4444;
+      animation: emberRise 4.5s linear infinite;
+    }
+    @keyframes emberRise {
+      0%   { transform: translateY(0); opacity: 0; }
+      15%  { opacity: 0.95; }
+      85%  { opacity: 0.6; }
+      100% { transform: translateY(-185px); opacity: 0; }
+    }
+
+
+    /* ========================================================================
+       SUBTLE PER-SKIN x PER-BANK COLOR VARIATIONS (3-LAYER DEPTH)
+       ======================================================================== */
+    .bank .bank-label { border-bottom-color: var(--bank-accent, var(--border-soft)); color: var(--bank-accent, var(--accent-2)); }
+    .bank .switch-key:hover { border-color: var(--bank-accent, var(--border-console)) !important; }
+    .bank .switch-key { border-top: 2px solid color-mix(in srgb, var(--bank-accent, var(--border-soft)) 45%, var(--border-soft)); }
+
+    /* 1. Default (Ecto-Lime -> Containment Cyan -> Amber Command) */
+    body.skin-gb1984 .bank-field     { --bank-accent: #a3e635; }
+    body.skin-gb1984 .bank-firehouse { --bank-accent: #38bdf8; }
+    body.skin-gb1984 .bank-command   { --bank-accent: #f59e0b; }
+    body.skin-gb1984 .bank-firehouse .bank-label { background: linear-gradient(90deg, rgba(56,189,248,0.14) 0%, transparent 75%); }
+    body.skin-gb1984 .bank-command   .bank-label { background: linear-gradient(90deg, rgba(245,158,11,0.16) 0%, transparent 75%); }
+    body.skin-gb1984 .bank-firehouse .switch-key:hover { box-shadow: inset 0 0 0 1px rgba(56,189,248,0.35), 0 0 14px rgba(56,189,248,0.28), 4px 4px 0 #000; }
+    body.skin-gb1984 .bank-command   .switch-key:hover { box-shadow: inset 0 0 0 1px rgba(245,158,11,0.4),  0 0 14px rgba(245,158,11,0.32), 4px 4px 0 #000; }
+    body.skin-gb1984 .kpi-box { border-top: 2px solid #38bdf8; }
+    body.skin-gb1984 .mock-card { border-top: 2px solid rgba(56,189,248,0.55); }
+
+    /* 2. Synthwave (Electric Cyan -> Neon Magenta -> Sunset Gold) */
+    body.skin-synthwave .bank-field     { --bank-accent: #38bdf8; }
+    body.skin-synthwave .bank-firehouse { --bank-accent: #f472b6; }
+    body.skin-synthwave .bank-command   { --bank-accent: #facc15; }
+    body.skin-synthwave .bank-field     .bank-label { border-image: linear-gradient(90deg, #38bdf8, rgba(56,189,248,0.15)) 1; text-shadow: 0 0 8px rgba(56,189,248,0.65); }
+    body.skin-synthwave .bank-firehouse .bank-label { border-image: linear-gradient(90deg, #f472b6, rgba(244,114,182,0.15)) 1; text-shadow: 0 0 8px rgba(244,114,182,0.65); }
+    body.skin-synthwave .bank-command   .bank-label { border-image: linear-gradient(90deg, #facc15, rgba(250,204,21,0.15)) 1; text-shadow: 0 0 8px rgba(250,204,21,0.65); }
+    body.skin-synthwave .bank-firehouse .switch-key:hover { box-shadow: inset 0 0 0 1px #f472b6, 0 0 18px rgba(244,114,182,0.55), 0 4px 0 #1b063d; }
+    body.skin-synthwave .bank-command   .switch-key:hover { box-shadow: inset 0 0 0 1px #facc15, 0 0 18px rgba(250,204,21,0.55), 0 4px 0 #1b063d; }
+    body.skin-synthwave .kpi-box { border-top: 2px solid #f472b6; }
+    body.skin-synthwave .mock-card { border-top: 2px solid rgba(56,189,248,0.6); }
+
+    /* 3. The Real Ghostbusters (4 Cartoon Jumpsuits: Teal -> Pink/Yellow -> Tan) */
+    body.skin-rgb .bank-field     { --bank-accent: #2dd4bf; }
+    body.skin-rgb .bank-firehouse { --bank-accent: #f472b6; }
+    body.skin-rgb .bank-command   { --bank-accent: #e2b879; }
+    body.skin-rgb .bank-field     .bank-label { border-left: 6px solid #2dd4bf; color: #5eead4; }
+    body.skin-rgb .bank-firehouse .bank-label { border-left: 6px solid #f472b6; color: #facc15; }
+    body.skin-rgb .bank-command   .bank-label { border-left: 6px solid #e2b879; color: #fde68a; }
+    body.skin-rgb .bank-field     .key-badge { background: #0d9488; border-color: #facc15; }
+    body.skin-rgb .bank-firehouse .key-badge { background: #ec4899; border-color: #facc15; }
+    body.skin-rgb .bank-command   .key-badge { background: #b45309; border-color: #fde68a; }
+    body.skin-rgb .mock-card { border-left: 4px solid #2dd4bf; }
+
+    /* 4. Answer the Call 2016 (Brushed Silver -> Safety Orange -> Holtzmann Cyan) */
+    body.skin-atc .bank-field     { --bank-accent: #cbd5e1; }
+    body.skin-atc .bank-firehouse { --bank-accent: #f97316; }
+    body.skin-atc .bank-command   { --bank-accent: #22d3ee; }
+    body.skin-atc .bank-field     .bank-label { border-left-color: #cbd5e1; color: #e2e8f0; }
+    body.skin-atc .bank-firehouse .bank-label { border-left-color: #f97316; color: #fdba74; }
+    body.skin-atc .bank-command   .bank-label { border-left-color: #22d3ee; color: #67e8f9; }
+    body.skin-atc .bank-command   .switch-key:hover { box-shadow: inset 0 0 12px rgba(34,211,238,0.28), 0 0 14px rgba(34,211,238,0.38), 0 4px 0 #070b11; }
+    body.skin-atc .kpi-val { color: #22d3ee; }
+    body.skin-atc .mock-card { border-left: 3px solid #f97316; }
+
+    /* 5. Sumerian / Gozer (Blood Crimson -> Burnished Temple Bronze -> Molten Gold + Spectral Ash) */
+    body.skin-sumerian .bank-field     { --bank-accent: #ef4444; }
+    body.skin-sumerian .bank-firehouse { --bank-accent: #d97706; }
+    body.skin-sumerian .bank-command   { --bank-accent: #f59e0b; }
+    body.skin-sumerian .bank-firehouse .bank-label { border-bottom-color: #b45309; background: linear-gradient(90deg, rgba(180,83,9,0.26) 0%, transparent 80%); color: #fcd34d; }
+    body.skin-sumerian .bank-command   .bank-label { border-bottom-color: #dc2626; background: linear-gradient(90deg, rgba(220,38,38,0.3) 0%, rgba(217,119,6,0.15) 55%, transparent 85%); color: #fde68a; }
+    body.skin-sumerian .bank-firehouse .switch-key:hover { box-shadow: inset 0 0 0 2px #92400e, 0 0 18px rgba(217,119,6,0.52), 0 4px 0 #000; }
+    body.skin-sumerian .switch-sub, body.skin-sumerian .mock-meta { color: #a8a29e; }
+    body.skin-sumerian .kpi-box { border-top: 2px solid #d97706; }
+    body.skin-sumerian .mock-card { border-top: 2px solid rgba(217,119,6,0.55); }
+
+
+    /* ========================================================================
+       REVERSE-COLOR BACKLIT NOTIFICATION TILES (.alerts-backlit .has-badge)
+       ======================================================================== */
+    body.alerts-backlit .switch-key.has-badge img {
+      filter: drop-shadow(0 2px 0 rgba(0,0,0,0.85)) drop-shadow(0 4px 10px rgba(0,0,0,0.65));
+    }
+
+    /* 1. Default (Ecto-Lime -> Containment Cyan -> Hazard Amber) */
+    body.alerts-backlit.skin-gb1984 .bank-field .switch-key.has-badge {
+      background: linear-gradient(180deg, #bef264 0%, #84cc16 100%) !important;
+      border: 2px solid #ecfccb !important;
+      color: #090d16 !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 0 18px rgba(163,230,53,0.45), 4px 4px 0 #000 !important;
+    }
+    body.alerts-backlit.skin-gb1984 .bank-firehouse .switch-key.has-badge {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%) !important;
+      border: 2px solid #e0f2fe !important;
+      color: #090d16 !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 0 18px rgba(56,189,248,0.45), 4px 4px 0 #000 !important;
+    }
+    body.alerts-backlit.skin-gb1984 .bank-command .switch-key.has-badge {
+      background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%) !important;
+      border: 2px solid #fef3c7 !important;
+      color: #090d16 !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 0 18px rgba(245,158,11,0.45), 4px 4px 0 #000 !important;
+    }
+    body.alerts-backlit.skin-gb1984 .switch-key.has-badge .switch-sub {
+      color: #0f172a !important; opacity: 0.88; font-weight: 700;
+    }
+    body.alerts-backlit.skin-gb1984 .switch-key.has-badge .key-badge {
+      background: #090d16 !important; color: #facc15 !important; border-color: #facc15 !important;
+    }
+
+    /* 2. Synthwave (Electric Cyan -> Hot Magenta -> Sunset Gold) */
+    body.alerts-backlit.skin-synthwave .bank-field .switch-key.has-badge {
+      background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%) !important;
+      border: 2px solid #e0f2fe !important;
+      color: #090418 !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 0 22px rgba(56,189,248,0.65), 0 4px 0 #1b063d !important;
+    }
+    body.alerts-backlit.skin-synthwave .bank-firehouse .switch-key.has-badge {
+      background: linear-gradient(180deg, #f472b6 0%, #be185d 100%) !important;
+      border: 2px solid #fce7f3 !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 0 22px rgba(244,114,182,0.65), 0 4px 0 #1b063d !important;
+    }
+    body.alerts-backlit.skin-synthwave .bank-command .switch-key.has-badge {
+      background: linear-gradient(180deg, #fde047 0%, #ca8a04 100%) !important;
+      border: 2px solid #fef9c3 !important;
+      color: #090418 !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 0 22px rgba(250,204,21,0.65), 0 4px 0 #1b063d !important;
+    }
+    body.alerts-backlit.skin-synthwave .bank-field .switch-key.has-badge .switch-sub,
+    body.alerts-backlit.skin-synthwave .bank-command .switch-key.has-badge .switch-sub {
+      color: #090418 !important; opacity: 0.88; font-weight: 700;
+    }
+    body.alerts-backlit.skin-synthwave .switch-key.has-badge .key-badge {
+      background: #090418 !important; color: #fde047 !important; border-color: #fde047 !important;
+    }
+
+    /* 3. The Real Ghostbusters (Cartoon Teal -> Ray Yellow -> Winston Gold) */
+    body.alerts-backlit.skin-rgb .bank-field .switch-key.has-badge {
+      background: linear-gradient(180deg, #5eead4 0%, #0d9488 100%) !important;
+      border: 3px solid #050a1a !important;
+      color: #050a1a !important;
+      box-shadow: inset 2px 2px 0 #ccfbf1, 4px 4px 0 #050a1a !important;
+    }
+    body.alerts-backlit.skin-rgb .bank-firehouse .switch-key.has-badge {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%) !important;
+      border: 3px solid #050a1a !important;
+      color: #050a1a !important;
+      box-shadow: inset 2px 2px 0 #fefce8, 4px 4px 0 #050a1a !important;
+    }
+    body.alerts-backlit.skin-rgb .bank-command .switch-key.has-badge {
+      background: linear-gradient(180deg, #f9a8d4 0%, #db2777 100%) !important;
+      border: 3px solid #050a1a !important;
+      color: #ffffff !important;
+      box-shadow: inset 2px 2px 0 #fce7f3, 4px 4px 0 #050a1a !important;
+    }
+    body.alerts-backlit.skin-rgb .bank-field .switch-key.has-badge .switch-sub,
+    body.alerts-backlit.skin-rgb .bank-firehouse .switch-key.has-badge .switch-sub {
+      color: #050a1a !important; opacity: 0.85; font-weight: 800;
+    }
+    body.alerts-backlit.skin-rgb .switch-key.has-badge .key-badge {
+      background: #050a1a !important; color: #facc15 !important; border-color: #fff !important;
+    }
+
+    /* 4. Answer the Call 2016 (Safety Orange -> Holtzmann Blueprint Cyan) */
+    body.alerts-backlit.skin-atc .bank-field .switch-key.has-badge,
+    body.alerts-backlit.skin-atc .bank-firehouse .switch-key.has-badge {
+      background: linear-gradient(180deg, #fb923c 0%, #c2410c 100%) !important;
+      border: 2px solid #ffedd5 !important;
+      color: #090d12 !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 0 18px rgba(249,115,22,0.5), 0 4px 0 #070b11 !important;
+    }
+    body.alerts-backlit.skin-atc .bank-command .switch-key.has-badge {
+      background: linear-gradient(180deg, #67e8f9 0%, #0891b2 100%) !important;
+      border: 2px solid #ecfeff !important;
+      color: #090d12 !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 0 18px rgba(34,211,238,0.5), 0 4px 0 #070b11 !important;
+    }
+    body.alerts-backlit.skin-atc .switch-key.has-badge .switch-sub {
+      color: #090d12 !important; opacity: 0.85; font-weight: 700;
+    }
+    body.alerts-backlit.skin-atc .switch-key.has-badge .key-badge {
+      background: #090d12 !important; color: #fb923c !important; border-color: #fff !important;
+    }
+
+    /* 5. Sumerian / Gozer (Molten Crimson -> Burnished Temple Bronze) */
+    body.alerts-backlit.skin-sumerian .bank-field .switch-key.has-badge {
+      background: linear-gradient(180deg, #ef4444 0%, #7f1d1d 100%) !important;
+      border: 2px solid #fca5a5 !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 0 0 2px #991b1b, 0 0 22px rgba(239,68,68,0.7), 0 4px 0 #000 !important;
+    }
+    body.alerts-backlit.skin-sumerian .bank-firehouse .switch-key.has-badge,
+    body.alerts-backlit.skin-sumerian .bank-command .switch-key.has-badge {
+      background: linear-gradient(180deg, #f59e0b 0%, #92400e 100%) !important;
+      border: 2px solid #fde68a !important;
+      color: #1a0407 !important;
+      box-shadow: inset 0 0 0 2px #b45309, 0 0 22px rgba(245,158,11,0.6), 0 4px 0 #000 !important;
+    }
+    body.alerts-backlit.skin-sumerian .bank-firehouse .switch-key.has-badge .switch-sub,
+    body.alerts-backlit.skin-sumerian .bank-command .switch-key.has-badge .switch-sub {
+      color: #1a0407 !important; opacity: 0.88; font-weight: 700;
+    }
+    body.alerts-backlit.skin-sumerian .switch-key.has-badge .key-badge {
+      background: #050102 !important; color: #fde047 !important; border-color: #fde047 !important;
+    }
+
+
+    @media (max-width: 520px) {
+      .subview-hero { flex-direction: column; align-items: center; text-align: center; }
+      .subview-hero-icon { flex: 0 0 auto; width: 144px; height: 144px; }
+    }
+
+  
+
+/* === Live Executive Portal v2.0 Integration Overrides === */
+body.v2-active {
+  margin: 0;
+  padding: 0;
+}
+body.v2-active .hazard-bar,
+body.v2-active .slimer-track,
+body.v2-active #v1-legacy-header,
+body.v2-active footer.v1-legacy-footer,
+body.v2-active .footer-patch-bar {
+  display: none !important;
+}
+body.v2-active.v2-home-open #v1-panels-wrap {
+  display: none !important;
+}
+body.v2-active.v2-tool-open #v1-panels-wrap {
+  display: block;
+  padding: 0 14px 18px;
+}
+body.v2-active.v2-custom-panel-open #v1-panels-wrap {
+  display: none !important;
+}
+body.v2-active.v2-backlit-off .switch-key.has-badge {
+  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bot) 100%) !important;
+  background-image: linear-gradient(180deg, var(--key-top) 0%, var(--key-bot) 100%) !important;
+  border-color: var(--border-soft) !important;
+  box-shadow: 0 4px 0 #000 !important;
+}
+body.v2-active.v2-backlit-off .switch-key.has-badge .switch-title {
+  color: #f8fafc !important;
+  text-shadow: 0 1px 0 #000 !important;
+}
+body.v2-active.v2-backlit-off .switch-key.has-badge .switch-sub {
+  color: #94a3b8 !important;
+}
+body.v2-active.v2-backlit-off .switch-key.has-badge .badge {
+  background: var(--accent) !important;
+  color: #05060a !important;
+  border-color: #000 !important;
+}
+.v2-custom-panel {
+  padding: 12px 14px 18px;
+}
+.v2-card {
+  background: var(--bg-elev);
+  border: 2px solid var(--border-soft);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.v2-card h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-2);
+}
+.v2-janine-log {
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(0,0,0,0.35);
+  border: 1.5px solid var(--border-soft);
+  margin-bottom: 10px;
+}
+.v2-msg {
+  padding: 9px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  border: 1.5px solid var(--border-soft);
+}
+.v2-msg.user {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: var(--accent-2);
+  align-self: flex-end;
+  max-width: 88%;
+}
+.v2-msg.bot {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: var(--accent);
+  align-self: flex-start;
+  max-width: 92%;
+}
+.v2-janine-composer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.v2-janine-composer input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  font-size: 13px;
+  background: #050811;
+  color: #f8fafc;
+  border: 2px solid var(--border-soft);
+}
+.v2-confirm-card {
+  margin-top: 10px;
+  padding: 12px;
+  background: rgba(163, 230, 53, 0.08);
+  border: 2px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v2-recruit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  background: rgba(0,0,0,0.3);
+  border: 1.5px solid var(--border-soft);
+  margin-bottom: 8px;
+}

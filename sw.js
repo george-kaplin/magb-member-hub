@@ -1,8 +1,10 @@
-// MAGB Offline Service Worker (magb-member-v1.7.69)
-const CACHE_NAME = 'magb-member-v1.7.69';
+// MAGB Offline Service Worker (magb-member-v2.0.0)
+const CACHE_NAME = 'magb-member-v2.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './styles-v2.css',
+  './js/switchboard-v2-member.js',
   './manifest.webmanifest',
   'https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w192',
   'https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512'
@@ -17,10 +19,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = req.url || '';
-  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || url.includes('accounts.google.com') || url.includes('oauth2.googleapis.com')) return;
+  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || url.includes('firestore.googleapis.com') || url.includes('fcmregistrations.googleapis.com')) return;
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).then((res) => { if (res && res.ok) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cp)).catch(() => {}); } return res; }).catch(() => caches.match(req).then((r) => r || caches.match('./index.html') || caches.match('./'))));
+    event.respondWith(fetch(req).then((res) => { if (res && res.ok) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cp)); } return res; }).catch(() => caches.match('./index.html')));
     return;
   }
-  event.respondWith(caches.match(req).then((cached) => { const net = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cp)).catch(() => {}); } return res; }).catch(() => cached); return cached || net; }));
+  event.respondWith(caches.match(req).then((cached) => { const net = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cp)); } return res; }).catch(() => cached); return cached || net; }));
 });

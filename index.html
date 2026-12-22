@@ -653,7 +653,10 @@ body.synthwave-mode select {
   <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.69) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles-v2.css" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
   <div id="offline-banner" class="hidden fixed top-0 inset-x-0 z-[120] bg-amber-500 text-slate-950 text-xs font-bold text-center py-1.5 px-3 shadow-lg">📡 Offline — viewing cached data. Reconnect to sync or save changes.</div>
@@ -690,68 +693,11 @@ body.synthwave-mode select {
   <!-- Ghostbusters Caution Stripe -->
   <div class="hazard-bar w-full"></div>
   <!-- 8-Bit Flying Slimer Marquee -->
-  <div class="slimer-track w-full" aria-hidden="true">
-    <div class="slime-drip-bar" aria-hidden="true"></div>
-    <div class="slime-drops" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    <img src="https://lh3.googleusercontent.com/d/144FhlDXKlPjny0DkihZIJ8fqZbl928Dh" alt="8-bit Slimer" class="slimer-sprite" />
-    <svg class="xeno-sprite" viewBox="0 0 40 24" shape-rendering="crispEdges" aria-hidden="true">
-      <!-- Arched Segmented Tail & Stinger -->
-      <rect x="1" y="9" width="2" height="2" fill="#38ff7a"/>
-      <rect x="0" y="11" width="2" height="3" fill="#1b2a22"/>
-      <rect x="2" y="14" width="3" height="2" fill="#0d1712"/>
-      <rect x="5" y="15" width="4" height="2" fill="#1b2a22"/>
-      <rect x="9" y="14" width="4" height="2" fill="#0d1712"/>
-      <!-- Dorsal Tubes -->
-      <rect x="14" y="5" width="2" height="4" fill="#38ff7a"/>
-      <rect x="17" y="4" width="2" height="5" fill="#1b2a22"/>
-      <rect x="20" y="6" width="2" height="3" fill="#38ff7a"/>
-      <!-- Ribbed Biomechanical Torso -->
-      <rect x="13" y="9" width="11" height="6" fill="#0d1712"/>
-      <rect x="15" y="10" width="2" height="4" fill="#1b2a22"/>
-      <rect x="18" y="10" width="2" height="4" fill="#1b2a22"/>
-      <rect x="21" y="10" width="2" height="3" fill="#1b2a22"/>
-      <!-- Digitigrade Legs (Animated Walk) -->
-      <g class="xeno-leg-l">
-        <rect x="13" y="15" width="3" height="3" fill="#0d1712"/>
-        <rect x="11" y="18" width="2" height="3" fill="#1b2a22"/>
-        <rect x="11" y="21" width="4" height="2" fill="#38ff7a"/>
-      </g>
-      <g class="xeno-leg-r">
-        <rect x="19" y="15" width="3" height="3" fill="#1b2a22"/>
-        <rect x="20" y="18" width="2" height="3" fill="#0d1712"/>
-        <rect x="20" y="21" width="4" height="2" fill="#38ff7a"/>
-      </g>
-      <!-- Reaching Claws -->
-      <rect x="24" y="12" width="4" height="2" fill="#1b2a22"/>
-      <rect x="27" y="14" width="3" height="2" fill="#0d1712"/>
-      <rect x="29" y="15" width="2" height="2" fill="#38ff7a"/>
-      <!-- Elongated Xenomorph Dome Head -->
-      <rect x="17" y="3" width="14" height="5" fill="#0d1712"/>
-      <rect x="19" y="2" width="14" height="2" fill="#1b2a22"/>
-      <rect x="23" y="3" width="10" height="2" fill="#38ff7a" fill-opacity="0.45"/>
-      <rect x="31" y="4" width="3" height="3" fill="#0d1712"/>
-      <!-- Outer Jaws & Teeth -->
-      <rect x="29" y="6" width="5" height="1" fill="#d6ffe2"/>
-      <rect x="28" y="9" width="6" height="2" fill="#1b2a22"/>
-      <rect x="29" y="8" width="4" height="1" fill="#d6ffe2"/>
-      <!-- Animated Inner Jaw / Little Tongue -->
-      <g class="xeno-tongue">
-        <rect x="32" y="7" width="5" height="1" fill="#38ff7a"/>
-        <rect x="36" y="6" width="3" height="3" fill="#1b2a22"/>
-        <rect x="38" y="6" width="1" height="1" fill="#d6ffe2"/>
-        <rect x="38" y="8" width="1" height="1" fill="#d6ffe2"/>
-        <rect x="37" y="7" width="1" height="1" fill="#ffb000"/>
-      </g>
-    </svg>
-  
-            <img class="testarossa-sprite" src="https://lh3.googleusercontent.com/d/11O-DU2708l5xjrfOF6-fzeY3hb_Z0g0w" alt="" />
-
-
-  </div>
-
-  <div class="max-w-7xl w-full mx-auto px-4 py-2 sm:py-3 flex-1">
-    <!-- Header -->
-    <header class="pb-3 border-b-2 border-red-500/60 space-y-2.5">
+  <div class="app-shell">
+    <div class="console-frame">
+      <div id="v2-switchboard-mount"></div>
+      <div id="v1-panels-wrap">
+    <header id="v1-legacy-header" class="pb-3 border-b-2 border-red-500/60 space-y-2.5">
       <div class="flex items-center justify-between gap-3">
         <div class="flex flex-col items-start gap-0.5">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -10 950 230" role="img" aria-label="Massachusetts Ghostbusters" class="h-[65px] sm:h-[85px] w-auto max-w-full overflow-visible">
@@ -985,7 +931,10 @@ body.synthwave-mode select {
   </div>
 
   <!-- 5. Classic Arcade Footer -->
-  <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
+        </div>
+    </div>
+  </div>
+  <footer class="v1-legacy-footer max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
     <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.69</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
@@ -1448,8 +1397,8 @@ function doPost(e) {
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[88vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between gap-3">
-        <h3 id="settings-modal-title" data-no-sumerian="1" class="text-base font-bold text-white">App Settings</h3>
-        <button id="btn-close-settings" data-no-sumerian="1" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
+        <h3 id="settings-modal-title" class="text-base font-bold text-white">App Settings</h3>
+        <button id="btn-close-settings" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
       </div>
       <details id="member-firebase-drawer" class="bg-slate-950 border border-amber-500/40 rounded-xl px-3.5 py-2.5 mt-3">
         <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
@@ -1491,17 +1440,17 @@ function doPost(e) {
           </div>
           <div class="grid grid-cols-3 gap-2">
             <button id="btn-theme-default" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">Default</button>
-            <button id="btn-theme-synthwave" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Synthwave</button>
+            <button id="btn-theme-synthwave" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Synthwave</button>
           </div>
         </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 space-y-2" data-no-sumerian="1">
-          <div data-no-sumerian="1">
-            <p class="text-xs font-bold text-white" data-no-sumerian="1">Language</p>
-            <p class="text-[11px] text-slate-400" data-no-sumerian="1">Standard English or Gozerian Tablet</p>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 space-y-2">
+          <div>
+            <p class="text-xs font-bold text-white">Language</p>
+            <p class="text-[11px] text-slate-400">Standard English or Gozerian Tablet</p>
           </div>
-          <div class="grid grid-cols-2 gap-2" data-no-sumerian="1">
-            <button id="btn-lang-en" type="button" data-no-sumerian="1" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">English</button>
-            <button id="btn-lang-sumerian" type="button" data-no-sumerian="1" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Ancient Sumerian</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-lang-en" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">English</button>
+            <button id="btn-lang-sumerian" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Ancient Sumerian</button>
           </div>
         
         <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 flex items-center justify-between gap-3">
@@ -1518,7 +1467,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.69';
+    const APP_VERSION = 'v2.0.0';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4183,5 +4132,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
+  <script src="./js/switchboard-v2-member.js"></script>
 </body>
 </html>
