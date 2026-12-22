@@ -583,27 +583,57 @@
     renderV2();
   };
 
-  // --- Ask Janine + Quota-Safe Photo & Receipt Drop ---
-  window.magbMV2HandleDropFile = (input) => {
+  // --- Ask Janine + Quota-Safe Photo & Receipt Drop (with client-side compression) ---
+  function compressMemberDropImage(file, maxDim, quality) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onerror = () => resolve(null);
+      reader.onload = () => {
+        const rawUrl = reader.result;
+        if (!file.type || !file.type.startsWith('image/') || file.type === 'image/gif') {
+          return resolve({ dataUrl: rawUrl, mimeType: file.type || 'image/jpeg' });
+        }
+        const img = new Image();
+        img.onerror = () => resolve({ dataUrl: rawUrl, mimeType: file.type || 'image/jpeg' });
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve({ dataUrl: c.toDataURL('image/jpeg', quality), mimeType: 'image/jpeg' });
+          } catch (_e) {
+            resolve({ dataUrl: rawUrl, mimeType: file.type || 'image/jpeg' });
+          }
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.magbMV2HandleDropFile = async (input) => {
     const file = input && input.files && input.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const promptVal = (document.getElementById('v2-m-janine-input')?.value || '').toLowerCase();
-      const looksLikeReceipt = /receipt|expense|cost|\$|bought|paid|reimburs/.test(promptVal) || /receipt|invoice/.test(file.name.toLowerCase());
-      const events = getMemberLiveState().events;
-      let matched = events[0] ? String(events[0].title || events[0]['Event Name'] || 'General') : 'General';
-      if (promptVal) {
-        const hit = events.find(e => {
-          const n = String(e.title || e['Event Name'] || '').toLowerCase();
-          return n && promptVal.split(/\s+/).some(w => w.length > 3 && n.includes(w));
-        });
-        if (hit) matched = String(hit.title || hit['Event Name']);
-      }
-      v2.pendingDrop = { file, dataUrl: reader.result, mode: looksLikeReceipt ? 'receipt' : 'photo', targetEvent: matched, busy: false };
-      renderV2();
-    };
-    reader.readAsDataURL(file);
+    const compressed = await compressMemberDropImage(file, 1600, 0.82);
+    if (!compressed || !compressed.dataUrl) return;
+    const promptVal = (document.getElementById('v2-m-janine-input')?.value || '').toLowerCase();
+    const looksLikeReceipt = /receipt|expense|cost|\$|bought|paid|reimburs/.test(promptVal) || /receipt|invoice/.test(file.name.toLowerCase());
+    const events = getMemberLiveState().events;
+    let matched = events[0] ? String(events[0].title || events[0]['Event Name'] || 'General') : 'General';
+    if (promptVal) {
+      const hit = events.find(e => {
+        const n = String(e.title || e['Event Name'] || '').toLowerCase();
+        return n && promptVal.split(/\s+/).some(w => w.length > 3 && n.includes(w));
+      });
+      if (hit) matched = String(hit.title || hit['Event Name']);
+    }
+    v2.pendingDrop = { file, dataUrl: compressed.dataUrl, mimeType: compressed.mimeType, mode: looksLikeReceipt ? 'receipt' : 'photo', targetEvent: matched, busy: false };
+    renderV2();
   };
   window.magbMV2SetDropMode = (m) => { if (v2.pendingDrop) { v2.pendingDrop.mode = m; renderV2(); } };
   window.magbMV2SetDropEvent = (ev) => { if (v2.pendingDrop) v2.pendingDrop.targetEvent = ev; };
@@ -620,19 +650,19 @@
         const res = await postMemberActionJson({
           action: 'uploadEventPhoto',
           eventName: drop.targetEvent,
-          eventDate: String(ev.date || ev['Event Date'] || new Date().toISOString().slice(0, 10)),
+          eventDate: String(ev.date || ev['Start Date'] || ev['Event Date'] || new Date().toISOString().slice(0, 10)),
           fileName: drop.file.name || ('photo_' + Date.now() + '.jpg'),
-          mimeType: drop.file.type || 'image/jpeg',
-          base64Data: base64
+          mimeType: drop.mimeType || 'image/jpeg',
+          dataUrl: drop.dataUrl
         });
         v2.janineMessages.push({
           role: 'bot',
-          text: res && res.ok ? `Uploaded "${drop.file.name}" straight to Event Photos → ${drop.targetEvent} (zero AI quota used!).` : 'Upload failed — check your connection.'
+          text: res && res.ok ? `Uploaded "${drop.file.name}" straight to Event Photos → ${drop.targetEvent} (zero AI quota used!).` : (`Upload failed${res && res.error ? ' (' + res.error + ')' : ''} — check your connection.`)
         });
       } else {
         const res = await postMemberActionJson({
           action: 'scanReceiptWithGemini',
-          mimeType: drop.file.type || 'image/jpeg',
+          mimeType: drop.mimeType || 'image/jpeg',
           base64Data: base64
         });
         const p = (res && res.parsed) || {};
