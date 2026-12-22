@@ -729,7 +729,7 @@ body.synthwave-mode select {
           </svg>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-open-alerts" type="button" title="Firehouse Dispatch — View Bulletins" aria-label="Alerts" class="relative inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
+          <button id="btn-open-alerts" type="button" title="Firehouse Dispatch — View Announcements" aria-label="Alerts" class="relative inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
           <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         </div>
       </div>
@@ -740,7 +740,7 @@ body.synthwave-mode select {
           <span class="px-2 py-0.5 text-[10px] font-bold bg-red-500 text-white shrink-0">🚨 CODE RED</span>
           <span id="urgent-alert-text" class="font-bold text-red-100 truncate"></span>
         </div>
-        <button id="btn-view-urgent-alert" type="button" class="px-3 py-1 bg-red-500 hover:bg-red-400 text-white font-bold text-[11px] shrink-0">Read Bulletin</button>
+        <button id="btn-view-urgent-alert" type="button" class="px-3 py-1 bg-red-500 hover:bg-red-400 text-white font-bold text-[11px] shrink-0">Read Announcement</button>
       </div>
 
       <!-- Member Navigation Tabs (Events 1st, Members 2nd, Clean Grid on Mobile) -->
@@ -765,7 +765,7 @@ body.synthwave-mode select {
     </header>
 
     <div id="subnav-comms" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-comms-sub="announcements" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 cursor-pointer">📢 Bulletin Board <span id="sub-announcements-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-red-500 text-white font-bold rounded">0</span></button>
+      <button type="button" data-comms-sub="announcements" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 cursor-pointer">📢 Announcements <span id="sub-announcements-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-red-500 text-white font-bold rounded">0</span></button>
       <button type="button" data-comms-sub="comments" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 cursor-pointer">🎙️ Crew Chatter</button>
       <button type="button" data-comms-sub="polls" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 cursor-pointer">🗳️ Crew Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
       <button type="button" data-comms-sub="tasks" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300 cursor-pointer">📋 Work Orders <span id="nav-tasks-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
@@ -773,7 +773,7 @@ body.synthwave-mode select {
 
     <section id="panel-announcements" class="hidden mt-4 space-y-4">
       <div>
-        <h2 class="text-base font-bold text-white">📢 Firehouse Bulletin Board</h2>
+        <h2 class="text-base font-bold text-white">📢 Firehouse Announcements</h2>
         <p class="text-xs text-slate-400">Official dispatches and updates from Command Staff.</p>
       </div>
       <div id="member-announcements-list" class="space-y-3"></div>
@@ -1467,7 +1467,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.0.3';
+    const APP_VERSION = 'v2.0.4';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -3573,7 +3573,7 @@ function doPost(e) {
         return String(b['Timestamp'] || '').localeCompare(String(a['Timestamp'] || ''));
       });
       if (!list.length) {
-        wrap.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">All quiet at the Firehouse — no active bulletins right now.</div>';
+        wrap.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">All quiet at the Firehouse — no active announcements right now.</div>';
         return;
       }
       wrap.innerHTML = list.map((a) => {
@@ -3584,7 +3584,7 @@ function doPost(e) {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 ${pinned ? '<span class="px-2 py-0.5 text-[10px] font-extrabold bg-lime-400 text-slate-950">📌 PINNED</span>' : ''}
-                ${urgent ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">🚨 CODE RED</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">📋 BULLETIN</span>'}
+                ${urgent ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">🚨 CODE RED</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">📢 ANNOUNCEMENT</span>'}
               </div>
               <span class="text-[11px] text-slate-500">${escapeHtml(String(a['Timestamp'] || '').slice(0, 16))}</span>
             </div>
@@ -3755,14 +3755,14 @@ function doPost(e) {
       if (textEl && hasAny) {
         const dispatchPrefix = hasUrgentAnn ? '🚨 CODE RED DISPATCH' : 'FIREHOUSE DISPATCH';
         if (unreadAnns.length > 0 && myOpen.length > 0) {
-          textEl.textContent = `${dispatchPrefix}: ${unreadAnns.length} new bulletin${unreadAnns.length === 1 ? '' : 's'} & ${myOpen.length} work order${myOpen.length === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;
-          if (ctaEl) ctaEl.textContent = 'Read Bulletin →';
+          textEl.textContent = `${dispatchPrefix}: ${unreadAnns.length} new announcement${unreadAnns.length === 1 ? '' : 's'} & ${myOpen.length} work order${myOpen.length === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;
+          if (ctaEl) ctaEl.textContent = 'Read Announcement →';
         } else if (unreadAnns.length > 0) {
-          const topTitle = String(unreadAnns[0]['Title'] || 'New Bulletin').trim();
+          const topTitle = String(unreadAnns[0]['Title'] || 'New Announcement').trim();
           textEl.textContent = unreadAnns.length === 1
             ? `${dispatchPrefix}: "${topTitle}"`
-            : `${dispatchPrefix}: ${unreadAnns.length} new bulletins on the board!`;
-          if (ctaEl) ctaEl.textContent = 'Read Bulletin →';
+            : `${dispatchPrefix}: ${unreadAnns.length} new announcements on the board!`;
+          if (ctaEl) ctaEl.textContent = 'Read Announcement →';
         } else {
           const n = myOpen.length;
           textEl.textContent = `FIREHOUSE DISPATCH: You have ${n} work order${n === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;

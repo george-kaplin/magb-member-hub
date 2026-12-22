@@ -51,7 +51,7 @@
     { id:'events',   bank:'field',     title:'Events',     sub:'Calendar & Feedback', subtabs:['Troop Calendar & Details', 'Event Feedback & Debriefs'] },
     { id:'rsvp',     bank:'field',     title:'RSVP',       sub:'In / Maybe / Out',    subtabs:[] },
     { id:'photos',   bank:'field',     title:'Photos',     sub:'Shared Drive',        subtabs:[] },
-    { id:'dispatch', bank:'firehouse', title:'Dispatch',   sub:'Bulletins & Tasks',   subtabs:['Bulletins & Code Red', 'My Action Tasks'] },
+    { id:'dispatch', bank:'firehouse', title:'Dispatch',   sub:'Announcements & Work Orders', subtabs:['Announcements', 'Work Orders'] },
     { id:'janine',   bank:'firehouse', title:'Ask Janine', sub:'AI Help & Drop',      subtabs:[] },
     { id:'polls',    bank:'firehouse', title:'Polls',      sub:'Crew Voting',         subtabs:[] },
     { id:'roster',   bank:'firehouse', title:'Roster',     sub:'Crew & My Profile',   subtabs:[] },
@@ -500,7 +500,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.0.0 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.0.4 • 5 Skins • Native Pixel Scaling</span>
             <span>501(c)(3) Nonprofit</span>
           </div>
         </div>`;

@@ -1296,3 +1296,5 @@ body.v2-active {
   background: var(--accent, #a3e635);
   color: #05060a;
 }
+    /* v2.0.4: Hide redundant legacy v1 comms sub-nav */
+    body.v2-active #subnav-comms { display: none !important; }
