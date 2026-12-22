@@ -255,6 +255,7 @@
     b.classList.add('skin-' + v2.skin);
     ['nostromo-mode', 'theme-gb1989', 'theme-light', 'theme-synthwave-hc', 'sumerian-glyphs'].forEach(c => b.classList.remove(c));
     b.classList.toggle('crt-on', !!v2.crtOn);
+    b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
     const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings';
@@ -318,15 +319,18 @@
     const hasBadge = badge > 0;
     return `
       <button type="button" class="switch-key ${hasBadge ? 'has-badge' : ''}" data-v2-tile="${t.id}"
-        onmousedown="window.magbMV2StartHold()" onmouseup="window.magbMV2CancelHold()" onmouseleave="window.magbMV2CancelHold()"
-        ontouchstart="window.magbMV2StartHold()" ontouchend="window.magbMV2CancelHold()"
         onclick="window.magbMV2TileClick('${t.id}')">
         <span class="key-cursor">▶</span>
-        ${v2.jiggleMode ? `<span class="hide-pill" onclick="event.stopPropagation();window.magbMV2HideTile('${t.id}')">−</span>` : ''}
-        ${hasBadge ? `<span class="badge">${badge}</span>` : ''}
+        ${v2.jiggleMode ? `<span class="hide-pill" title="Hide tile" onclick="event.stopPropagation();window.magbMV2HideTile('${t.id}')">−</span>` : ''}
+        ${hasBadge && !v2.jiggleMode ? `<span class="badge key-badge">${badge}</span>` : ''}
         <img src="${iconSrc(t.id)}" alt="${tileLabel(t)}" />
         <span class="switch-title">${tileLabel(t)}</span>
         <span class="switch-sub">${t.sub}</span>
+        ${v2.jiggleMode ? `
+          <span class="jiggle-arrows" onclick="event.stopPropagation()">
+            <span class="jiggle-arrow-btn" role="button" title="Move Left" onclick="event.stopPropagation();window.magbMV2MoveTileInBank('${t.id}', -1)">◀</span>
+            <span class="jiggle-arrow-btn" role="button" title="Move Right" onclick="event.stopPropagation();window.magbMV2MoveTileInBank('${t.id}', 1)">▶</span>
+          </span>` : ''}
       </button>`;
   }
 
@@ -470,7 +474,7 @@
         ${renderBannerHtml()}
         ${v2.jiggleMode ? `
           <div class="tool-topbar" style="justify-content:space-between;">
-            <span class="role-badge">EDIT MODE — Tap − to hide tiles</span>
+            <span class="role-badge">EDIT MODE — Tap ◀ ▶ to reorder, − to hide</span>
             <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;" onclick="window.magbMV2StopJiggle()">✓ Done</button>
           </div>` : ''}
         <div class="dispatch-banner" onclick="window.magbMV2OpenTile('dispatch')">
@@ -575,6 +579,24 @@
     if (i < 0 || j < 0 || j >= arr.length) return;
     [arr[i], arr[j]] = [arr[j], arr[i]]; v2.tileOrder = arr;
     try { localStorage.setItem('magb_v2_member_tile_order', JSON.stringify(arr)); } catch (_e) {}
+    renderV2();
+  };
+  window.magbMV2MoveTileInBank = (id, dir) => {
+    const all = orderedTiles();
+    const me = all.find(t => t.id === id);
+    if (!me) return;
+    const visibleBank = all.filter(t => t.bank === me.bank && isTileAllowedByAdmin(t.id) && !v2.hiddenTiles.includes(t.id));
+    const bi = visibleBank.findIndex(t => t.id === id);
+    const bj = bi + dir;
+    if (bi < 0 || bj < 0 || bj >= visibleBank.length) return;
+    const neighborId = visibleBank[bj].id;
+    const arr = all.map(t => t.id);
+    const i = arr.indexOf(id);
+    const j = arr.indexOf(neighborId);
+    if (i < 0 || j < 0) return;
+    [arr[i], arr[j]] = [arr[j], arr[i]]; v2.tileOrder = arr;
+    try { localStorage.setItem('magb_v2_member_tile_order', JSON.stringify(arr)); } catch (_e) {}
+    playSfx('tab');
     renderV2();
   };
   window.magbMV2ResetLayout = () => {

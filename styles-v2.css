@@ -1250,3 +1250,49 @@ body.v2-active.v2-backlit-off .switch-key.has-badge .badge {
   border: 1.5px solid var(--border-soft);
   margin-bottom: 8px;
 }
+
+/* === iPhone PWA Safe Area (Dynamic Island / Notch / Home Indicator) === */
+body.v2-active {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+@media (display-mode: standalone) {
+  body.v2-active {
+    padding-top: max(env(safe-area-inset-top, 0px), 12px);
+  }
+}
+
+/* === Touch-Safe Tiles & Jiggle Mode Reorder Arrows === */
+.switch-key {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.jiggle-arrows {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  width: 100%;
+  z-index: 4;
+}
+.jiggle-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  background: #090d16;
+  color: var(--accent, #a3e635);
+  border: 1.5px solid var(--accent, #a3e635);
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  line-height: 1;
+}
+.jiggle-arrow-btn:active {
+  background: var(--accent, #a3e635);
+  color: #05060a;
+}
