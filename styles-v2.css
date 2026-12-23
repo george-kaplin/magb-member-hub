@@ -1296,9 +1296,9 @@ body.v2-active {
   background: var(--accent, #a3e635);
   color: #05060a;
 }
-    /* v2.1.0: Legacy subnavs scrubbed from DOM */
+    /* v2.1.3: Legacy subnavs scrubbed from DOM */
 
-    /* v2.1.0: Discreet footer bug report link & lightweight modal */
+    /* v2.1.3: Discreet footer bug report link & lightweight modal */
     .v2-bug-link {
       background: transparent; border: 0; padding: 0; margin: 0;
       color: #64748b; font-size: 10.5px; font-weight: 600; cursor: pointer;
@@ -1316,6 +1316,148 @@ body.v2-active {
       color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
 
-    /* v2.1.0: Lock dispatch banner min-height & smooth alert glow transitions */
+    /* v2.1.3: Lock dispatch banner min-height & smooth alert glow transitions */
     .dispatch-banner { min-height: 44px; box-sizing: border-box; }
     .switch-key { transition: box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease; }
+
+    /* v2.1.3: Mobile overflow & word-wrap fix + Janine/Kevin portrait header */
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    .app-shell, .console-frame, #v2-switchboard-mount, .v2-custom-panel, .v2-card {
+      width: 100%; max-width: 100%; box-sizing: border-box;
+    }
+    .app-shell { max-width: 960px; }
+    .v2-custom-panel, .v2-card { overflow-x: hidden; }
+    .v2-card h3, .v2-msg { overflow-wrap: anywhere; word-break: break-word; }
+    .v2-janine-head {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 10px; padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-soft);
+      min-width: 0;
+    }
+    .v2-janine-avatar {
+      width: 52px; height: 52px; flex-shrink: 0;
+      object-fit: contain; image-rendering: pixelated;
+      background: rgba(0,0,0,0.45);
+      border: 2px solid var(--accent);
+      padding: 4px;
+    }
+    .v2-janine-head-text { flex: 1; min-width: 0; }
+    .v2-janine-head-text h3 { margin: 0 0 2px; font-size: 13px; letter-spacing: 0.08em; }
+    .v2-janine-head-text p { margin: 0; font-size: 11px; color: #94a3b8; line-height: 1.3; }
+    .v2-msg-row.bot {
+      display: flex; align-items: flex-start; gap: 8px;
+      max-width: 100%; min-width: 0;
+    }
+    .v2-msg-avatar {
+      width: 28px; height: 28px; flex-shrink: 0;
+      object-fit: contain; image-rendering: pixelated;
+      background: rgba(0,0,0,0.45);
+      border: 1.5px solid var(--border-soft);
+      padding: 2px; margin-top: 2px;
+    }
+    .v2-msg-row.bot .v2-msg.bot { flex: 1; min-width: 0; max-width: 100%; }
+    .v2-janine-composer {
+      display: flex; align-items: center; gap: 6px;
+      width: 100%; max-width: 100%; min-width: 0;
+    }
+    .v2-janine-composer input[type="text"] {
+      flex: 1 1 0%; width: 0; min-width: 0; max-width: 100%;
+    }
+    .v2-janine-clip, .v2-janine-send { flex-shrink: 0; }
+    @media (max-width: 480px) {
+      .v2-custom-panel { padding: 10px 10px 16px; }
+      .v2-card { padding: 11px; }
+      .v2-janine-avatar { width: 44px; height: 44px; }
+      .v2-janine-composer .hq-btn { padding: 7px 9px; font-size: 11px; }
+    }
+
+/* === v2.2.1 Retro Loading Animations & Consistent Photo Cards === */
+@keyframes v2DotBounce {
+  0%, 80%, 100% { opacity: 0.28; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+@keyframes v2PkeSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes v2PhotoShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.v2-thinking-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.v2-thinking-dots span {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  background: var(--accent, #84cc16);
+  animation: v2DotBounce 1.15s infinite ease-in-out both;
+}
+.v2-thinking-dots span:nth-child(2) { animation-delay: 0.16s; }
+.v2-thinking-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+.v2-pke-bar {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  height: 5px;
+  background: rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--border-soft, #334155);
+  overflow: hidden;
+  margin: 8px auto 0;
+}
+.v2-pke-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: var(--accent, #84cc16);
+  box-shadow: 0 0 8px var(--accent, #84cc16);
+  animation: v2PkeSweep 1.1s infinite linear;
+}
+.v2-photo-shimmer {
+  background: linear-gradient(90deg, #0b1120 25%, #1e293b 50%, #0b1120 75%);
+  background-size: 200% 100%;
+  animation: v2PhotoShimmer 1.4s infinite linear;
+}
+.v2-photo-event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(5, 8, 18, 0.65);
+  border: 1px solid var(--border-soft, #334155);
+  padding: 11px 12px;
+}
+.v2-photo-event-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+.v2-album-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border: 1px solid var(--border-soft, #334155);
+  color: #94a3b8;
+  background: rgba(15, 23, 42, 0.7);
+}
+.v2-album-badge.has-photos {
+  border-color: var(--accent, #84cc16);
+  color: var(--accent, #84cc16);
+  background: rgba(15, 23, 42, 0.9);
+}

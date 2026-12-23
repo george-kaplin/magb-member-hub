@@ -20,7 +20,7 @@
   const ECTO_SPRITES = {
     gb1984:    './icons/ecto_1984_clean.png',
     synthwave: 'https://lh3.googleusercontent.com/d/11O-DU2708l5xjrfOF6-fzeY3hb_Z0g0w',
-    rgb:       './icons/ecto_rgb.png',
+    rgb:       './icons/ecto_rgb.png?v=2.2.2',
     atc:       './icons/ecto_2016.png',
     sumerian:  './icons/ecto_gozer_clean.png'
   };
@@ -99,6 +99,10 @@
     ],
     pendingDrop: null,
     photoSearch: '',
+    photoCounts: (() => { try { return JSON.parse(localStorage.getItem('magb_v2_photo_counts') || '{}') || {}; } catch (_e) { return {}; } })(),
+    photoCountsLoading: false,
+    photoCountsLoaded: false,
+    janineThinking: false,
     receiptForm: {
       dataUrl: '', mimeType: 'image/jpeg', fileName: '', vendor: '', amount: '',
       date: new Date().toISOString().slice(0, 10), purpose: '', linkedEvent: '',
@@ -155,6 +159,11 @@
 
   // --- Lightweight 8-Bit SFX (OFF by default) ---
   let audioCtx = null;
+  function syncLegacySfxFlag() {
+    try { if (typeof window.magbSetSfxEnabled === 'function') window.magbSetSfxEnabled(!!v2.sfxOn); } catch (_e) {}
+  }
+  syncLegacySfxFlag();
+
   function playSfx(type) {
     if (!v2.sfxOn) return;
     try {
@@ -163,18 +172,69 @@
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(type === 'back' ? 440 : 587.33, now);
-      osc.frequency.setValueAtTime(type === 'back' ? 329.63 : 783.99, now + 0.05);
-      gain.gain.setValueAtTime(0.055, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.13);
+      const tone = (freq, startOff, dur, wave, vol) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave || 'square';
+        osc.frequency.setValueAtTime(freq, now + startOff);
+        gain.gain.setValueAtTime(vol || 0.05, now + startOff);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + startOff + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + startOff);
+        osc.stop(now + startOff + dur + 0.01);
+      };
+      if (type === 'open') {
+        // PKE dual-chirp
+        tone(523.25, 0.00, 0.055, 'square', 0.045);
+        tone(783.99, 0.045, 0.065, 'square', 0.05);
+        tone(1046.5, 0.095, 0.08, 'triangle', 0.055);
+      } else if (type === 'back') {
+        // Descending power-down
+        tone(493.88, 0.00, 0.05, 'square', 0.045);
+        tone(329.63, 0.045, 0.06, 'square', 0.045);
+        tone(220.0, 0.095, 0.08, 'triangle', 0.04);
+      } else if (type === 'confirm') {
+        // 3-note Proton Power-Up arpeggio
+        tone(523.25, 0.00, 0.05, 'square', 0.045);
+        tone(659.25, 0.045, 0.05, 'square', 0.045);
+        tone(783.99, 0.09, 0.055, 'square', 0.05);
+        tone(1046.5, 0.135, 0.10, 'triangle', 0.06);
+      } else if (type === 'delete') {
+        // Low ghost-trap thud
+        tone(220.0, 0.00, 0.07, 'sawtooth', 0.05);
+        tone(123.47, 0.06, 0.11, 'sawtooth', 0.05);
+      } else if (type === 'toggle') {
+        // Crisp mechanical switch clack
+        tone(740.0, 0.00, 0.035, 'triangle', 0.05);
+        tone(587.33, 0.03, 0.045, 'square', 0.035);
+      } else if (type === 'tab' || type === 'subtab') {
+        // Quick arcade subtab tick
+        tone(659.25, 0.00, 0.04, 'square', 0.04);
+        tone(880.0, 0.035, 0.05, 'triangle', 0.045);
+      } else {
+        // Subtle UI button tap
+        tone(540.0, 0.00, 0.04, 'triangle', 0.045);
+      }
     } catch (_e) {}
+  }
+
+  if (!window.__magbV2SfxDelegated) {
+    window.__magbV2SfxDelegated = true;
+    document.addEventListener('click', (e) => {
+      if (!v2.sfxOn) return;
+      const btn = e.target && e.target.closest ? e.target.closest('button, [role="button"], a.hq-btn') : null;
+      if (!btn || btn.disabled) return;
+      const oc = String(btn.getAttribute('onclick') || '');
+      if (btn.classList.contains('switch-key') || btn.classList.contains('subtab') || btn.classList.contains('skin-card') ||
+          /magbMV2(OpenTile|GoHome|SelectSubTab|SetSkin|Toggle)\b/.test(oc)) return;
+      const txt = (btn.textContent || btn.getAttribute('aria-label') || '').toLowerCase();
+      if (/delete|remove|trash|clear|revoke|sign out/.test(txt)) playSfx('delete');
+      else if (/save|approve|submit|send|export|csv|pdf|email|ai|push|confirm|add |create/.test(txt)) playSfx('confirm');
+      else if (/cancel|close|back|←|✕|×/.test(txt)) playSfx('back');
+      else if (/toggle|on|off|shown|hidden/.test(txt)) playSfx('toggle');
+      else playSfx('tap');
+    }, true);
   }
 
   function tileLabel(t) {
@@ -245,14 +305,79 @@
     return parsed || { ok: false, error: 'NON_JSON_RESPONSE' };
   }
 
+  function getCurrentMemberNameLow() {
+    try {
+      const inp = document.getElementById('poll-voter-name') || document.getElementById('my-member-name');
+      if (inp && inp.value && inp.value.trim()) return inp.value.trim().toLowerCase();
+      if (typeof myMemberName === 'string' && myMemberName.trim()) return myMemberName.trim().toLowerCase();
+      const saved = localStorage.getItem('magb_member_my_name_v1') || '';
+      if (saved.trim()) return saved.trim().toLowerCase();
+    } catch (_e) {}
+    return '';
+  }
+
+  function hasMemberVotedPoll(p, meLow) {
+    if (!p || !meLow) return false;
+    const matchesMe = (s) => {
+      const v = String(s || '').trim().toLowerCase();
+      return !!v && (v === meLow || v.includes(meLow) || meLow.includes(v));
+    };
+    const isMc = String(p['Poll Type'] || '').trim() === 'Multiple Choice';
+    if (isMc) {
+      try {
+        const raw = p['Options'];
+        const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        const votes = (obj && obj.votes && typeof obj.votes === 'object') ? obj.votes : {};
+        if (Object.keys(votes).some(matchesMe)) return true;
+      } catch (_e) {}
+    } else {
+      const yeas = String(p['Yea'] || '').split(',').map(s => s.trim()).filter(Boolean);
+      const nays = String(p['Nay'] || '').split(',').map(s => s.trim()).filter(Boolean);
+      if ([...yeas, ...nays].some(matchesMe)) return true;
+    }
+    return false;
+  }
+
+  function getMemberReadAlertsSet() {
+    try { return new Set(JSON.parse(localStorage.getItem('magb_member_read_alerts_v1') || '[]').map(String)); } catch (_e) { return new Set(); }
+  }
+
+  function markMemberAlertsRead() {
+    const st = getMemberLiveState();
+    const readSet = getMemberReadAlertsSet();
+    let changed = false;
+    (st.alerts || []).forEach(a => {
+      const k = String(a && (a['Alert ID'] || a._row) || '');
+      if (k && !readSet.has(k)) { readSet.add(k); changed = true; }
+    });
+    if (changed) {
+      try { localStorage.setItem('magb_member_read_alerts_v1', JSON.stringify(Array.from(readSet).slice(-200))); } catch (_e) {}
+    }
+  }
+
   function getLiveCounts() {
     const st = getMemberLiveState();
-    const tasks = st.tasks.filter(t => !/done|complete|closed/i.test(String(t.Status || t.status || ''))).length;
-    const alerts = st.alerts.filter(a => a && !a.expired).length;
-    const polls = st.polls.filter(p => !/closed|ended/i.test(String(p.Status || ''))).length;
-    const total = tasks + polls;
+    const meLow = getCurrentMemberNameLow();
+    const readAlerts = getMemberReadAlertsSet();
+    const tasks = st.tasks.filter(t => {
+      if (!t || /done|complete|closed/i.test(String(t.Status || t.status || ''))) return false;
+      const assignee = String(t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
+      if (!assignee || /^(all|anyone|unassigned|crew|team|everyone)$/i.test(assignee)) return true;
+      return !meLow || assignee.includes(meLow) || meLow.includes(assignee);
+    }).length;
+    const unreadAlerts = st.alerts.filter(a => {
+      if (!a || a.expired || /archived/i.test(String(a.Status || ''))) return false;
+      const k = String(a['Alert ID'] || a._row || '');
+      return !k || !readAlerts.has(k);
+    }).length;
+    const polls = st.polls.filter(p => {
+      if (!p || /closed|ended/i.test(String(p.Status || ''))) return false;
+      if (!['yes', 'true'].includes(String(p['Share with Members'] || '').trim().toLowerCase())) return false;
+      return !hasMemberVotedPoll(p, meLow);
+    }).length;
+    const total = tasks + unreadAlerts + polls;
     window.magbUpdateAppBadge(total);
-    return { dispatch: tasks + (alerts > 0 ? 1 : 0), polls, total };
+    return { dispatch: tasks + unreadAlerts, polls, total };
   }
 
   function applyBodyClasses() {
@@ -341,16 +466,58 @@
       </button>`;
   }
 
+  function normalizePhotoKey(name, dt) {
+    return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function lookupPhotoCount(name, dt) {
+    const key = normalizePhotoKey(name, dt);
+    if (!key) return null;
+    if (typeof v2.photoCounts[key] === 'number') return v2.photoCounts[key];
+    for (const [k, val] of Object.entries(v2.photoCounts || {})) {
+      if (typeof val !== 'number') continue;
+      const nk = normalizePhotoKey(k);
+      if (nk === key || (key.length >= 4 && nk.includes(key))) return val;
+    }
+    return v2.photoCountsLoaded ? 0 : null;
+  }
+  window.magbMV2RecordPhotoCount = (name, dt, count) => {
+    const key = normalizePhotoKey(name, dt);
+    if (!key) return;
+    v2.photoCounts[key] = Number(count) || 0;
+    try { localStorage.setItem('magb_v2_photo_counts', JSON.stringify(v2.photoCounts)); } catch (_e) {}
+    if (v2.activeTile === 'photos') renderV2();
+  };
+  async function loadMemberPhotoCounts() {
+    if (v2.photoCountsLoading || v2.photoCountsLoaded) return;
+    v2.photoCountsLoading = true;
+    if (v2.activeTile === 'photos') renderV2();
+    try {
+      const res = await postMemberActionJson({ action: 'listEventPhotoCounts' });
+      if (res && res.ok && res.counts && typeof res.counts === 'object') {
+        const next = { ...v2.photoCounts };
+        for (const [fname, cnt] of Object.entries(res.counts)) {
+          next[normalizePhotoKey(fname)] = Number(cnt) || 0;
+        }
+        v2.photoCounts = next;
+        v2.photoCountsLoaded = true;
+        try { localStorage.setItem('magb_v2_photo_counts', JSON.stringify(v2.photoCounts)); } catch (_e) {}
+      }
+    } catch (_e) {}
+    v2.photoCountsLoading = false;
+    if (v2.activeTile === 'photos') renderV2();
+  }
+
   function renderPhotosPanel() {
     const st = getMemberLiveState();
     const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const q = String(v2.photoSearch || '').trim().toLowerCase();
-    const allEvents = (Array.isArray(st.events) ? st.events.slice() : []).sort((a, b) => {
-      const da = String(a.date || a['Date'] || a['Event Date'] || '');
-      const db = String(b.date || b['Date'] || b['Event Date'] || '');
-      return db.localeCompare(da);
-    });
+    const toIso = (ev) => {
+      const raw = String(ev.date || ev['Start Date'] || ev['Date'] || ev['Event Date'] || '').trim();
+      if (typeof normIsoDate === 'function') return normIsoDate(raw) || '9999-12-31';
+      return raw || '9999-12-31';
+    };
+    const allEvents = (Array.isArray(st.events) ? st.events.slice() : []).sort((a, b) => toIso(a).localeCompare(toIso(b)));
     const filtered = allEvents.filter(e => {
       if (!q) return true;
       const hay = `${e.title || e['Event Name'] || ''} ${e.date || e['Date'] || ''} ${e.location || e['City/Town'] || ''}`.toLowerCase();
@@ -368,19 +535,31 @@
           <input type="text" value="${esc(v2.photoSearch)}" placeholder="Search events by name, date, or town..."
             oninput="window.magbMV2SetPhotoSearch(this.value)"
             style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px 10px;font-size:12.5px;margin-bottom:10px;" />
+          ${v2.photoCountsLoading ? `<div style="margin-bottom:10px;padding:7px 10px;border:1px solid var(--border-soft);background:rgba(5,8,18,0.65);font-size:11px;color:#cbd5e1;text-align:center;">📡 Checking album photo counts<span class="v2-thinking-dots"><span></span><span></span><span></span></span><div class="v2-pke-bar"></div></div>` : ''}
           <div id="v2-m-photos-event-list" style="display:flex;flex-direction:column;gap:8px;">
             ${filtered.length ? filtered.slice(0, 60).map(e => {
               const name = String(e.title || e['Event Name'] || 'Event').trim();
               const dt = String(e.date || e['Date'] || e['Event Date'] || '').trim();
               const loc = String(e.location || e['City/Town'] || '').trim();
+              const cnt = lookupPhotoCount(name, dt);
+              const badgeHtml = cnt === null
+                ? (v2.photoCountsLoading
+                    ? `<span class="v2-album-badge">Scanning<span class="v2-thinking-dots"><span></span><span></span><span></span></span></span>`
+                    : `<span class="v2-album-badge">Tap to check</span>`)
+                : (cnt > 0
+                    ? `<span class="v2-album-badge has-photos">📸 ${cnt} ${cnt === 1 ? 'photo' : 'photos'}</span>`
+                    : `<span class="v2-album-badge">0 photos • Empty</span>`);
               return `
-                <div class="v2-recruit-row">
+                <div class="v2-photo-event-card">
                   <div>
                     <div style="font-weight:900;font-size:13px;color:#f8fafc;">${esc(name)}</div>
-                    <div style="font-size:11px;color:#94a3b8;">${esc([dt, loc].filter(Boolean).join(' • ') || 'Shared Drive Album')}</div>
+                    <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${esc([dt, loc].filter(Boolean).join(' • ') || 'Shared Drive Album')}</div>
                   </div>
-                  <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;white-space:nowrap;"
-                    onclick="window.magbMV2OpenEventPhotos('${escJs(name)}', '${escJs(dt)}')">📸 Photos</button>
+                  <div class="v2-photo-event-foot">
+                    ${badgeHtml}
+                    <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;white-space:nowrap;margin-left:auto;"
+                      onclick="window.magbMV2OpenEventPhotos('${escJs(name)}', '${escJs(dt)}')">📸 Photos</button>
+                  </div>
                 </div>`;
             }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:12px 0;text-align:center;">No matching events found.</div>'}
           </div>
@@ -559,21 +738,40 @@
           </div>
         </div>`;
     }
+    const repIcon = iconSrc('janine');
+    const repName = isKevin ? 'Ask Kevin' : 'Ask Janine';
     return `
       <div class="v2-custom-panel">
-        <div class="v2-card">
-          <h3>${isKevin ? 'Ask Kevin — Crew Help & Photo/Receipt Drop' : 'Ask Janine — Crew Help & Photo/Receipt Drop'}</h3>
+        <div class="v2-card v2-janine-card">
+          <div class="v2-janine-head">
+            <img class="v2-janine-avatar" src="${repIcon}" alt="${repName}" />
+            <div class="v2-janine-head-text">
+              <h3>${repName}</h3>
+              <p>Crew Help • Photo &amp; Receipt Drop</p>
+            </div>
+          </div>
           <div class="v2-janine-log" id="v2-m-janine-log">
-            ${v2.janineMessages.map(m => `<div class="v2-msg ${m.role}">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div>`).join('')}
+            ${v2.janineMessages.map(m => m.role === 'bot'
+              ? `<div class="v2-msg-row bot"><img class="v2-msg-avatar" src="${repIcon}" alt="" /><div class="v2-msg bot">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div></div>`
+              : `<div class="v2-msg user">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div>`
+            ).join('')}
+            ${v2.janineThinking ? `
+              <div class="v2-msg-row bot">
+                <img class="v2-msg-avatar" src="${repIcon}" alt="" />
+                <div class="v2-msg bot" style="min-width:170px;">
+                  <span>${isKevin ? 'Kevin is looking into it' : 'Janine is checking HQ'}</span><span class="v2-thinking-dots"><span></span><span></span><span></span></span>
+                  <div class="v2-pke-bar" style="margin:6px 0 0;max-width:160px;"></div>
+                </div>
+              </div>` : ''}
           </div>
           <div class="v2-janine-composer">
-            <label class="hq-btn" title="Drop Event Photo or Receipt" style="cursor:pointer;">
+            <label class="hq-btn v2-janine-clip" title="Drop Event Photo or Receipt" style="cursor:pointer;">
               📎
               <input type="file" accept="image/*" style="display:none;" onchange="window.magbMV2HandleDropFile(this)" />
             </label>
-            <input id="v2-m-janine-input" type="text" placeholder="${isKevin ? 'Ask Kevin or drop a photo/receipt...' : 'Ask Janine or drop a photo/receipt...'}"
+            <input id="v2-m-janine-input" type="text" placeholder="${isKevin ? 'Ask Kevin or drop a photo...' : 'Ask Janine or drop a photo...'}"
               onkeydown="if(event.key==='Enter'){window.magbMV2SendJanine();}" />
-            <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbMV2SendJanine()">Send</button>
+            <button type="button" class="hq-btn v2-janine-send" style="background:var(--accent);color:#05060a;border-color:#000;" ${v2.janineThinking ? 'disabled' : ''} onclick="window.magbMV2SendJanine()">${v2.janineThinking ? '...' : 'Send'}</button>
           </div>
           ${confirmHtml}
         </div>
@@ -683,13 +881,12 @@
           <div class="home-footer-controls">
             <span class="role-badge">👻 ${String(userLabel).replace(/</g, '&lt;')}</span>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="hq-btn" onclick="window.magbMV2OpenTile('settings')">⚙ Customize</button>
               <span class="chip ok">magb-suite • LIVE</span>
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.1.0 • 5 Skins • Native Pixel Scaling</span>
-            <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
+            <span>MAGB Member Hub v2.2.3 • 5 Skins • Native Pixel Scaling</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
       return;
@@ -717,13 +914,15 @@
   }
 
   function routeUnderlyingLivePanel(tileId, subIdx) {
-    if (tileId === 'janine' || tileId === 'settings' || tileId === 'receipts' || tileId === 'photos') return;
+    if (tileId === 'photos') { loadMemberPhotoCounts(); return; }
+    if (tileId === 'janine' || tileId === 'settings' || tileId === 'receipts') return;
     try {
       if (tileId === 'events') {
         if (typeof switchTab === 'function') switchTab(subIdx === 1 ? 'comments' : 'events');
       } else if (tileId === 'rsvp' || tileId === 'photos') {
         if (typeof switchTab === 'function') switchTab('events');
       } else if (tileId === 'dispatch') {
+        if (subIdx === 0) markMemberAlertsRead();
         if (typeof switchTab === 'function') switchTab(subIdx === 1 ? 'tasks' : 'announcements');
       } else if (tileId === 'polls') {
         if (typeof switchTab === 'function') switchTab('polls');
@@ -754,7 +953,7 @@
   window.magbMV2GoHome = () => { playSfx('back'); v2.activeTile = null; v2.activeSubTab = 0; renderV2(); window.scrollTo({ top: 0, behavior: 'instant' }); };
   window.magbMV2SelectSubTab = (idx) => { playSfx('tab'); v2.activeSubTab = idx; routeUnderlyingLivePanel(v2.activeTile, idx); renderV2(); };
   window.magbMV2SetSkin = (id) => { if (!SKINS.some(s => s.id === id)) return; v2.skin = id; try { localStorage.setItem('magb_v2_skin', id); } catch (_e) {} playSfx('open'); renderV2(); };
-  window.magbMV2Toggle = (prop, key) => { v2[prop] = !v2[prop]; try { localStorage.setItem(key, v2[prop] ? '1' : '0'); } catch (_e) {} playSfx('tab'); renderV2(); };
+  window.magbMV2Toggle = (prop, key) => { v2[prop] = !v2[prop]; try { localStorage.setItem(key, v2[prop] ? '1' : '0'); } catch (_e) {} if (prop === 'sfxOn') syncLegacySfxFlag(); playSfx(prop === 'sfxOn' && v2.sfxOn ? 'confirm' : 'toggle'); renderV2(); };
   window.magbMV2TogglePush = async () => {
     const isOn = (() => { try { return localStorage.getItem('magb_v2_push') === '1' && Notification.permission === 'granted'; } catch (_e) { return false; } })();
     const res = isOn ? await window.magbDisablePushNotifications() : await window.magbEnablePushNotifications();
@@ -889,12 +1088,16 @@
   };
 
   window.magbMV2SendJanine = async () => {
+    if (v2.janineThinking) return;
     const inp = document.getElementById('v2-m-janine-input');
     const q = (inp && inp.value || '').trim();
     if (!q) return;
     inp.value = '';
     v2.janineMessages.push({ role: 'user', text: q });
+    v2.janineThinking = true;
     renderV2();
+    const logPre = document.getElementById('v2-m-janine-log');
+    if (logPre) logPre.scrollTop = logPre.scrollHeight;
     try {
       const st = getMemberLiveState();
       const nextEvents = (st.events || []).slice(0, 8).map(e => `${e.date || e['Start Date'] || ''} ${e.title || e['Event Name'] || ''}`).join('; ');
@@ -915,6 +1118,7 @@
     } catch (e) {
       v2.janineMessages.push({ role: 'bot', text: 'Connection hiccup: ' + e.message });
     }
+    v2.janineThinking = false;
     renderV2();
     const log = document.getElementById('v2-m-janine-log');
     if (log) log.scrollTop = log.scrollHeight;
@@ -1068,7 +1272,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.1.0) ---
+  // --- Discreet Bug Report Modal (v2.2.3) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -1110,7 +1314,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.1.0',
+        version: 'v2.2.3',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),

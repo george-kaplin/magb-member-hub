@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.1.0" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.3" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -752,7 +752,7 @@ body.synthwave-mode select option,
             <button id="filter-needs-crew" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-amber-300 whitespace-nowrap">Needs Crew (&lt;5)</button>
           </div>
           <select id="event-year-select" aria-label="Filter by year" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
-          <select id="event-sort-select" aria-label="Sort events" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
+          <select id="event-sort-select" aria-label="Sort events" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-asc" selected>Sort: Calendar Order</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
           <span id="events-count-label" class="text-xs text-slate-400 whitespace-nowrap"></span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -1423,7 +1423,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.1.0';
+    const APP_VERSION = 'v2.2.3';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1792,7 +1792,8 @@ function doPost(e) {
       }
     }
 
-    let sfxEnabled = true;
+    let sfxEnabled = (() => { try { return localStorage.getItem('magb_v2_sfx') === '1'; } catch (_e) { return false; } })();
+    window.magbSetSfxEnabled = (on) => { sfxEnabled = !!on; };
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2133,7 +2134,7 @@ function doPost(e) {
         );
       }
 
-      const evSort = document.getElementById('event-sort-select')?.value || 'date-desc';
+      const evSort = document.getElementById('event-sort-select')?.value || 'date-asc';
       list = [...list].sort((a, b) => {
         const na = String(a.title || '').trim();
         const nb = String(b.title || '').trim();
@@ -2778,6 +2779,9 @@ function doPost(e) {
       const link = document.getElementById('link-event-photos-drive');
       const sub = document.getElementById('event-photos-subtitle');
       if (link && _mepState.folderUrl) link.href = _mepState.folderUrl;
+      if (typeof window.magbMV2RecordPhotoCount === 'function') {
+        window.magbMV2RecordPhotoCount(_mepState.eventName, _mepState.eventDate, _mepState.photos.length);
+      }
       if (sub) {
         sub.textContent = _mepState.photos.length
           ? `${_mepState.photos.length} photo${_mepState.photos.length === 1 ? '' : 's'} in Google Drive • Tap any shot to enlarge`
@@ -2788,16 +2792,28 @@ function doPost(e) {
         grid.innerHTML = '<div class="col-span-full bg-slate-950 border border-slate-800 rounded-xl p-8 text-center text-xs text-slate-400">📸 No photos here yet! Tap <strong>⬆️ Upload Photos</strong> above to share your shots from this event.</div>';
         return;
       }
-      grid.innerHTML = _mepState.photos.map((p, i) => `
-        <button type="button" data-photo-idx="${i}" class="group relative aspect-square bg-slate-950 border border-slate-800 hover:border-lime-400 rounded-xl overflow-hidden text-left cursor-pointer">
-          <img src="${escapeHtml(p.thumbUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+      const limit = _mepState.visibleCount || 24;
+      const slice = _mepState.photos.slice(0, limit);
+      const remaining = _mepState.photos.length - slice.length;
+      grid.innerHTML = slice.map((p, i) => `
+        <button type="button" data-photo-idx="${i}" class="group relative aspect-square v2-photo-shimmer border border-slate-800 hover:border-lime-400 rounded-xl overflow-hidden text-left cursor-pointer">
+          <img src="${escapeHtml(p.thumbUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('v2-photo-shimmer')" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
           <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2 py-1.5">
             <p class="text-[10px] text-slate-200 truncate">${escapeHtml(p.uploader || p.name)}</p>
           </div>
         </button>
-      `).join('');
+      `).join('') + (remaining > 0 ? `
+        <div class="col-span-full flex justify-center pt-2">
+          <button type="button" id="btn-mep-load-more" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-lime-400/60 text-lime-300 text-xs font-bold uppercase tracking-wider cursor-pointer">
+            ⬇ Load ${Math.min(24, remaining)} More Photos (${remaining} remaining)
+          </button>
+        </div>` : '');
       grid.querySelectorAll('[data-photo-idx]').forEach((btn) => {
         btn.addEventListener('click', () => openMemberPhotoLightbox(Number(btn.dataset.photoIdx)));
+      });
+      document.getElementById('btn-mep-load-more')?.addEventListener('click', () => {
+        _mepState.visibleCount = (_mepState.visibleCount || 24) + 24;
+        renderMemberEventPhotosGrid();
       });
     }
 
@@ -2815,7 +2831,7 @@ function doPost(e) {
     async function loadMemberEventPhotos() {
       const grid = document.getElementById('event-photos-grid');
       const status = document.getElementById('event-photos-status');
-      if (grid) grid.innerHTML = '<div class="col-span-full py-10 text-center text-xs text-slate-400">Scanning Event Photos Shared Drive...</div>';
+      if (grid) grid.innerHTML = '<div class="col-span-full py-10 text-center text-xs text-slate-300"><div style="font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">📡 Scanning Event Photos Shared Drive<span class="v2-thinking-dots"><span></span><span></span><span></span></span></div><div class="v2-pke-bar"></div></div>';
       if (status) status.textContent = '';
       try {
         const res = await callMemberPhotosApi({ action: 'listEventPhotos', eventName: _mepState.eventName, eventDate: _mepState.eventDate });
@@ -2832,7 +2848,7 @@ function doPost(e) {
     }
 
     function openMemberEventPhotosModal(eventName, eventDate) {
-      _mepState = { eventName: String(eventName || 'Event'), eventDate: String(eventDate || ''), photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0 };
+      _mepState = { eventName: String(eventName || 'Event'), eventDate: String(eventDate || ''), photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0, visibleCount: 24 };
       const titleEl = document.getElementById('event-photos-title');
       if (titleEl) titleEl.textContent = `📸 ${_mepState.eventName}${_mepState.eventDate ? ' (' + _mepState.eventDate + ')' : ''}`;
       document.getElementById('event-photos-modal')?.classList.remove('hidden');
@@ -2926,13 +2942,13 @@ function doPost(e) {
     });
 
     const THEME_KEY = 'magb_theme_v1';
-    const SFX_KEY = 'magb_sfx_v1';
+    const SFX_KEY = 'magb_v2_sfx';
     const GLITCH_KEY = 'magb_glitch_v1';
     const LANG_KEY = 'magb_lang_v1';
     let glitchEnabled = true;
     try {
       const savedSfx = localStorage.getItem(SFX_KEY);
-      if (savedSfx !== null) sfxEnabled = savedSfx === '1';
+      sfxEnabled = savedSfx === '1';
       const savedGlitch = localStorage.getItem(GLITCH_KEY);
       if (savedGlitch !== null) glitchEnabled = savedGlitch === '1';
     } catch (e) {}
@@ -3589,7 +3605,7 @@ function doPost(e) {
     updateOfflineBanner();
 
     if (memberPasscode) {
-      // v2.1.0: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
+      // v2.2.3: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
       magbIdbGet('member_snapshot_v1').then((snap) => {
         if (!snap || window.__magbMemberLiveHydrated) return;
         if (Array.isArray(snap.events)) APP_DATA.events = snap.events;
@@ -4017,7 +4033,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.1.0 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.3 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4120,6 +4136,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.1.0"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.3"></script>
 </body>
 </html>
