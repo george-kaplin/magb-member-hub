@@ -1198,7 +1198,7 @@ function doPost(e) {
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-refresh-event-photos" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold cursor-pointer">🔄 Refresh</button>
-          <a id="link-event-photos-drive" href="https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold">📂 Open in Drive</a>
+          
           <button id="btn-close-event-photos" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">✕</button>
         </div>
       </div>
@@ -1301,7 +1301,7 @@ function doPost(e) {
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Dispatch &amp; Event Photos work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
               <li><strong>Bulletin Board &amp; Work Orders:</strong> Read formatted announcements from Command Staff (including <em>🚨 Code Red</em> alerts), complete solo or group work orders, and send replies that email the assigning officer automatically.</li>
-              <li><strong>Event Photo Gallery:</strong> Upload up to 10 phone shots at once (auto-resized for fast Wi-Fi upload and credited to your name) or tap <strong>📂 Open in Drive</strong> to browse full-resolution originals.</li>
+              <li><strong>Event Photo Gallery:</strong> Upload up to 10 phone shots at once (auto-resized for fast Wi-Fi upload and credited to your name) and browse all event albums right inside the Photos tile.</li>
               <li><strong>Crew Polls, Projects &amp; Docs:</strong> Vote in <em>Crew Polls</em> (with write-in support when enabled), filter <em>Projects</em> by <em>Needs Help!</em>, and view shared PDFs/Google Docs in <em>Docs</em>.</li>
             </ul>
           </details>
@@ -1423,7 +1423,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.3';
+    const APP_VERSION = 'v2.2.12';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2357,42 +2357,45 @@ function doPost(e) {
 
     function renderRoster() {
       const q = rosterSearch.toLowerCase();
-      const filtered = APP_DATA.members.filter((m) => {
-        const memship = (m.membership || '').trim().toLowerCase();
-        const opRole = (m.role || '').trim().toLowerCase();
+      const qTokens = q ? String(q).trim().toLowerCase().split(/\s+/).filter(Boolean) : [];
+      const filtered = (APP_DATA.members || []).filter((m) => {
+        if (!m || typeof m !== 'object') return false;
+        const memship = String(m.membership ?? '').trim().toLowerCase();
+        const opRole = String(m.role ?? '').trim().toLowerCase();
         if (rosterSubTab === 'executives') return memship === 'executive' || /executive|treasurer|president|cto|coordinator/.test(opRole);
         if (rosterSubTab === 'crew') return opRole === 'member' || memship === 'member';
         if (rosterSubTab === 'family') return memship === 'family' || opRole === 'family member';
         if (rosterSubTab === 'friends') return memship === 'friends' || opRole === 'friend of magb';
         return true;
-      }).filter((m) =>
-        !q ||
-        (m.name || '').toLowerCase().includes(q) ||
-        (m.town || m.city || '').toLowerCase().includes(q) ||
-        (m.role || '').toLowerCase().includes(q) ||
-        (m.email || '').toLowerCase().includes(q) || (m.secondaryEmail || '').toLowerCase().includes(q) ||
-        (m.phone || '').toLowerCase().includes(q) ||
-        (m.discord || '').toLowerCase().includes(q) ||
-        (m.gear || '').toLowerCase().includes(q) ||
-        (m.specialty || '').toLowerCase().includes(q)
-      );
+      }).filter((m) => {
+        if (!qTokens.length) return true;
+        const hay = [
+          m.name, m.town, m.city, m.role, m.membership,
+          m.email, m.secondaryEmail, m.phone, m.discord, m.gear, m.specialty
+        ].map((v) => String(v ?? '').toLowerCase()).join(' ');
+        return qTokens.every((tok) => hay.includes(tok));
+      });
       const sortBy = document.getElementById('roster-sort')?.value || 'last-asc';
       const lastWord = (n) => {
         const parts = String(n || '').trim().split(/\s+/);
         return (parts[parts.length - 1] || '').toLowerCase();
       };
       filtered.sort((a, b) => {
-        const na = (a.name || '').trim();
-        const nb = (b.name || '').trim();
+        const na = String(a.name ?? '').trim();
+        const nb = String(b.name ?? '').trim();
         if (sortBy === 'last-asc') return lastWord(na).localeCompare(lastWord(nb)) || na.localeCompare(nb);
         if (sortBy === 'last-desc') return lastWord(nb).localeCompare(lastWord(na)) || nb.localeCompare(na);
         if (sortBy === 'first-asc') return na.localeCompare(nb);
-        if (sortBy === 'role-asc') return (a.role || '').localeCompare(b.role || '') || lastWord(na).localeCompare(lastWord(nb));
-        if (sortBy === 'town-asc') return (a.town || a.city || '').localeCompare(b.town || b.city || '') || lastWord(na).localeCompare(lastWord(nb));
+        if (sortBy === 'role-asc') return String(a.role ?? '').localeCompare(String(b.role ?? '')) || lastWord(na).localeCompare(lastWord(nb));
+        if (sortBy === 'town-asc') return String(a.town || a.city || '').localeCompare(String(b.town || b.city || '')) || lastWord(na).localeCompare(lastWord(nb));
         return 0;
       });
       const grid = document.getElementById('roster-grid');
       grid.innerHTML = '';
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">${q ? `No members found matching "${escapeHtml(q)}".` : 'No members in this group.'}</div>`;
+        return;
+      }
       filtered.forEach((m) => {
         const card = document.createElement('div');
         card.setAttribute('role', 'button');
@@ -2922,10 +2925,12 @@ function doPost(e) {
     });
 
     document.getElementById('roster-sort').addEventListener('change', renderRoster);
-    document.getElementById('roster-search').addEventListener('input', (e) => {
-      rosterSearch = e.target.value.trim();
+    const _onRosterSearch = (e) => {
+      rosterSearch = (e.target.value || '').trim();
       renderRoster();
-    });
+    };
+    document.getElementById('roster-search').addEventListener('input', _onRosterSearch);
+    document.getElementById('roster-search').addEventListener('search', _onRosterSearch);
     document.getElementById('docs-search').addEventListener('input', renderDocs);
 
     document.getElementById('comment-form').addEventListener('submit', (e) => {
@@ -3508,13 +3513,111 @@ function doPost(e) {
       };
       return Array.from(doc.body.firstChild ? doc.body.firstChild.childNodes : []).map(walk).join('');
     }
+    window.magbGetRealMemberEmail = function magbGetRealMemberEmail() {
+      let email = '';
+      try { if (typeof memberAuthEmail !== 'undefined' && memberAuthEmail) email = String(memberAuthEmail).trim().toLowerCase(); } catch (_e) {}
+      if (!email) {
+        try { email = String(localStorage.getItem('magb_member_email_v1') || localStorage.getItem('magb_member_email') || '').trim().toLowerCase(); } catch (_e) {}
+      }
+      if (!email && window.currentMemberUser && window.currentMemberUser.email) {
+        email = String(window.currentMemberUser.email).trim().toLowerCase();
+      }
+      return email;
+    };
+
+    window.magbIsMemberHubAdmin = function magbIsMemberHubAdmin() {
+      return window.magbGetRealMemberEmail() === 'david@maghostbusters.com';
+    };
+
+    window.magbGetPreviewAs = function magbGetPreviewAs() {
+      if (!window.magbIsMemberHubAdmin()) return null;
+      try {
+        const raw = sessionStorage.getItem('magb_member_preview_as');
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        return (obj && obj.name) ? obj : null;
+      } catch (_e) { return null; }
+    };
+
+    window.magbSetPreviewAs = function magbSetPreviewAs(obj) {
+      if (!window.magbIsMemberHubAdmin()) return;
+      try {
+        if (obj && obj.name) sessionStorage.setItem('magb_member_preview_as', JSON.stringify(obj));
+        else sessionStorage.removeItem('magb_member_preview_as');
+      } catch (_e) {}
+      if (Array.isArray(window._memberAllTasksRaw)) {
+        window._memberTasks = window.magbFilterTasksForMember(window._memberAllTasksRaw);
+      }
+      try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
+      try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) {}
+      try { if (typeof updateMemberAlertsBadge === 'function') updateMemberAlertsBadge(); } catch (_e) {}
+      try { if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert(); } catch (_e) {}
+      try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) {}
+    };
+
+    function getSignedInMemberIdentity() {
+      const prev = window.magbGetPreviewAs();
+      if (prev) {
+        return {
+          email: String(prev.email || '').trim().toLowerCase(),
+          name: String(prev.name || '').trim().toLowerCase()
+        };
+      }
+      let email = window.magbGetRealMemberEmail();
+      let name = '';
+      if (window.currentMemberUser && window.currentMemberUser.name) {
+        name = String(window.currentMemberUser.name).trim().toLowerCase();
+      }
+      try { if (!name && typeof myMemberName !== 'undefined' && myMemberName) name = String(myMemberName).trim().toLowerCase(); } catch (_e) {}
+      if (!name && email && typeof APP_DATA !== 'undefined' && Array.isArray(APP_DATA.members)) {
+        const hit = APP_DATA.members.find((m) =>
+          String(m.email || m['Email Address'] || '').trim().toLowerCase() === email ||
+          String(m.secondaryEmail || m['Secondary Email'] || '').trim().toLowerCase() === email
+        );
+        if (hit) name = String(hit.name || hit['Full Name'] || '').trim().toLowerCase();
+      }
+      return { email, name };
+    }
+
+    window.magbIsTaskForMember = function magbIsTaskForMember(t) {
+      if (!t || typeof t !== 'object') return false;
+      const aName = String(t['Assigned To Name'] || t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
+      const aEmail = String(t['Assigned To Email'] || t.assignedToEmail || '').trim().toLowerCase();
+      const aSec = String(t['Assigned To Secondary Email'] || t.assignedToSecondaryEmail || '').trim().toLowerCase();
+      const me = getSignedInMemberIdentity();
+      if (me.email && ((aEmail && aEmail === me.email) || (aSec && aSec === me.email))) return true;
+      if (me.name && aName && aName === me.name) return true;
+      if (/\b(exec|board|treasurer|admin|officer)\b/i.test(aName)) return false;
+      if (/^(all|all members|all crew|everyone|crew)$/i.test(aName)) return true;
+      return false;
+    };
+
+    window.magbFilterTasksForMember = function magbFilterTasksForMember(list) {
+      if (!Array.isArray(list)) return [];
+      const seen = new Set();
+      return list.filter((t) => {
+        if (!window.magbIsTaskForMember(t)) return false;
+        const tid = String(t['Task ID'] || '').trim();
+        const key = tid || (String(t['Title'] || '').trim().toLowerCase() + '|' + String(t['Due Date'] || '').slice(0, 10));
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    };
+
     function getCrewActiveAnnouncements() {
       const today = new Date().toISOString().slice(0, 10);
+      const me = getSignedInMemberIdentity();
       return (Array.isArray(alertsData) ? alertsData : []).filter((a) => {
         const st = String(a['Status'] || 'Active').trim().toLowerCase();
         if (['archived', 'expired', 'closed', 'inactive'].includes(st)) return false;
         const aud = String(a['Audience'] || 'All Crew').trim().toLowerCase();
-        if (aud.includes('exec')) return false;
+        if (/\b(exec|executive|board|treasurer|admin|officer)\b/.test(aud)) return false;
+        const isBroadcast = !aud || /^(all|all crew|all members|everyone|crew|members|public)$/.test(aud);
+        if (!isBroadcast) {
+          const matchesMe = (me.email && aud.includes(me.email)) || (me.name && aud.includes(me.name));
+          if (!matchesMe) return false;
+        }
         const exp = String(a['Expires'] || '').trim();
         if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && exp < today) return false;
         return true;
@@ -3605,7 +3708,7 @@ function doPost(e) {
     updateOfflineBanner();
 
     if (memberPasscode) {
-      // v2.2.3: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
+      // v2.2.12: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
       magbIdbGet('member_snapshot_v1').then((snap) => {
         if (!snap || window.__magbMemberLiveHydrated) return;
         if (Array.isArray(snap.events)) APP_DATA.events = snap.events;
@@ -3692,7 +3795,7 @@ function doPost(e) {
       try { const a = JSON.parse(String(raw || '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
     function syncMemberProtonTaskAlert() {
-      const tasks = Array.isArray(window._memberTasks) ? window._memberTasks : [];
+      const tasks = window.magbFilterTasksForMember(Array.isArray(window._memberAllTasksRaw) ? window._memberAllTasksRaw : window._memberTasks);
       const myOpen = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
       const unreadAnns = typeof getUnreadMemberAnnouncements === 'function' ? getUnreadMemberAnnouncements() : [];
       const today = new Date().toISOString().slice(0, 10);
@@ -3749,7 +3852,7 @@ function doPost(e) {
     }
 
     function renderMemberTasks() {
-      const tasks = Array.isArray(window._memberTasks) ? window._memberTasks : [];
+      const tasks = window.magbFilterTasksForMember(Array.isArray(window._memberAllTasksRaw) ? window._memberAllTasksRaw : window._memberTasks);
       const today = new Date().toISOString().slice(0, 10);
       const openTasks = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
       const doneTasks = tasks.filter((t) => String(t['Status'] || '').trim().toLowerCase() === 'done');
@@ -3765,7 +3868,7 @@ function doPost(e) {
 
       const renderCard = (t, isDone) => {
         const tid = String(t['Task ID'] || '').trim();
-        const due = String(t['Due Date'] || '').trim();
+        const due = String(t['Due Date'] || '').trim().slice(0, 10);
         const isOverdue = !isDone && due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < today;
         const borderCls = isDone ? 'border-slate-800 opacity-80' : (isOverdue ? 'border-red-500 bg-red-950/20' : 'border-slate-700');
         const evName = String(t['Event Name'] || '').trim();
@@ -4033,7 +4136,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.3 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.12 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4055,7 +4158,9 @@ function doPost(e) {
           APP_DATA.events = mappedEvents;
         }
         if (taskSnap.size) {
-          window._memberTasks = taskSnap.docs.map((d) => d.data());
+          const allFbTasks = taskSnap.docs.map((d) => d.data());
+          window._memberAllTasksRaw = allFbTasks;
+          window._memberTasks = typeof window.magbFilterTasksForMember === 'function' ? window.magbFilterTasksForMember(allFbTasks) : allFbTasks;
         }
         if (docSnap.size && typeof docsData !== 'undefined') {
           const shared = docSnap.docs.map((d) => d.data()).filter((d) => {

@@ -126,20 +126,27 @@
       if (!('Notification' in window) || !('serviceWorker' in navigator)) {
         return { ok: false, error: 'Push requires a modern browser or Add to Home Screen on iOS.' };
       }
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') return { ok: false, error: 'Notification permission was not granted.' };
-      if (typeof firebase === 'undefined' || !firebase.messaging) return { ok: false, error: 'Firebase Messaging SDK not loaded.' };
-      const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-      const token = await firebase.messaging().getToken({ vapidKey: MAGB_FCM_VAPID_KEY, serviceWorkerRegistration: swReg });
-      if (!token) return { ok: false, error: 'Could not retrieve push token.' };
-      const email = ((window.currentMemberUser && window.currentMemberUser.email) || localStorage.getItem('magb_member_email') || 'member').toLowerCase().trim();
-      const docId = 'member_' + email.replace(/[^a-z0-9_.-]/g, '_');
-      if (window.magbDb) {
-        await window.magbDb.collection('fcmTokens').doc(docId).set({
-          email, app: 'member', token, updatedAt: new Date().toISOString()
-        }, { merge: true });
+      const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      if (perm !== 'granted') {
+        try { localStorage.setItem('magb_v2_push', '0'); } catch (_e) {}
+        return { ok: false, error: 'Notification permission was not granted.' };
       }
       try { localStorage.setItem('magb_v2_push', '1'); } catch (_e) {}
+      let token = '';
+      try {
+        if (typeof firebase !== 'undefined' && firebase.messaging) {
+          const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+          await navigator.serviceWorker.ready;
+          token = await firebase.messaging().getToken({ vapidKey: MAGB_FCM_VAPID_KEY, serviceWorkerRegistration: swReg });
+          if (token && window.magbDb) {
+            const email = ((window.currentMemberUser && window.currentMemberUser.email) || localStorage.getItem('magb_member_email') || 'member').toLowerCase().trim();
+            const docId = 'member_' + email.replace(/[^a-z0-9_.-]/g, '_');
+            await window.magbDb.collection('fcmTokens').doc(docId).set({
+              email, app: 'member', token, updatedAt: new Date().toISOString()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+      } catch (_tokErr) {}
       return { ok: true, token };
     } catch (err) {
       return { ok: false, error: err && err.message ? err.message : String(err) };
@@ -148,13 +155,18 @@
 
   window.magbDisablePushNotifications = async function magbDisablePushNotifications() {
     try {
-      localStorage.setItem('magb_v2_push', '0');
+      try { localStorage.setItem('magb_v2_push', '0'); } catch (_e) {}
+      try {
+        if (typeof firebase !== 'undefined' && firebase.messaging) {
+          await firebase.messaging().deleteToken().catch(() => {});
+        }
+      } catch (_mErr) {}
       const email = ((window.currentMemberUser && window.currentMemberUser.email) || localStorage.getItem('magb_member_email') || '').toLowerCase().trim();
       if (email && window.magbDb) {
         await window.magbDb.collection('fcmTokens').doc('member_' + email.replace(/[^a-z0-9_.-]/g, '_')).delete().catch(() => {});
       }
       return { ok: true };
-    } catch (e) { return { ok: false, error: String(e) }; }
+    } catch (e) { return { ok: true }; }
   };
 
   // --- Lightweight 8-Bit SFX (OFF by default) ---
@@ -264,13 +276,15 @@
     return {
       events: Array.isArray(base.events) ? base.events : [],
       members: Array.isArray(base.members) ? base.members : [],
-      tasks: Array.isArray(base.tasks) ? base.tasks : [],
+      tasks: Array.isArray(window._memberAllTasksRaw) ? window._memberAllTasksRaw : (Array.isArray(window._memberTasks) ? window._memberTasks : (Array.isArray(base.tasks) ? base.tasks : [])),
       alerts: Array.isArray(base.alerts) ? base.alerts : [],
       polls: polls.length ? polls : (Array.isArray(base.polls) ? base.polls : [])
     };
   }
 
   function getMemberUserLabel() {
+    const prev = (typeof window.magbGetPreviewAs === 'function') ? window.magbGetPreviewAs() : null;
+    if (prev && prev.name) return prev.name;
     let email = '';
     try { if (typeof memberAuthEmail !== 'undefined' && memberAuthEmail) email = String(memberAuthEmail).trim().toLowerCase(); } catch (_e) {}
     if (!email) {
@@ -361,9 +375,14 @@
     const readAlerts = getMemberReadAlertsSet();
     const tasks = st.tasks.filter(t => {
       if (!t || /done|complete|closed/i.test(String(t.Status || t.status || ''))) return false;
-      const assignee = String(t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
-      if (!assignee || /^(all|anyone|unassigned|crew|team|everyone)$/i.test(assignee)) return true;
-      return !meLow || assignee.includes(meLow) || meLow.includes(assignee);
+      if (typeof window.magbIsTaskForMember === 'function') return window.magbIsTaskForMember(t);
+      const aName = String(t['Assigned To Name'] || t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
+      const aEmail = String(t['Assigned To Email'] || t.assignedToEmail || '').trim().toLowerCase();
+      const aSec = String(t['Assigned To Secondary Email'] || t.assignedToSecondaryEmail || '').trim().toLowerCase();
+      if (/\b(exec|board|treasurer|admin|officer)\b/i.test(aName)) return false;
+      if (/^(all|all members|all crew|everyone|crew)$/i.test(aName)) return true;
+      if (!meLow) return false;
+      return (aEmail && aEmail === meLow) || (aSec && aSec === meLow) || (aName && (aName === meLow || aName.includes(meLow) || meLow.includes(aName)));
     }).length;
     const unreadAlerts = st.alerts.filter(a => {
       if (!a || a.expired || /archived/i.test(String(a.Status || ''))) return false;
@@ -528,8 +547,8 @@
       <div class="v2-custom-panel">
         <div class="v2-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--border-soft);margin-bottom:8px;">
-            <h3 style="margin:0;">📸 Event Photos — Shared Drive</h3>
-            <a href="https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA" target="_blank" rel="noopener" class="hq-btn" style="text-decoration:none;background:var(--accent);color:#05060a;border-color:#000;">📁 Open Drive ↗</a>
+            <h3 style="margin:0;">📸 Event Photos</h3>
+            
           </div>
           <p style="font-size:12px;color:#94a3b8;margin:0 0 10px;">Tap any troop below to view or upload show photos straight to its Shared Drive album.</p>
           <input type="text" value="${esc(v2.photoSearch)}" placeholder="Search events by name, date, or town..."
@@ -779,7 +798,7 @@
   }
 
   function renderSettingsPanel() {
-    const pushEnabled = (() => { try { return localStorage.getItem('magb_v2_push') === '1' && Notification.permission === 'granted'; } catch (_e) { return false; } })();
+    const pushEnabled = (() => { try { return typeof Notification !== 'undefined' && Notification.permission === 'granted' && localStorage.getItem('magb_v2_push') !== '0'; } catch (_e) { return false; } })();
     const tiles = orderedTiles().filter(t => isTileAllowedByAdmin(t.id));
     return `
       <div class="v2-custom-panel">
@@ -808,8 +827,8 @@
             <button type="button" class="hq-btn" onclick="window.magbMV2Toggle('sfxOn','magb_v2_sfx')">${v2.sfxOn ? 'ON' : 'OFF'}</button>
           </div>
           <div class="toggle-row">
-            <span><strong>Lock-Screen Push Alerts (FCM)</strong> <small style="color:#94a3b8;">(Tasks, Polls &amp; Dispatches)</small></span>
-            <button type="button" class="hq-btn" onclick="window.magbMV2TogglePush()">${pushEnabled ? 'ENABLED' : 'ENABLE PUSH'}</button>
+            <span><strong>Lock-Screen Push Alerts (FCM)</strong> <span style="font-size:10px;font-weight:800;padding:1px 6px;border:1px solid ${pushEnabled ? '#22c55e' : '#475569'};color:${pushEnabled ? '#4ade80' : '#94a3b8'};margin-left:4px;">${pushEnabled ? 'ON' : 'OFF'}</span> <small style="color:#94a3b8;">(Tasks, Polls &amp; Dispatches)</small></span>
+            <button type="button" class="hq-btn" ${v2.pushBusy ? 'disabled' : ''} style="${pushEnabled ? 'border-color:#ef4444;color:#fca5a5;' : ''}" onclick="window.magbMV2TogglePush()">${v2.pushBusy ? 'WORKING...' : (pushEnabled ? 'DISABLE PUSH' : 'ENABLE PUSH')}</button>
           </div>
         </div>
         <div class="v2-card">
@@ -834,6 +853,47 @@
               </div>`;
           }).join('')}
         </div>
+        ${(typeof window.magbIsMemberHubAdmin === 'function' && window.magbIsMemberHubAdmin()) ? (() => {
+          const prev = typeof window.magbGetPreviewAs === 'function' ? window.magbGetPreviewAs() : null;
+          const st = getMemberLiveState();
+          const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          const roster = (st.members || [])
+            .map(m => ({
+              name: String(m.name || m['Full Name'] || '').trim(),
+              email: String(m.email || m['Email Address'] || '').trim(),
+              status: String(m.status || m['Status'] || 'Crew').trim()
+            }))
+            .filter(m => m.name)
+            .sort((a, b) => a.name.localeCompare(b.name));
+          const curVal = prev ? (prev.email || prev.name) : '';
+          return `
+            <div class="v2-card" style="border-color:#facc15;">
+              <h3 style="color:#fde047;">👁️ Admin: Preview As Member</h3>
+              <p style="font-size:11.5px;color:#cbd5e1;margin:0 0 10px;">Only visible to <strong>david@maghostbusters.com</strong>. View the Member Hub as any crew member or a blank test member to verify their Tasks, Announcements, Polls, and Badges.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <select class="hq-btn" style="flex:1;min-width:210px;padding:7px 10px;text-transform:none;" onchange="window.magbMV2SelectPreview(this.value)">
+                  <option value="" ${!curVal ? 'selected' : ''}>— My Real Account (David Silva) —</option>
+                  <option value="__TEST_CREW__" ${curVal === 'test.crew@example.com' ? 'selected' : ''}>🧪 Test Crew Member (Blank / No Tasks)</option>
+                  ${roster.map(m => {
+                    const val = m.email || m.name;
+                    return `<option value="${esc(val)}" ${curVal === val ? 'selected' : ''}>${esc(m.name)} (${esc(m.status)})</option>`;
+                  }).join('')}
+                </select>
+                ${prev ? `<button type="button" class="hq-btn" style="border-color:#facc15;color:#fde047;" onclick="window.magbMV2SelectPreview('')">✕ Exit Preview</button>` : ''}
+              </div>
+            </div>`;
+        })() : ''}
+      </div>`;
+  }
+
+  function renderPreviewBannerHtml() {
+    const prev = (typeof window.magbGetPreviewAs === 'function') ? window.magbGetPreviewAs() : null;
+    if (!prev) return '';
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:8px;background:rgba(250,204,21,0.16);border:2px solid #facc15;color:#fef08a;font-size:11.5px;font-weight:800;letter-spacing:0.04em;">
+        <span>👁️ PREVIEWING AS: <strong style="color:#fff;">${esc(prev.name)}</strong>${prev.status ? ` (${esc(prev.status)})` : ''}</span>
+        <button type="button" class="hq-btn" style="padding:4px 10px;font-size:11px;background:#facc15;color:#05060a;border-color:#000;" onclick="window.magbMV2SelectPreview('')">✕ Exit Preview</button>
       </div>`;
   }
 
@@ -857,6 +917,7 @@
       v2._lastHomeSig = homeSig;
 
       mount.innerHTML = `
+        ${renderPreviewBannerHtml()}
         ${renderBannerHtml()}
         ${v2.jiggleMode ? `
           <div class="tool-topbar" style="justify-content:space-between;">
@@ -885,7 +946,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.3 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.2.12 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -904,6 +965,7 @@
     const customBody = t.id === 'janine' ? renderJaninePanel() : (t.id === 'settings' ? renderSettingsPanel() : (t.id === 'receipts' ? renderReceiptsPanel() : (t.id === 'photos' ? renderPhotosPanel() : '')));
 
     mount.innerHTML = `
+      ${renderPreviewBannerHtml()}
       <div class="tool-topbar">
         <button type="button" class="hq-btn" onclick="window.magbMV2GoHome()">← HQ</button>
         <div style="font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:0.08em;">${tileLabel(t)}</div>
@@ -955,10 +1017,18 @@
   window.magbMV2SetSkin = (id) => { if (!SKINS.some(s => s.id === id)) return; v2.skin = id; try { localStorage.setItem('magb_v2_skin', id); } catch (_e) {} playSfx('open'); renderV2(); };
   window.magbMV2Toggle = (prop, key) => { v2[prop] = !v2[prop]; try { localStorage.setItem(key, v2[prop] ? '1' : '0'); } catch (_e) {} if (prop === 'sfxOn') syncLegacySfxFlag(); playSfx(prop === 'sfxOn' && v2.sfxOn ? 'confirm' : 'toggle'); renderV2(); };
   window.magbMV2TogglePush = async () => {
-    const isOn = (() => { try { return localStorage.getItem('magb_v2_push') === '1' && Notification.permission === 'granted'; } catch (_e) { return false; } })();
-    const res = isOn ? await window.magbDisablePushNotifications() : await window.magbEnablePushNotifications();
-    if (typeof showToast === 'function') showToast(isOn ? 'Push alerts disabled.' : (res.ok ? 'Lock-screen push enabled!' : (res.error || 'Could not enable push')), !isOn && !res.ok);
+    if (v2.pushBusy) return;
+    const isOn = (() => { try { return typeof Notification !== 'undefined' && Notification.permission === 'granted' && localStorage.getItem('magb_v2_push') !== '0'; } catch (_e) { return false; } })();
+    v2.pushBusy = true;
     renderV2();
+    try {
+      const res = isOn ? await window.magbDisablePushNotifications() : await window.magbEnablePushNotifications();
+      playSfx(isOn ? 'back' : (res.ok ? 'confirm' : 'error'));
+      if (typeof showToast === 'function') showToast(isOn ? 'Push alerts disabled.' : (res.ok ? 'Lock-screen push enabled!' : (res.error || 'Could not enable push')), !isOn && !res.ok);
+    } finally {
+      v2.pushBusy = false;
+      renderV2();
+    }
   };
   window.magbMV2HideTile = (id) => { if (!v2.hiddenTiles.includes(id)) v2.hiddenTiles.push(id); try { localStorage.setItem('magb_v2_member_hidden_tiles', JSON.stringify(v2.hiddenTiles)); } catch (_e) {} renderV2(); };
   window.magbMV2ToggleTileVisibility = (id) => { const i = v2.hiddenTiles.indexOf(id); if (i >= 0) v2.hiddenTiles.splice(i, 1); else v2.hiddenTiles.push(id); try { localStorage.setItem('magb_v2_member_hidden_tiles', JSON.stringify(v2.hiddenTiles)); } catch (_e) {} renderV2(); };
@@ -987,6 +1057,39 @@
     playSfx('tab');
     renderV2();
   };
+  window.magbMV2SelectPreview = (val) => {
+    if (typeof window.magbIsMemberHubAdmin !== 'function' || !window.magbIsMemberHubAdmin()) return;
+    if (!val) {
+      window.magbSetPreviewAs(null);
+      v2._lastHomeSig = '';
+      playSfx('back');
+      if (typeof showToast === 'function') showToast('Exited Preview Mode — back to your account.');
+      renderV2();
+      return;
+    }
+    if (val === '__TEST_CREW__') {
+      window.magbSetPreviewAs({ name: 'Test Crew Member', email: 'test.crew@example.com', status: 'Test Crew' });
+      v2._lastHomeSig = '';
+      playSfx('confirm');
+      if (typeof showToast === 'function') showToast('Previewing as Test Crew Member');
+      renderV2();
+      return;
+    }
+    const st = getMemberLiveState();
+    const hit = (st.members || []).find(m =>
+      String(m.email || m['Email Address'] || '').trim() === val ||
+      String(m.name || m['Full Name'] || '').trim() === val
+    );
+    const obj = hit
+      ? { name: String(hit.name || hit['Full Name'] || val).trim(), email: String(hit.email || hit['Email Address'] || '').trim(), status: String(hit.status || hit['Status'] || 'Crew').trim() }
+      : { name: val, email: val.includes('@') ? val : '', status: 'Crew' };
+    window.magbSetPreviewAs(obj);
+    v2._lastHomeSig = '';
+    playSfx('confirm');
+    if (typeof showToast === 'function') showToast('Previewing as ' + obj.name);
+    renderV2();
+  };
+
   window.magbMV2ResetLayout = () => {
     v2.tileOrder = DEFAULT_TILES.map(t => t.id); v2.hiddenTiles = [];
     try { localStorage.removeItem('magb_v2_member_tile_order'); localStorage.removeItem('magb_v2_member_hidden_tiles'); } catch (_e) {}
@@ -1087,6 +1190,123 @@
     v2.pendingDrop = null; renderV2();
   };
 
+  function buildMemberJanineContext(q, st) {
+    const MAX_LEN = 2900;
+    const ql = String(q || '').toLowerCase();
+    const stripMoney = (s) => String(s || '').replace(/\$\s?[\d,]+(?:\.\d{1,2})?/g, '[redacted]').trim();
+    const parseEvDate = (e) => {
+      const s = String(e.date || e['Start Date'] || e['Event Date'] || '').trim();
+      if (!s) return 99999999;
+      const m1 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m1) return (+m1[1]) * 10000 + (+m1[2]) * 100 + (+m1[3]);
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? 99999999 : (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+    };
+    const STOP = new Set(['the','and','for','with','what','when','where','who','how','many','next','step','status','event','events','time','date','tell','about','have','does','from','into','that','this','are','our','all','any','get','give','show','can','you','janine','kevin','member','members','coordinator','location']);
+    const qTokens = ql.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !STOP.has(w));
+    const matchesQuery = (text) => {
+      const tl = String(text || '').toLowerCase();
+      return !!tl && qTokens.some(tok => tl.includes(tok));
+    };
+
+    const events = Array.isArray(st.events) ? st.events : [];
+    const members = Array.isArray(st.members) ? st.members : [];
+    const rawTasks = Array.isArray(window._memberTasks) ? window._memberTasks : (Array.isArray(st.tasks) ? st.tasks : []); const tasks = typeof window.magbFilterTasksForMember === 'function' ? window.magbFilterTasksForMember(rawTasks) : rawTasks;
+    const polls = Array.isArray(st.polls) ? st.polls : [];
+    const alerts = (typeof alertsData !== 'undefined' && Array.isArray(alertsData)) ? alertsData : (Array.isArray(st.alerts) ? st.alerts : []);
+    const projects = (typeof projectsData !== 'undefined' && Array.isArray(projectsData)) ? projectsData : [];
+    const docs = (typeof docsData !== 'undefined' && Array.isArray(docsData)) ? docsData : [];
+    const rsvpsObj = (typeof APP_DATA !== 'undefined' && APP_DATA && APP_DATA.rsvps) ? APP_DATA.rsvps : {};
+
+    const getRsvps = (e) => {
+      const key = e.id || e['Event ID'] || e.title || e['Event Name'] || '';
+      const bucket = rsvpsObj[key] || rsvpsObj[e.title || e['Event Name']] || {};
+      const yes = [], maybe = [];
+      Object.entries(bucket).forEach(([who, val]) => {
+        const v = String(typeof val === 'object' ? (val.status || val.rsvp || '') : val).toLowerCase();
+        if (v === 'in' || v === 'yes' || v === 'going' || v === 'attending') yes.push(who);
+        else if (v === 'maybe' || v === 'tentative') maybe.push(who);
+      });
+      return { yes, maybe };
+    };
+
+    const fmtEvent = (e, full) => {
+      const name = e.title || e['Event Name'] || 'Untitled';
+      const dt = e.date || e['Start Date'] || 'TBD';
+      const status = e.status || e['Status'] || '';
+      const loc = e.location || [e.venue || e['Venue'], e.address || e['Street Address'], e.city || e['City'], e.state || e['State']].filter(Boolean).join(', ') || 'TBD';
+      const lead = e.coordinator || e.lead || e['Lead Coordinator'] || '';
+      const co = e.coCoordinator || e['Co-Coordinator'] || '';
+      const time = e.time || e.startTime || e['Start Time'] || '';
+      const info = stripMoney(e.notes || e.description || e.additionalInfo || e['Additional Information'] || '').slice(0, full ? 140 : 65);
+      const r = getRsvps(e);
+      if (full) {
+        return `${name} (${dt}${time ? ' @ ' + time : ''}) [${status}] | Loc: ${loc}${lead ? ' | Lead: ' + lead : ''}${co ? ', Co: ' + co : ''} | RSVPs In(${r.yes.length}): ${r.yes.slice(0, 10).join(', ') || 'none'}${info ? ' | Info: ' + info : ''}`;
+      }
+      return `${dt}${time ? ' ' + time : ''} ${name} [${status}] @ ${loc}${lead ? ' | Lead: ' + lead : ''} | In:${r.yes.length}${info ? ' | ' + info : ''}`;
+    };
+
+    const sections = [];
+    const today = new Date().toISOString().slice(0, 10);
+    sections.push(`NO-MONEY RULE: Never discuss or guess financial/money figures, balances, expenses, donations, or prices.\nToday: ${today}`);
+
+    if (qTokens.length) {
+      const matchedMembers = members.filter(m => matchesQuery(`${m.name || m['Full Name'] || ''} ${m.discord || m['Discord Name'] || ''}`)).slice(0, 4);
+      if (matchedMembers.length) {
+        sections.push('MATCHED CREW:\n' + matchedMembers.map(m => {
+          const name = m.name || m['Full Name'] || 'Member';
+          const status = m.status || m['Status'] || '';
+          const role = m.role || m['Operational Role'] || '';
+          const town = m.town || m['Town / City'] || '';
+          const gear = m.gear || m['Equipment & Pack'] || '';
+          const disc = m.discord || m['Discord Name'] || '';
+          return `- ${name} [${status}]${role ? ' | Role: ' + role : ''}${town ? ' | Town: ' + town : ''}${disc ? ' | Discord: ' + disc : ''}${gear ? ' | Gear: ' + gear : ''}`;
+        }).join('\n'));
+      }
+      const matchedEvents = events.filter(e => matchesQuery(`${e.title || e['Event Name'] || ''} ${e.location || e['Venue'] || ''} ${e.city || e['City'] || ''}`)).slice(0, 4);
+      if (matchedEvents.length) {
+        sections.push('MATCHED EVENTS:\n' + matchedEvents.map(e => '- ' + fmtEvent(e, true)).join('\n'));
+      }
+    }
+
+    const sortedEvents = events.slice().sort((a, b) => parseEvDate(a) - parseEvDate(b));
+    const todayNum = Number(today.replace(/-/g, ''));
+    const upcoming = sortedEvents.filter(e => parseEvDate(e) >= todayNum && !/cancel|declined/i.test(String(e.status || e['Status'] || '')));
+    const evList = upcoming.length ? upcoming : sortedEvents;
+    sections.push(`UPCOMING EVENTS (${evList.length}):\n` + evList.slice(0, 8).map(e => '- ' + fmtEvent(e, false)).join('\n'));
+
+    const openTasks = tasks.filter(t => !/done|complete|closed/i.test(String(t['Status'] || t.status || '')));
+    if (openTasks.length && /task|work|order|todo|dispatch|assigned/.test(ql)) {
+      sections.push(`OPEN TASKS (${openTasks.length}):\n` + openTasks.slice(0, 6).map(t => `- ${t['Task'] || t['Title'] || t.title || 'Task'} [${t['Status'] || 'Open'}] Assignee: ${t['Assigned To'] || t.assignee || 'Unassigned'}`).join('\n'));
+    }
+    const openPolls = polls.filter(p => !/closed|archived/i.test(String(p.status || p['Status'] || '')));
+    if (openPolls.length) {
+      sections.push(`OPEN POLLS (${openPolls.length}): ` + openPolls.slice(0, 4).map(p => p.question || p['Question'] || '').filter(Boolean).join('; '));
+    }
+    if (alerts.length && /alert|announce|dispatch|news|update/.test(ql)) {
+      sections.push(`DISPATCH ALERTS (${alerts.length}):\n` + alerts.slice(0, 4).map(a => `- ${a.title || a['Title'] || ''}: ${stripMoney(a.message || a['Message'] || '').slice(0, 85)}`).join('\n'));
+    }
+    if (projects.length && /project|workshop|prop|pack|build|ecto/.test(ql)) {
+      sections.push(`WORKSHOP PROJECTS (${projects.length}): ` + projects.slice(0, 8).map(p => `${p['Task'] || p['Project'] || p.title || ''} [${p['Status'] || ''}]`).join('; '));
+    }
+    if (docs.length && /doc|guide|manual|tobin|rule|bylaw|uniform/.test(ql)) {
+      sections.push(`TOBIN'S GUIDE DOCS (${docs.length}): ` + docs.slice(0, 10).map(d => d['Title'] || d.title || '').filter(Boolean).join('; '));
+    }
+
+    let out = '';
+    for (const sec of sections) {
+      if (!sec) continue;
+      const next = out ? out + '\n\n' + sec : sec;
+      if (next.length <= MAX_LEN) out = next;
+      else {
+        const rem = MAX_LEN - out.length - 4;
+        if (rem > 100) out += '\n\n' + sec.slice(0, rem) + '...';
+        break;
+      }
+    }
+    return out;
+  }
+
   window.magbMV2SendJanine = async () => {
     if (v2.janineThinking) return;
     const inp = document.getElementById('v2-m-janine-input');
@@ -1100,12 +1320,12 @@
     if (logPre) logPre.scrollTop = logPre.scrollHeight;
     try {
       const st = getMemberLiveState();
-      const nextEvents = (st.events || []).slice(0, 8).map(e => `${e.date || e['Start Date'] || ''} ${e.title || e['Event Name'] || ''}`).join('; ');
+      const ctx = buildMemberJanineContext(q, st);
       const res = await postMemberActionJson({
         action: 'askJanine',
         prompt: q,
         persona: v2.skin === 'atc' ? 'kevin' : 'janine',
-        contextSummary: `Upcoming events: ${nextEvents || 'None listed'}.`
+        contextSummary: ctx
       });
       const rawReply = res && res.reply;
       let replyText = typeof rawReply === 'string' ? rawReply.trim() : (rawReply && (rawReply.text || rawReply.message) || '');
@@ -1139,6 +1359,7 @@
     } catch (_e) {}
   }
 
+  window.renderMagbMemberSwitchboardV2 = renderV2;
   document.addEventListener('DOMContentLoaded', () => {
     renderV2();
     setTimeout(syncAdminMemberToggles, 1200);
@@ -1272,7 +1493,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.3) ---
+  // --- Discreet Bug Report Modal (v2.2.12) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -1283,7 +1504,7 @@
     wrap.innerHTML = `
       <div class="v2-bug-dialog">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <strong style="font-size:13px;letter-spacing:0.04em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;">` + BUG_SVG.replace('width="11" height="11"', 'width="14" height="14"') + ` Report a Bug</strong>
+          <strong style="font-size:13px;letter-spacing:0.04em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg> Report a Bug</strong>
           <button type="button" class="hq-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('v2-m-bug-modal')?.remove()">✕</button>
         </div>
         <p style="font-size:11.5px;color:#94a3b8;margin:0 0 10px;">Tell us what happened — your app version, skin, and device info are attached automatically.</p>
@@ -1314,7 +1535,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.3',
+        version: 'v2.2.12',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),
