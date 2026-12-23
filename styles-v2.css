@@ -1296,5 +1296,26 @@ body.v2-active {
   background: var(--accent, #a3e635);
   color: #05060a;
 }
-    /* v2.0.4: Hide redundant legacy v1 comms sub-nav */
-    body.v2-active #subnav-comms { display: none !important; }
+    /* v2.1.0: Legacy subnavs scrubbed from DOM */
+
+    /* v2.1.0: Discreet footer bug report link & lightweight modal */
+    .v2-bug-link {
+      background: transparent; border: 0; padding: 0; margin: 0;
+      color: #64748b; font-size: 10.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; opacity: 0.85;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .v2-bug-link:hover { opacity: 1; color: #cbd5e1; text-decoration: underline; }
+    .v2-bug-backdrop {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(2,6,23,0.78);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .v2-bug-dialog {
+      width: 100%; max-width: 420px; background: var(--bg-panel, #0d1324);
+      border: 2px solid var(--border-strong, #334155); padding: 16px;
+      color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    /* v2.1.0: Lock dispatch banner min-height & smooth alert glow transitions */
+    .dispatch-banner { min-height: 44px; box-sizing: border-box; }
+    .switch-key { transition: box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease; }

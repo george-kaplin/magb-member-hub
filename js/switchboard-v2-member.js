@@ -34,11 +34,11 @@
   ];
 
   const SKIN_ICONS = {
-    gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', workshop:'5', docs:'48', settings:'45' },
-    synthwave: { events:'synth_ferrari', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', workshop:'sw_5', docs:'sw_48', settings:'sw_45' },
-    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', workshop:'23', docs:'rgb_docs', settings:'46' },
-    atc:       { events:'28', rsvp:'43', photos:'atc_holtzmann', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', workshop:'22', docs:'atc_docs', settings:'47' },
-    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', workshop:'13', docs:'53', settings:'36' }
+    gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', workshop:'5', receipts:'18', docs:'48', settings:'45' },
+    synthwave: { events:'synth_ferrari', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', workshop:'sw_5', receipts:'sw_18', docs:'sw_48', settings:'sw_45' },
+    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', workshop:'23', receipts:'rgb_expenses', docs:'rgb_docs', settings:'46' },
+    atc:       { events:'28', rsvp:'43', photos:'atc_kevin_sax', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', workshop:'22', receipts:'atc_expenses', docs:'atc_docs', settings:'47' },
+    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', workshop:'13', receipts:'sumerian_expenses', docs:'53', settings:'36' }
   };
 
   const SUBNAV_ICONS = {
@@ -56,6 +56,7 @@
     { id:'polls',    bank:'firehouse', title:'Polls',      sub:'Crew Voting',         subtabs:[] },
     { id:'roster',   bank:'firehouse', title:'Roster',     sub:'Crew & My Profile',   subtabs:[] },
     { id:'workshop', bank:'firehouse', title:'Workshop',   sub:'Builds & Props',      subtabs:[] },
+    { id:'receipts', bank:'firehouse', title:'Receipts',   sub:'Submit Receipt',      subtabs:[] },
     { id:'docs',     bank:'firehouse', title:'Docs',       sub:"Tobin's Guide",       subtabs:[] },
     { id:'settings', bank:'firehouse', title:'Settings',   sub:'Skins & Layout',      subtabs:[] }
   ];
@@ -63,7 +64,7 @@
   const SUMERIAN_LABELS = {
     events:'Portals', rsvp:'Summons', photos:'Visions', dispatch:'Screams',
     janine:'Oracle', polls:'Omens', roster:'Acolytes', workshop:'Forge',
-    docs:'Scrolls', settings:'Rituals'
+    receipts:'Tithes', docs:'Scrolls', settings:'Rituals'
   };
 
   const v2 = {
@@ -96,7 +97,13 @@
     janineMessages: [
       { role: 'bot', text: "Ghostbusters, whaddaya want? Ask me about upcoming troops, your tasks, or crew info — or tap 📎 to drop an Event Photo or Receipt!" }
     ],
-    pendingDrop: null
+    pendingDrop: null,
+    photoSearch: '',
+    receiptForm: {
+      dataUrl: '', mimeType: 'image/jpeg', fileName: '', vendor: '', amount: '',
+      date: new Date().toISOString().slice(0, 10), purpose: '', linkedEvent: '',
+      approvedBy: '', preApproved: false, scanning: false, busy: false, confirmation: null, error: ''
+    }
   };
 
   window.magbMemberV2 = v2;
@@ -258,7 +265,7 @@
     b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
-    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings';
+    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'receipts' || v2.activeTile === 'photos';
     b.classList.toggle('v2-home-open', isHome);
     b.classList.toggle('v2-tool-open', !isHome && !isCustom);
     b.classList.toggle('v2-custom-panel-open', isCustom);
@@ -332,6 +339,183 @@
             <span class="jiggle-arrow-btn" role="button" title="Move Right" onclick="event.stopPropagation();window.magbMV2MoveTileInBank('${t.id}', 1)">▶</span>
           </span>` : ''}
       </button>`;
+  }
+
+  function renderPhotosPanel() {
+    const st = getMemberLiveState();
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const q = String(v2.photoSearch || '').trim().toLowerCase();
+    const allEvents = (Array.isArray(st.events) ? st.events.slice() : []).sort((a, b) => {
+      const da = String(a.date || a['Date'] || a['Event Date'] || '');
+      const db = String(b.date || b['Date'] || b['Event Date'] || '');
+      return db.localeCompare(da);
+    });
+    const filtered = allEvents.filter(e => {
+      if (!q) return true;
+      const hay = `${e.title || e['Event Name'] || ''} ${e.date || e['Date'] || ''} ${e.location || e['City/Town'] || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    return `
+      <div class="v2-custom-panel">
+        <div class="v2-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--border-soft);margin-bottom:8px;">
+            <h3 style="margin:0;">📸 Event Photos — Shared Drive</h3>
+            <a href="https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA" target="_blank" rel="noopener" class="hq-btn" style="text-decoration:none;background:var(--accent);color:#05060a;border-color:#000;">📁 Open Drive ↗</a>
+          </div>
+          <p style="font-size:12px;color:#94a3b8;margin:0 0 10px;">Tap any troop below to view or upload show photos straight to its Shared Drive album.</p>
+          <input type="text" value="${esc(v2.photoSearch)}" placeholder="Search events by name, date, or town..."
+            oninput="window.magbMV2SetPhotoSearch(this.value)"
+            style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px 10px;font-size:12.5px;margin-bottom:10px;" />
+          <div id="v2-m-photos-event-list" style="display:flex;flex-direction:column;gap:8px;">
+            ${filtered.length ? filtered.slice(0, 60).map(e => {
+              const name = String(e.title || e['Event Name'] || 'Event').trim();
+              const dt = String(e.date || e['Date'] || e['Event Date'] || '').trim();
+              const loc = String(e.location || e['City/Town'] || '').trim();
+              return `
+                <div class="v2-recruit-row">
+                  <div>
+                    <div style="font-weight:900;font-size:13px;color:#f8fafc;">${esc(name)}</div>
+                    <div style="font-size:11px;color:#94a3b8;">${esc([dt, loc].filter(Boolean).join(' • ') || 'Shared Drive Album')}</div>
+                  </div>
+                  <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;white-space:nowrap;"
+                    onclick="window.magbMV2OpenEventPhotos('${escJs(name)}', '${escJs(dt)}')">📸 Photos</button>
+                </div>`;
+            }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:12px 0;text-align:center;">No matching events found.</div>'}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderReceiptsPanel() {
+    const rf = v2.receiptForm;
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const events = Array.isArray(getMemberLiveState().events) ? getMemberLiveState().events : [];
+
+    if (rf.confirmation) {
+      const c = rf.confirmation;
+      return `
+        <div class="v2-custom-panel">
+          <div class="v2-card" style="border-color:var(--accent);text-align:center;padding:22px 16px;">
+            <div style="font-size:34px;margin-bottom:8px;">✅</div>
+            <h3 style="margin-bottom:6px;">Receipt Submitted!</h3>
+            <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 14px;">Your receipt has been uploaded and sent to the Treasurers &amp; Executive Board for reimbursement review.</p>
+            <div style="text-align:left;background:rgba(0,0,0,0.35);border:1px solid var(--border-soft);padding:12px;font-size:12px;display:flex;flex-direction:column;gap:5px;margin-bottom:16px;">
+              <div><strong>Confirmation ID:</strong> ${esc(c.receiptId)}</div>
+              <div><strong>Vendor:</strong> ${esc(c.vendor)}</div>
+              <div><strong>Amount:</strong> $${esc(c.amount)}</div>
+              <div><strong>Receipt Date:</strong> ${esc(c.date)}</div>
+              <div><strong>Submitted:</strong> ${esc(c.submittedAt)}</div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbMV2ResetReceipt()">+ Submit Another Receipt</button>
+              <button type="button" class="hq-btn" onclick="window.magbMV2GoHome()">← Back to HQ</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const evOpts = events.slice(0, 30).map(e => {
+      const name = String(e.title || e['Event Name'] || '').trim();
+      if (!name) return '';
+      const dt = String(e.date || e['Event Date'] || '').trim();
+      return `<option value="${esc(name)}" ${rf.linkedEvent === name ? 'selected' : ''}>${esc(dt ? dt + ' — ' + name : name)}</option>`;
+    }).join('');
+
+    const canSubmit = !!(rf.dataUrl && rf.vendor.trim() && Number(String(rf.amount).replace(/[^0-9.]/g, '')) > 0 && rf.preApproved && !rf.busy);
+
+    return `
+      <div class="v2-custom-panel">
+        <div class="v2-card" style="border-color:#f59e0b;background:rgba(245,158,11,0.10);">
+          <h3 style="color:#fde047;margin-bottom:6px;">⚠️ Prior Approval Required</h3>
+          <p style="font-size:12px;color:#fef3c7;margin:0;line-height:1.45;">
+            All MAGB purchases <strong>must be pre-approved by an Executive Board Officer</strong> before buying.
+            Unapproved expenses may not be reimbursed. This upload is private &amp; write-only — once submitted, only Treasurers and Command Staff can view your receipt.
+          </p>
+        </div>
+
+        <div class="v2-card">
+          <h3>🧾 Submit Pre-Approved Receipt</h3>
+
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;">1. Receipt Photo *</label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <label class="hq-btn" style="cursor:pointer;background:var(--accent);color:#05060a;border-color:#000;">
+                📷 ${rf.dataUrl ? 'Change Receipt Photo' : 'Take / Choose Receipt Photo'}
+                <input type="file" accept="image/*" style="display:none;" onchange="window.magbMV2ReceiptFile(this)" />
+              </label>
+              ${rf.dataUrl ? `
+                <button type="button" class="hq-btn" ${rf.scanning ? 'disabled' : ''} onclick="window.magbMV2ReceiptScan()">
+                  ${rf.scanning ? 'Scanning...' : '✨ Auto-Fill from Photo'}
+                </button>` : ''}
+            </div>
+            ${rf.dataUrl ? `
+              <div style="margin-top:8px;display:flex;align-items:center;gap:10px;">
+                <img src="${rf.dataUrl}" alt="Receipt preview" style="width:68px;height:68px;object-fit:cover;border:2px solid var(--accent);" />
+                <span style="font-size:11.5px;color:#cbd5e1;">${esc(rf.fileName || 'Receipt ready')}</span>
+              </div>` : ''}
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">2. Vendor / Store *</label>
+              <input type="text" value="${esc(rf.vendor)}" placeholder="e.g., Home Depot, Amazon"
+                oninput="window.magbMV2ReceiptField('vendor', this.value)"
+                style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">3. Total Amount ($) *</label>
+              <input type="number" step="0.01" min="0.01" value="${esc(rf.amount)}" placeholder="0.00"
+                oninput="window.magbMV2ReceiptField('amount', this.value)"
+                style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">4. Receipt Date</label>
+              <input type="date" value="${esc(rf.date)}"
+                onchange="window.magbMV2ReceiptField('date', this.value)"
+                style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">5. Pre-Approved By (Officer)</label>
+              <input type="text" value="${esc(rf.approvedBy)}" placeholder="e.g., David, Josh, Dave M."
+                oninput="window.magbMV2ReceiptField('approvedBy', this.value)"
+                style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">6. Linked Event (Optional)</label>
+              <select onchange="window.magbMV2ReceiptField('linkedEvent', this.value)"
+                style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;">
+                <option value="">— General / Workshop / None —</option>
+                ${evOpts}
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">7. What was this for?</label>
+            <input type="text" value="${esc(rf.purpose)}" placeholder="Short note (e.g., Slime Lab glue &amp; cups)"
+              oninput="window.magbMV2ReceiptField('purpose', this.value)"
+              style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;" />
+          </div>
+
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:10px;background:rgba(0,0,0,0.35);border:1px solid var(--border-soft);margin-bottom:12px;cursor:pointer;font-size:12px;color:#f8fafc;">
+            <input type="checkbox" ${rf.preApproved ? 'checked' : ''} onchange="window.magbMV2ReceiptToggleApproved(this.checked)" style="margin-top:2px;" />
+            <span><strong>I confirm</strong> this purchase received prior approval from an MAGB Executive Board Officer.</span>
+          </label>
+
+          ${rf.error ? `<div style="padding:8px 10px;margin-bottom:10px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12px;">${esc(rf.error)}</div>` : ''}
+
+          <button id="v2-m-receipt-submit" type="button" class="hq-btn"
+            style="width:100%;padding:11px;font-size:13px;background:${canSubmit ? 'var(--accent)' : '#334155'};color:${canSubmit ? '#05060a' : '#94a3b8'};border-color:#000;"
+            ${canSubmit ? '' : 'disabled'} onclick="window.magbMV2ReceiptSubmit()">
+            ${rf.busy ? 'Uploading Receipt...' : '✓ Submit Receipt for Reimbursement'}
+          </button>
+        </div>
+      </div>`;
   }
 
   function renderJaninePanel() {
@@ -470,6 +654,10 @@
         ? `${counts.dispatch} active dispatch alert${counts.dispatch > 1 ? 's' : ''} / task${counts.dispatch > 1 ? 's' : ''} waiting.`
         : 'All Firehouse systems nominal — magb-suite live.';
 
+      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, userLabel, v2.tileOrder, v2.hiddenTiles, tiles.map(x => x.id), alertHeadline, counts]);
+      if (v2._lastHomeSig === homeSig && mount.querySelector('.bank-grid')) return;
+      v2._lastHomeSig = homeSig;
+
       mount.innerHTML = `
         ${renderBannerHtml()}
         ${v2.jiggleMode ? `
@@ -500,13 +688,14 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.0.7 • 5 Skins • Native Pixel Scaling</span>
-            <span>501(c)(3) Nonprofit</span>
+            <span>MAGB Member Hub v2.1.0 • 5 Skins • Native Pixel Scaling</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
       return;
     }
 
+    v2._lastHomeSig = '';
     const t = DEFAULT_TILES.find(x => x.id === v2.activeTile) || DEFAULT_TILES[0];
     const subnavHtml = t.subtabs.length ? `
       <div class="subnav" data-count="${t.subtabs.length}">
@@ -515,7 +704,7 @@
             <img src="${subnavIconSrc(t.id, i)}" alt="" />${lbl}
           </button>`).join('')}
       </div>` : '';
-    const customBody = t.id === 'janine' ? renderJaninePanel() : (t.id === 'settings' ? renderSettingsPanel() : '');
+    const customBody = t.id === 'janine' ? renderJaninePanel() : (t.id === 'settings' ? renderSettingsPanel() : (t.id === 'receipts' ? renderReceiptsPanel() : (t.id === 'photos' ? renderPhotosPanel() : '')));
 
     mount.innerHTML = `
       <div class="tool-topbar">
@@ -528,7 +717,7 @@
   }
 
   function routeUnderlyingLivePanel(tileId, subIdx) {
-    if (tileId === 'janine' || tileId === 'settings') return;
+    if (tileId === 'janine' || tileId === 'settings' || tileId === 'receipts' || tileId === 'photos') return;
     try {
       if (tileId === 'events') {
         if (typeof switchTab === 'function') switchTab(subIdx === 1 ? 'comments' : 'events');
@@ -759,4 +948,187 @@
       };
     }
   });
+  // --- Write-Only Member Receipt Upload Handlers (v2.0.8) ---
+  function updateReceiptSubmitBtn() {
+    const rf = v2.receiptForm;
+    const btn = document.getElementById('v2-m-receipt-submit');
+    if (!btn) return;
+    const ok = !!(rf.dataUrl && rf.vendor.trim() && Number(String(rf.amount).replace(/[^0-9.]/g, '')) > 0 && rf.preApproved && !rf.busy);
+    btn.disabled = !ok;
+    btn.style.background = ok ? 'var(--accent)' : '#334155';
+    btn.style.color = ok ? '#05060a' : '#94a3b8';
+  }
+  window.magbMV2ReceiptField = (key, val) => {
+    v2.receiptForm[key] = val;
+    v2.receiptForm.error = '';
+    updateReceiptSubmitBtn();
+  };
+  window.magbMV2ReceiptToggleApproved = (checked) => {
+    v2.receiptForm.preApproved = !!checked;
+    v2.receiptForm.error = '';
+    updateReceiptSubmitBtn();
+  };
+  window.magbMV2ReceiptFile = async (input) => {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const compressed = await compressImageForUpload(file, 1600, 0.82);
+    v2.receiptForm.dataUrl = compressed.dataUrl;
+    v2.receiptForm.mimeType = compressed.mimeType || 'image/jpeg';
+    v2.receiptForm.fileName = file.name || 'receipt.jpg';
+    v2.receiptForm.error = '';
+    renderV2();
+  };
+  window.magbMV2ReceiptScan = async () => {
+    const rf = v2.receiptForm;
+    if (!rf.dataUrl || rf.scanning) return;
+    rf.scanning = true;
+    rf.error = '';
+    renderV2();
+    try {
+      const res = await postMemberActionJson({
+        action: 'scanReceiptWithGemini',
+        dataUrl: rf.dataUrl,
+        mimeType: rf.mimeType
+      });
+      if (res && res.ok && res.parsed) {
+        const p = res.parsed;
+        if (p.vendor) rf.vendor = String(p.vendor).trim();
+        if (p.amount) rf.amount = String(p.amount).replace(/[^0-9.]/g, '').trim();
+        if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(String(p.date).trim())) rf.date = String(p.date).trim();
+        if (p.notes && !rf.purpose) rf.purpose = String(p.notes).trim();
+      } else {
+        rf.error = 'Auto-fill could not read all fields — please fill them in manually.';
+      }
+    } catch (err) {
+      rf.error = 'Auto-fill hiccup — please enter the details manually.';
+    }
+    rf.scanning = false;
+    renderV2();
+  };
+  window.magbMV2ReceiptSubmit = async () => {
+    const rf = v2.receiptForm;
+    if (rf.busy) return;
+    rf.busy = true;
+    rf.error = '';
+    renderV2();
+    try {
+      const res = await postMemberActionJson({
+        action: 'submitMemberReceipt',
+        dataUrl: rf.dataUrl,
+        mimeType: rf.mimeType,
+        vendor: rf.vendor.trim(),
+        amount: rf.amount,
+        date: rf.date,
+        purpose: rf.purpose.trim(),
+        linkedEvent: rf.linkedEvent,
+        approvedBy: rf.approvedBy.trim(),
+        preApproved: rf.preApproved,
+        memberName: getMemberUserLabel()
+      });
+      if (res && res.ok) {
+        rf.confirmation = {
+          receiptId: res.receiptId || 'Submitted',
+          vendor: res.vendor || rf.vendor.trim(),
+          amount: res.amount || rf.amount,
+          date: res.date || rf.date,
+          submittedAt: res.submittedAt || new Date().toLocaleString()
+        };
+      } else {
+        rf.error = (res && res.error) ? String(res.error) : 'Could not upload receipt. Please try again.';
+      }
+    } catch (err) {
+      rf.error = 'Connection error: ' + err.message;
+    }
+    rf.busy = false;
+    renderV2();
+  };
+  window.magbMV2ResetReceipt = () => {
+    v2.receiptForm = {
+      dataUrl: '', mimeType: 'image/jpeg', fileName: '', vendor: '', amount: '',
+      date: new Date().toISOString().slice(0, 10), purpose: '', linkedEvent: '',
+      approvedBy: '', preApproved: false, scanning: false, busy: false, confirmation: null, error: ''
+    };
+    renderV2();
+  };
+
+  window.magbMV2SetPhotoSearch = (val) => {
+    v2.photoSearch = String(val || '');
+    const list = document.getElementById('v2-m-photos-event-list');
+    if (!list) { renderV2(); return; }
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderPhotosPanel();
+    const fresh = tmp.querySelector('#v2-m-photos-event-list');
+    if (fresh) list.innerHTML = fresh.innerHTML;
+  };
+  window.magbMV2OpenEventPhotos = (eventName, eventDate) => {
+    if (typeof openMemberEventPhotosModal === 'function') {
+      openMemberEventPhotosModal(eventName, eventDate);
+    } else {
+      window.open('https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', '_blank', 'noopener');
+    }
+  };
+
+  // --- Discreet Bug Report Modal (v2.1.0) ---
+  window.magbMV2OpenBugModal = () => {
+    const existing = document.getElementById('v2-m-bug-modal');
+    if (existing) existing.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'v2-m-bug-modal';
+    wrap.className = 'v2-bug-backdrop';
+    wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+    wrap.innerHTML = `
+      <div class="v2-bug-dialog">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <strong style="font-size:13px;letter-spacing:0.04em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;">` + BUG_SVG.replace('width="11" height="11"', 'width="14" height="14"') + ` Report a Bug</strong>
+          <button type="button" class="hq-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('v2-m-bug-modal')?.remove()">✕</button>
+        </div>
+        <p style="font-size:11.5px;color:#94a3b8;margin:0 0 10px;">Tell us what happened — your app version, skin, and device info are attached automatically.</p>
+        <textarea id="v2-m-bug-desc" rows="4" placeholder="Describe the issue (what you tapped and what went wrong)..."
+          style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;margin-bottom:10px;resize:vertical;"></textarea>
+        <div id="v2-m-bug-status" style="font-size:11.5px;color:#fca5a5;margin-bottom:8px;display:none;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="hq-btn" onclick="document.getElementById('v2-m-bug-modal')?.remove()">Cancel</button>
+          <button id="v2-m-bug-send" type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbMV2SendBugReport()">Send Report</button>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+    setTimeout(() => document.getElementById('v2-m-bug-desc')?.focus(), 30);
+  };
+  window.magbMV2SendBugReport = async () => {
+    const ta = document.getElementById('v2-m-bug-desc');
+    const st = document.getElementById('v2-m-bug-status');
+    const btn = document.getElementById('v2-m-bug-send');
+    const desc = (ta && ta.value || '').trim();
+    if (!desc) {
+      if (st) { st.textContent = 'Please enter a short description of the issue.'; st.style.display = 'block'; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+    if (st) st.style.display = 'none';
+    try {
+      const res = await postMemberActionJson({
+        action: 'reportAppBug',
+        description: desc,
+        appName: 'MAGB Member Hub',
+        version: 'v2.1.0',
+        skin: v2.skin,
+        activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
+        reporterName: getMemberUserLabel(),
+        screenSize: `${window.innerWidth}x${window.innerHeight}`,
+        userAgent: navigator.userAgent || ''
+      });
+      if (res && res.ok) {
+        document.getElementById('v2-m-bug-modal')?.remove();
+        if (typeof showToast === 'function') showToast('Bug report sent — thank you!');
+        else alert('Bug report sent — thank you!');
+      } else {
+        if (st) { st.textContent = (res && res.error) || 'Could not send report — please try again.'; st.style.display = 'block'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Send Report'; }
+      }
+    } catch (err) {
+      if (st) { st.textContent = 'Connection error: ' + err.message; st.style.display = 'block'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Send Report'; }
+    }
+  };
+
 })();
