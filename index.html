@@ -1423,7 +1423,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.14';
+    const APP_VERSION = 'v2.2.17';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2030,27 +2030,81 @@ function doPost(e) {
       render();
     }
 
-    function upsertRsvp(eventTitle, rawName, status) {
-      const name = rawName.trim();
-      if (name && typeof setRememberedMemberName === 'function') setRememberedMemberName(name);
+    function getLockedMemberRsvpName() {
+      try {
+        if (typeof window.magbGetPreviewAs === 'function') {
+          const prev = window.magbGetPreviewAs();
+          if (prev && prev.name) return String(prev.name).trim();
+        }
+        const email = (typeof window.magbGetRealMemberEmail === 'function') ? String(window.magbGetRealMemberEmail() || '').trim().toLowerCase() : '';
+        if (email && typeof APP_DATA !== 'undefined' && Array.isArray(APP_DATA.members)) {
+          const hit = APP_DATA.members.find((m) =>
+            String(m.email || m['Email Address'] || '').trim().toLowerCase() === email ||
+            String(m.secondaryEmail || m['Secondary Email'] || '').trim().toLowerCase() === email
+          );
+          if (hit && (hit.name || hit['Full Name'])) return String(hit.name || hit['Full Name']).trim();
+        }
+        if (window.currentMemberUser && window.currentMemberUser.name) return String(window.currentMemberUser.name).trim();
+        if (typeof myMemberName !== 'undefined' && myMemberName) return String(myMemberName).trim();
+      } catch (_e) {}
+      return '';
+    }
+    window.getLockedMemberRsvpName = getLockedMemberRsvpName;
+
+    function getMyAddedGuestsMap() {
+      try { return JSON.parse(localStorage.getItem('magb_member_added_guests_v1') || '{}') || {}; } catch (_e) { return {}; }
+    }
+    function recordMyAddedGuest(eventTitle, guestName, added) {
+      try {
+        const map = getMyAddedGuestsMap();
+        const key = String(eventTitle || '').trim();
+        const list = Array.isArray(map[key]) ? map[key] : [];
+        const low = String(guestName || '').trim().toLowerCase();
+        const filtered = list.filter((x) => String(x).toLowerCase() !== low);
+        if (added) filtered.push(String(guestName || '').trim());
+        map[key] = filtered;
+        localStorage.setItem('magb_member_added_guests_v1', JSON.stringify(map));
+      } catch (_e) {}
+    }
+    window.magbIsMyAddedGuest = (eventTitle, guestName, noteStr) => {
+      const me = getLockedMemberRsvpName();
+      if (me && noteStr && String(noteStr).toLowerCase() === (`guest of ${me}`).toLowerCase()) return true;
+      const map = getMyAddedGuestsMap();
+      const list = Array.isArray(map[String(eventTitle || '').trim()]) ? map[String(eventTitle || '').trim()] : [];
+      return list.some((x) => String(x).toLowerCase() === String(guestName || '').trim().toLowerCase());
+    };
+
+    function upsertRsvp(eventTitle, rawName, status, opts) {
+      const name = String(rawName || '').trim();
+      const options = (opts && typeof opts === 'object') ? opts : {};
+      const isGuestMode = Boolean(options.isGuest);
       if (!name) {
-        showToast('Please pick or enter your name first.', true);
+        showToast('Please sign in or enter a name first.', true);
         return;
       }
+      if (isGuestMode && isRosterMember(name)) {
+        showToast(`${name} is on the roster — they need to RSVP from their own account.`, true);
+        return;
+      }
+      if (!isGuestMode && name && typeof setRememberedMemberName === 'function') setRememberedMemberName(name);
       if (!rsvpsByEvent[eventTitle]) rsvpsByEvent[eventTitle] = [];
       const list = rsvpsByEvent[eventTitle];
       const existing = list.find((r) => r.name.toLowerCase() === name.toLowerCase());
-      const isGuest = !isRosterMember(name);
+      const isGuest = isGuestMode || !isRosterMember(name);
+      const hostName = options.hostName || getLockedMemberRsvpName() || '';
+      const note = options.note || (isGuest ? (hostName ? `Guest of ${hostName}` : 'Guest') : 'Member App RSVP');
 
       if (existing) {
         existing.status = status;
+        existing.note = note;
         showToast(`Updated ${name}'s RSVP for ${eventTitle} to "${status}"!`);
       } else {
-        list.push({ name, status });
+        list.push({ name, status, note });
         showToast(`Saved ${name}${isGuest ? ' (Guest)' : ''}'s RSVP (${status}) for ${eventTitle}!`);
       }
-      const note = isGuest ? 'Guest' : 'Member App RSVP';
-      if (name && typeof setMyMemberName === 'function') setMyMemberName(name);
+      if (isGuest) {
+        recordMyAddedGuest(eventTitle, name, status !== 'No');
+      }
       postMemberAction({ action: 'rsvp', eventName: eventTitle, memberName: name, status, note });
       saveJson(RSVP_KEY, rsvpsByEvent);
       renderEvents();
@@ -2204,7 +2258,9 @@ function doPost(e) {
               } else if (r.status === 'No') {
                 pillClass = 'bg-red-950/50 text-red-300 border-red-500/40 line-through';
               }
-              return `<button type="button" data-pick-name="${escapeHtml(r.name)}" title="Click to edit RSVP" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border transition-colors hover:border-lime-400 ${pillClass}">${prefix}${escapeHtml(r.name)}${guestTag}</button>`;
+              const canRemoveGuest = isGuest && r.status !== 'No' && typeof window.magbIsMyAddedGuest === 'function' && window.magbIsMyAddedGuest(evt.title, r.name, r.note);
+              const rmBtn = canRemoveGuest ? ` <button type="button" data-remove-guest="${escapeHtml(r.name)}" title="Remove your guest" class="ml-1 text-red-300 hover:text-red-200 font-bold">✕</button>` : '';
+              return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border ${pillClass}">${prefix}${escapeHtml(r.name)}${guestTag}${rmBtn}</span>`;
             }).join('')
           : '<span class="text-xs text-slate-500 italic">No RSVPs yet — be the first to sign up!</span>';
 
@@ -2253,19 +2309,23 @@ function doPost(e) {
           <div class="pt-3 border-t border-slate-800/80">
             <div class="flex items-center justify-between mb-2">
               <p class="text-xs font-semibold uppercase tracking-wider text-pink-400">Who's Coming (${entries.length})</p>
-              <span class="text-[11px] text-slate-500">Tap a name to edit RSVP</span>
+              <span class="text-[11px] text-slate-500">Guests count toward crew total</span>
             </div>
             <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
           </div>
 
-          <form class="flex flex-wrap gap-2 pt-1 mt-auto">
-            <input type="text" list="member-roster-list" value="${escapeHtml(myMemberName || '')}" placeholder="Pick or type your name..." aria-label="Name for ${escapeHtml(evt.title)}" class="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          <form data-self-rsvp-form class="flex flex-wrap items-center gap-2 pt-1 mt-auto">
+            <span class="flex-1 min-w-[140px] bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs text-lime-200 font-semibold truncate">🔒 ${escapeHtml(getLockedMemberRsvpName() || 'Sign in to RSVP')}</span>
             <select aria-label="RSVP Status" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400 shrink-0">
               <option value="Yes">RSVP: Yes</option>
               <option value="Tentative">RSVP: Tentative</option>
               <option value="No">RSVP: Can't Go</option>
             </select>
-            <button type="submit" class="px-3.5 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0 whitespace-nowrap">Save RSVP</button>
+            <button type="submit" class="px-3.5 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0 whitespace-nowrap">Save My RSVP</button>
+          </form>
+          <form data-guest-rsvp-form class="flex flex-wrap items-center gap-2 pt-1">
+            <input type="text" placeholder="Add family / guest name..." aria-label="Guest name for ${escapeHtml(evt.title)}" class="flex-1 min-w-[150px] bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <button type="submit" class="px-3 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/50 font-bold text-xs rounded-xl shrink-0 whitespace-nowrap">+ Add Guest</button>
           </form>
         `;
 
@@ -2277,9 +2337,13 @@ function doPost(e) {
             infoBtn.textContent = closed ? '▶ Click here for additional information' : '▼ Hide additional information';
           });
         }
-        const form = card.querySelector('form');
-        const input = card.querySelector('input');
-        const select = card.querySelector('select');
+        const form = card.querySelector('[data-self-rsvp-form]');
+        const select = form ? form.querySelector('select') : null;
+        const lockedMe = getLockedMemberRsvpName();
+        if (select && lockedMe) {
+          const myExisting = entries.find((r) => String(r.name || '').trim().toLowerCase() === lockedMe.toLowerCase());
+          if (myExisting) select.value = myExisting.status;
+        }
 
         const qrBtn = card.querySelector('[data-action="show-qr"]');
         if (qrBtn) qrBtn.addEventListener('click', () => {
@@ -2288,19 +2352,33 @@ function doPost(e) {
         });
         const epBtn = card.querySelector('[data-action="event-photos"]');
         if (epBtn) epBtn.addEventListener('click', () => openMemberEventPhotosModal(evt.title, evt.date || ''));
-        card.querySelectorAll('[data-pick-name]').forEach((btn) => {
+
+        card.querySelectorAll('[data-remove-guest]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            input.value = btn.dataset.pickName;
-            const found = entries.find((r) => r.name === btn.dataset.pickName);
-            if (found) select.value = found.status;
-            input.focus();
+            const gn = btn.dataset.removeGuest;
+            if (gn) upsertRsvp(evt.title, gn, 'No', { isGuest: true, note: 'Guest Removed' });
           });
         });
 
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          upsertRsvp(evt.title, input.value, select.value);
-        });
+        if (form && select) {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const me = getLockedMemberRsvpName();
+            if (!me) { showToast('Please sign in with your MAGB account to RSVP.', true); return; }
+            upsertRsvp(evt.title, me, select.value);
+          });
+        }
+        const guestForm = card.querySelector('[data-guest-rsvp-form]');
+        if (guestForm) {
+          const gInp = guestForm.querySelector('input');
+          guestForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const gn = gInp ? gInp.value.trim() : '';
+            if (!gn) { showToast('Enter a family or guest name first.', true); return; }
+            upsertRsvp(evt.title, gn, 'Yes', { isGuest: true, hostName: getLockedMemberRsvpName() });
+            if (gInp) gInp.value = '';
+          });
+        }
 
 
         targetParent.appendChild(card);
@@ -3717,7 +3795,7 @@ function doPost(e) {
     updateOfflineBanner();
 
     if (memberPasscode) {
-      // v2.2.14: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
+      // v2.2.17: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
       magbIdbGet('member_snapshot_v1').then((snap) => {
         if (!snap || window.__magbMemberLiveHydrated) return;
         if (Array.isArray(snap.events)) APP_DATA.events = snap.events;
@@ -4146,7 +4224,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.14 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.17 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
