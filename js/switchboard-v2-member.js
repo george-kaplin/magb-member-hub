@@ -409,7 +409,7 @@
     b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
-    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'receipts' || v2.activeTile === 'photos';
+    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'receipts' || v2.activeTile === 'photos' || v2.activeTile === 'rsvp';
     b.classList.toggle('v2-home-open', isHome);
     b.classList.toggle('v2-tool-open', !isHome && !isCustom);
     b.classList.toggle('v2-custom-panel-open', isCustom);
@@ -919,6 +919,157 @@
       </div>`;
   }
 
+  function renderRsvpPanel() {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const evs = (typeof eventsData !== 'undefined' && Array.isArray(eventsData)) ? eventsData : [];
+    const rsvpsMap = (typeof rsvpsByEvent !== 'undefined' && rsvpsByEvent) ? rsvpsByEvent : {};
+    const names = (typeof memberNames !== 'undefined' && Array.isArray(memberNames)) ? memberNames.slice().sort((a, b) => a.localeCompare(b)) : [];
+
+    let rsvpAs = '';
+    try {
+      if (typeof getMyMemberName === 'function') rsvpAs = getMyMemberName() || '';
+      if (!rsvpAs) rsvpAs = localStorage.getItem('magb_member_rsvp_as') || '';
+    } catch (e) {}
+    if (!rsvpAs && names.length) rsvpAs = names[0];
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const parseIso = (s) => {
+      const str = String(s || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const t = Date.parse(str);
+      return isNaN(t) ? '9999-12-31' : new Date(t).toISOString().slice(0, 10);
+    };
+    const activeEvs = evs.filter((e) => String(e.status || '').toLowerCase() !== 'cancelled')
+      .slice()
+      .sort((a, b) => parseIso(a.date).localeCompare(parseIso(b.date)));
+    const upcoming = activeEvs.filter((e) => {
+      const endIso = parseIso(e.endDate || e.date);
+      return endIso >= todayIso && String(e.status || '').toLowerCase() !== 'completed';
+    });
+    const past = activeEvs.filter((e) => !upcoming.includes(e)).reverse();
+
+    const buildCard = (evt) => {
+      const title = String(evt.title || 'Untitled Event').trim();
+      const dt = typeof formatDate === 'function' ? formatDate(evt.date) : String(evt.date || 'Date TBD');
+      const loc = [evt.venue, evt.city].filter(Boolean).join(' • ') || String(evt.location || 'Location TBD');
+      const needed = parseInt(String(evt.crewNeeded || evt['Crew Needed'] || '').trim(), 10) || 0;
+      const entries = rsvpsMap[title] || [];
+      const yesList = entries.filter((r) => r.status === 'Yes');
+      const maybeList = entries.filter((r) => r.status === 'Tentative');
+      const noList = entries.filter((r) => r.status === 'No');
+      const myEntry = rsvpAs ? entries.find((r) => String(r.name || '').trim().toLowerCase() === rsvpAs.toLowerCase()) : null;
+      const myStatus = myEntry ? myEntry.status : '';
+
+      let cardStyle = 'border:1px solid var(--border-soft);background:rgba(10,16,32,0.92);';
+      let staffBadge = '';
+      if (needed > 0) {
+        const isFull = yesList.length >= needed;
+        if (isFull) {
+          cardStyle = 'border:2px solid #22c55e;background:linear-gradient(180deg, rgba(20,83,45,0.48), rgba(7,24,16,0.94));box-shadow:0 0 14px rgba(34,197,94,0.22);';
+          staffBadge = `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(34,197,94,0.22);color:#86efac;border:1px solid #4ade80;">✓ FULLY STAFFED (${yesList.length} / ${needed})</span>`;
+        } else {
+          const shortBy = needed - yesList.length;
+          cardStyle = 'border:2px solid #ef4444;background:linear-gradient(180deg, rgba(127,29,29,0.52), rgba(28,10,16,0.94));box-shadow:0 0 14px rgba(239,68,68,0.25);';
+          staffBadge = `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(239,68,68,0.25);color:#fca5a5;border:1px solid #f87171;">⚠ NEEDS ${shortBy} MORE (${yesList.length} / ${needed})</span>`;
+        }
+      }
+
+      const btnStyle = (active, bg, fg, bd) => active
+        ? `background:${bg};color:${fg};border:1px solid ${bd};font-weight:900;`
+        : `background:rgba(15,23,42,0.85);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28);font-weight:700;`;
+
+      const rosterSummary = needed > 0
+        ? `👥 Who's Going (${yesList.length} / ${needed}${maybeList.length ? ' • ' + maybeList.length + ' Maybe' : ''})`
+        : `👥 Who's Going (${yesList.length}${maybeList.length ? ' • ' + maybeList.length + ' Maybe' : ''})`;
+
+      return `
+        <div style="${cardStyle}border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:14.5px;font-weight:900;color:#fff;line-height:1.25;">${esc(title)}</div>
+              <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">${esc(dt)} • ${esc(loc)}</div>
+            </div>
+            ${staffBadge}
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <button type="button" onclick="window.magbMemberQuickRsvp('${escJs(title)}','Yes')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'Yes', '#22c55e', '#052e16', '#4ade80')}">✓ Going</button>
+            <button type="button" onclick="window.magbMemberQuickRsvp('${escJs(title)}','Tentative')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'Tentative', '#f59e0b', '#451a03', '#fbbf24')}">? Maybe</button>
+            <button type="button" onclick="window.magbMemberQuickRsvp('${escJs(title)}','No')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'No', '#ef4444', '#fff', '#f87171')}">✕ Out</button>
+          </div>
+
+          <details style="background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:7px 10px;">
+            <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:#e2e8f0;">
+              <span>${rosterSummary}</span>
+              <span style="font-size:10.5px;color:#94a3b8;">Tap ▾</span>
+            </summary>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.15);display:flex;flex-direction:column;gap:6px;font-size:11.5px;">
+              <div><strong style="color:#86efac;">Going (${yesList.length}):</strong> <span style="color:#e2e8f0;">${yesList.length ? yesList.map((r) => esc(r.name)).join(', ') : '<em style="color:#64748b;">None yet</em>'}</span></div>
+              ${maybeList.length ? `<div><strong style="color:#fcd34d;">Maybe (${maybeList.length}):</strong> <span style="color:#e2e8f0;">${maybeList.map((r) => esc(r.name)).join(', ')}</span></div>` : ''}
+              ${noList.length ? `<div><strong style="color:#fca5a5;">Out (${noList.length}):</strong> <span style="color:#94a3b8;">${noList.map((r) => esc(r.name)).join(', ')}</span></div>` : ''}
+            </div>
+          </details>
+        </div>`;
+    };
+
+    const nameOpts = names.map((n) => `<option value="${esc(n)}" ${n.toLowerCase() === rsvpAs.toLowerCase() ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    return `
+      <div class="v2-custom-panel" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="v2-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;">
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#fff;">Quick Event RSVP</div>
+            <div style="font-size:11px;color:#94a3b8;">Red = needs crew • Green = fully staffed</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#cbd5e1;">
+            <span>RSVP as:</span>
+            <select id="v2-member-rsvp-as" class="hq-btn" style="padding:5px 8px;" onchange="window.magbMemberSetRsvpAs(this.value)">
+              ${nameOpts || `<option value="${esc(rsvpAs)}">${esc(rsvpAs || 'Select Your Name')}</option>`}
+            </select>
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;">
+          ${upcoming.length ? upcoming.map(buildCard).join('') : '<div class="v2-card" style="font-size:12px;color:#94a3b8;">No upcoming events scheduled.</div>'}
+        </div>
+
+        ${past.length ? `
+        <details class="v2-card" style="padding:10px 12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#94a3b8;">
+            <span>📁 Past / Completed Events (${past.length})</span>
+            <span style="font-size:11px;">Tap to expand ▾</span>
+          </summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;margin-top:10px;">
+            ${past.map(buildCard).join('')}
+          </div>
+        </details>` : ''}
+      </div>`;
+  }
+
+  window.magbMemberSetRsvpAs = (val) => {
+    const nm = String(val || '').trim();
+    try { localStorage.setItem('magb_member_rsvp_as', nm); } catch (e) {}
+    if (nm && typeof setMyMemberName === 'function') setMyMemberName(nm);
+    renderV2();
+  };
+
+  window.magbMemberQuickRsvp = (eventTitle, status) => {
+    const sel = document.getElementById('v2-member-rsvp-as');
+    let who = sel ? String(sel.value || '').trim() : '';
+    if (!who) {
+      try { who = localStorage.getItem('magb_member_rsvp_as') || (typeof getMyMemberName === 'function' ? getMyMemberName() : '') || ''; } catch (e) {}
+    }
+    if (!who) {
+      if (typeof showToast === 'function') showToast('Pick your name in "RSVP as" first.', true);
+      return;
+    }
+    if (typeof upsertRsvp === 'function') {
+      upsertRsvp(eventTitle, who, status);
+    }
+    if (typeof playSfx === 'function') playSfx('toggle');
+    renderV2();
+  };
+
   function renderV2() {
     const mount = document.getElementById('v2-switchboard-mount');
     if (!mount) return;
@@ -968,7 +1119,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.13 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.2.14 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -984,7 +1135,7 @@
             <img src="${subnavIconSrc(t.id, i)}" alt="" />${lbl}
           </button>`).join('')}
       </div>` : '';
-    const customBody = t.id === 'janine' ? renderJaninePanel() : (t.id === 'settings' ? renderSettingsPanel() : (t.id === 'receipts' ? renderReceiptsPanel() : (t.id === 'photos' ? renderPhotosPanel() : '')));
+    const customBody = t.id === 'janine' ? renderJaninePanel() : (t.id === 'settings' ? renderSettingsPanel() : (t.id === 'receipts' ? renderReceiptsPanel() : (t.id === 'photos' ? renderPhotosPanel() : (t.id === 'rsvp' ? renderRsvpPanel() : ''))));
 
     mount.innerHTML = `
       ${renderPreviewBannerHtml()}
@@ -999,7 +1150,7 @@
 
   function routeUnderlyingLivePanel(tileId, subIdx) {
     if (tileId === 'photos') { loadMemberPhotoCounts(); return; }
-    if (tileId === 'janine' || tileId === 'settings' || tileId === 'receipts') return;
+    if (tileId === 'janine' || tileId === 'settings' || tileId === 'receipts' || tileId === 'rsvp') return;
     try {
       if (tileId === 'events') {
         if (typeof switchTab === 'function') switchTab(subIdx === 1 ? 'comments' : 'events');
@@ -1042,7 +1193,8 @@
     if (v2.pushBusy) return;
     const isOn = (() => { try { return typeof Notification !== 'undefined' && Notification.permission === 'granted' && localStorage.getItem('magb_v2_push') !== '0'; } catch (_e) { return false; } })();
     v2.pushBusy = true;
-    renderV2();
+    window.magbMemberRenderV2 = renderV2;
+  renderV2();
     try {
       const res = isOn ? await window.magbDisablePushNotifications() : await window.magbEnablePushNotifications();
       playSfx(isOn ? 'back' : (res.ok ? 'confirm' : 'error'));
@@ -1515,7 +1667,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.13) ---
+  // --- Discreet Bug Report Modal (v2.2.14) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -1557,7 +1709,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.13',
+        version: 'v2.2.14',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),

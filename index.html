@@ -1423,7 +1423,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.13';
+    const APP_VERSION = 'v2.2.14';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2054,6 +2054,7 @@ function doPost(e) {
       postMemberAction({ action: 'rsvp', eventName: eventTitle, memberName: name, status, note });
       saveJson(RSVP_KEY, rsvpsByEvent);
       renderEvents();
+      if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2();
     }
 
     function renderDocs() {
@@ -2235,7 +2236,15 @@ function doPost(e) {
                 </div>
               ` : ''}
             </div>
-            <div class="flex items-center gap-2 shrink-0 self-start">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0 self-start">
+              ${(() => {
+                const needed = parseInt(String(evt.crewNeeded || evt['Crew Needed'] || '').trim(), 10) || 0;
+                if (needed <= 0) return '';
+                const yesCnt = entries.filter((r) => r.status === 'Yes').length;
+                return yesCnt >= needed
+                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">✓ Crew: ${yesCnt}/${needed}</span>`
+                  : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Crew: ${yesCnt}/${needed} (Needs ${needed - yesCnt})</span>`;
+              })()}
               <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-200 border border-pink-500/50">${going.length} attending</span>
               
             </div>
@@ -3708,7 +3717,7 @@ function doPost(e) {
     updateOfflineBanner();
 
     if (memberPasscode) {
-      // v2.2.13: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
+      // v2.2.14: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
       magbIdbGet('member_snapshot_v1').then((snap) => {
         if (!snap || window.__magbMemberLiveHydrated) return;
         if (Array.isArray(snap.events)) APP_DATA.events = snap.events;
@@ -4121,6 +4130,7 @@ function doPost(e) {
         date: normIsoDate(r['Start Date'] || r.date || ''),
         endDate: normIsoDate(r['End Date'] || r.endDate || ''),
         status: String(r['Status'] || r.status || 'Booked').trim(),
+        crewNeeded: String(r['Crew Needed'] ?? r.crewNeeded ?? '').trim(),
         type: String(r['Event Type'] || r.type || '').trim(),
         location: String(r['Location'] || r.location || '').trim(),
         venue: String(r['Venue'] || r.venue || '').trim(),
@@ -4136,7 +4146,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.13 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.14 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
