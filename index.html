@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.25';
+    const APP_VERSION = 'v2.2.27';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4299,7 +4299,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.25 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.27 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;

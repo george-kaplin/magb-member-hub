@@ -1185,7 +1185,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.25 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.2.27 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -1733,7 +1733,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.25) ---
+  // --- Discreet Bug Report Modal (v2.2.27) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -1750,6 +1750,15 @@
         <p style="font-size:11.5px;color:#94a3b8;margin:0 0 10px;">Tell us what happened — your app version, skin, and device info are attached automatically.</p>
         <textarea id="v2-m-bug-desc" rows="4" placeholder="Describe the issue (what you tapped and what went wrong)..."
           style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;margin-bottom:10px;resize:vertical;"></textarea>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label class="hq-btn" style="cursor:pointer;font-size:11px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px;">
+            📎 Attach Screenshot
+            <input id="v2-m-bug-file" type="file" accept="image/*" style="display:none;" />
+          </label>
+          <span id="v2-m-bug-file-name" style="font-size:11px;color:#94a3b8;">Optional</span>
+          <button id="v2-m-bug-file-clear" type="button" class="hq-btn" style="display:none;padding:2px 7px;font-size:10.5px;border-color:#ef4444;color:#fca5a5;">✕</button>
+        </div>
+        <img id="v2-m-bug-preview" alt="" style="display:none;margin-top:8px;max-height:110px;max-width:100%;border:1px solid var(--border-soft);object-fit:contain;" />
         <div id="v2-m-bug-status" style="font-size:11.5px;color:#fca5a5;margin-bottom:8px;display:none;"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="hq-btn" onclick="document.getElementById('v2-m-bug-modal')?.remove()">Cancel</button>
@@ -1759,6 +1768,65 @@
     document.body.appendChild(wrap);
     setTimeout(() => document.getElementById('v2-m-bug-desc')?.focus(), 30);
   };
+
+  function compressBugScreenshot(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read image'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file'));
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.8);
+          resolve({
+            base64: dataUrl.split(',')[1] || '',
+            mime: 'image/jpeg',
+            name: ((file && file.name ? file.name.replace(/\.[^.]+$/, '') : 'screenshot') + '.jpg'),
+            preview: dataUrl
+          });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  let _bugShot_v2_m = null;
+  document.addEventListener('change', async (e) => {
+    if (!e.target || e.target.id !== 'v2-m-bug-file') return;
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const nm = document.getElementById('v2-m-bug-file-name');
+    const prev = document.getElementById('v2-m-bug-preview');
+    const clr = document.getElementById('v2-m-bug-file-clear');
+    try {
+      const res = await compressBugScreenshot(f);
+      _bugShot_v2_m = res;
+      if (nm) nm.textContent = res.name;
+      if (prev) { prev.src = res.preview; prev.style.display = 'block'; }
+      if (clr) clr.style.display = 'inline-block';
+    } catch (_err) {
+      if (nm) nm.textContent = 'Could not load image';
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target || e.target.id !== 'v2-m-bug-file-clear') return;
+    _bugShot_v2_m = null;
+    const inp = document.getElementById('v2-m-bug-file'); if (inp) inp.value = '';
+    const nm = document.getElementById('v2-m-bug-file-name'); if (nm) nm.textContent = 'Optional';
+    const prev = document.getElementById('v2-m-bug-preview'); if (prev) { prev.src = ''; prev.style.display = 'none'; }
+    e.target.style.display = 'none';
+  });
   window.magbMV2SendBugReport = async () => {
     const ta = document.getElementById('v2-m-bug-desc');
     const st = document.getElementById('v2-m-bug-status');
@@ -1775,15 +1843,18 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.25',
+        version: 'v2.2.27',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),
         screenSize: `${window.innerWidth}x${window.innerHeight}`,
-        userAgent: navigator.userAgent || ''
+        userAgent: navigator.userAgent || '',
+        screenshotBase64: (_bugShot_v2_m && _bugShot_v2_m.base64) || '',
+        screenshotMime: (_bugShot_v2_m && _bugShot_v2_m.mime) || 'image/jpeg',
+        screenshotName: (_bugShot_v2_m && _bugShot_v2_m.name) || 'bug_screenshot.jpg'
       });
       if (res && res.ok) {
-        document.getElementById('v2-m-bug-modal')?.remove();
+        _bugShot_v2_m = null; document.getElementById('v2-m-bug-modal')?.remove();
         if (typeof showToast === 'function') showToast('Bug report sent — thank you!');
         else alert('Bug report sent — thank you!');
       } else {
