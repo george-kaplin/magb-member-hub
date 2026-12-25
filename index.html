@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.24';
+    const APP_VERSION = 'v2.2.25';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2411,6 +2411,7 @@ function doPost(e) {
     }
 
     function renderComments() {
+      if (typeof syncMemberIdentityInputs === 'function') syncMemberIdentityInputs();
       const select = document.getElementById('comment-event');
       if (!select.options.length) {
         select.innerHTML = APP_DATA.events.map((e) => `<option value="${escapeHtml(e.title)}">${escapeHtml(e.title)} (${escapeHtml(e.date || 'TBD')})</option>`).join('');
@@ -2831,10 +2832,25 @@ function doPost(e) {
       if (_lockedInit) myNameInp.readOnly = true;
       myNameInp.addEventListener('change', (e) => { setRememberedMemberName(e.target.value); renderEvents(); renderProjects(); });
     }
-    if (myMemberName) {
-      const cAuth = document.getElementById('comment-author');
-      if (cAuth && !cAuth.value) cAuth.value = myMemberName;
+    function syncMemberIdentityInputs() {
+      const locked = (typeof getLockedMemberRsvpName === 'function' ? getLockedMemberRsvpName() : '') || '';
+      if (locked) {
+        myMemberName = locked;
+        try { localStorage.setItem(MY_NAME_KEY, locked); } catch (_e) {}
+      }
+      const val = locked || myMemberName || '';
+      ['my-member-name', 'comment-author', 'poll-voter-name'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (locked) {
+          el.value = locked;
+          el.readOnly = true;
+        } else if (!el.value && val) {
+          el.value = val;
+        }
+      });
     }
+    syncMemberIdentityInputs();
 
     // === EVENT PHOTO GALLERY & SHARED DRIVE UPLOADER (MEMBER APP) ===
     let _mepState = { eventName: '', eventDate: '', photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0 };
@@ -2969,7 +2985,7 @@ function doPost(e) {
       e.target.value = '';
       if (!files.length) return;
       const status = document.getElementById('event-photos-status');
-      const uploader = myMemberName || (window._memberUser && window._memberUser.name) || 'MAGB Crew';
+      const uploader = (typeof getLockedMemberRsvpName === 'function' && getLockedMemberRsvpName()) || myMemberName || (window._memberUser && window._memberUser.name) || 'MAGB Crew';
       let uploaded = 0;
       for (let i = 0; i < files.length; i++) {
         if (status) status.textContent = `Uploading ${i + 1} of ${files.length}...`;
@@ -3348,8 +3364,8 @@ function doPost(e) {
     }
 
     function renderPolls() {
+      if (typeof syncMemberIdentityInputs === 'function') syncMemberIdentityInputs();
       const voterInp = document.getElementById('poll-voter-name');
-      if (voterInp && !voterInp.value && myMemberName) voterInp.value = myMemberName;
       const listEl = document.getElementById('polls-list');
       if (!listEl) return;
       const sorted = [...(pollsData || [])].filter((p) => ['yes', 'true'].includes(String(p['Share with Members'] || '').trim().toLowerCase())).sort((a, b) => {
@@ -4283,7 +4299,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.24 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.25 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4352,6 +4368,7 @@ function doPost(e) {
         window.__magbMemberLiveHydrated = true;
         try { if (typeof render === 'function') render(); } catch (_e) {}
         try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) {}
+        try { if (typeof syncMemberIdentityInputs === 'function') syncMemberIdentityInputs(); } catch (_e) {}
         try { if (typeof renderRoster === 'function') renderRoster(); } catch (_e) {}
         try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) {}
         try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) {}
