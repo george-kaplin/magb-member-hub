@@ -208,7 +208,7 @@
     }
     body.skin-synthwave .ecto-cruiser {
       width: 225px;
-      animation: testarossaDrive 7.8s linear infinite;
+      animation: ectoDriveAcross 7.8s linear infinite, ectoBounce 0.55s ease-in-out infinite;
     }
     @keyframes testarossaDrive {
       0%   { transform: translateX(-220px); }

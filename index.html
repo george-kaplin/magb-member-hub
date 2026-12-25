@@ -1423,7 +1423,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.17';
+    const APP_VERSION = 'v2.2.19';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2269,63 +2269,59 @@ function doPost(e) {
           : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30">Booked</span>';
 
         const card = document.createElement('article');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm';
+        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-sm';
         card.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-base sm:text-lg font-bold text-white">${escapeHtml(evt.title)}</h3>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-start justify-between gap-1.5">
+              <h3 class="text-[15px] font-bold text-white leading-snug break-words">${escapeHtml(evt.title)}</h3>
+              <div class="flex flex-wrap items-center gap-1 shrink-0">
+                ${(() => {
+                  const needed = parseInt(String(evt.crewNeeded || evt['Crew Needed'] || '').trim(), 10) || 0;
+                  if (needed <= 0) return '';
+                  const yesCnt = entries.filter((r) => r.status === 'Yes').length;
+                  return yesCnt >= needed
+                    ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">✓ ${yesCnt}/${needed}</span>`
+                    : `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Crew ${yesCnt}/${needed}</span>`;
+                })()}
                 ${statusBadge}
               </div>
-              <p class="text-sm text-slate-300 mt-1">${escapeHtml(formatDate(evt.date))}</p>
-              <div class="flex flex-wrap items-center gap-3 mt-1">
-                <p class="text-sm text-slate-400">${escapeHtml(evt.location)}</p>
-                <a href="${buildCalUrl(evt.title, evt.date, evt.location)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-lime-300 hover:underline">+ Calendar</a>
-                <a href="${buildMapUrl(evt.location)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-300 hover:underline">Map</a>
-                <button type="button" data-action="show-qr" class="text-xs font-semibold text-pink-300 hover:underline">Donate QR</button>
-                <button type="button" data-action="event-photos" class="text-xs font-semibold text-amber-300 hover:underline cursor-pointer">📸 Photos</button>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escapeHtml(formatDate(evt.date))} • ${escapeHtml(evt.location)}</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
+              <a href="${buildCalUrl(evt.title, evt.date, evt.location)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-lime-400/10 border border-lime-400/30 font-semibold text-lime-300 hover:bg-lime-400/20 rounded">+ Cal</a>
+              <a href="${buildMapUrl(evt.location)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>
+              <button type="button" data-action="show-qr" class="px-2 py-0.5 bg-pink-400/10 border border-pink-400/30 font-semibold text-pink-300 hover:bg-pink-400/20 rounded">QR</button>
+              <button type="button" data-action="event-photos" class="px-2 py-0.5 bg-amber-400/10 border border-amber-400/30 font-semibold text-amber-300 hover:bg-amber-400/20 rounded cursor-pointer">📸 Photos</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+            ${(evt.additionalInfo || '').trim() ? `
+            <details class="bg-slate-950/75 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <summary class="text-[11px] font-semibold text-sky-300 cursor-pointer select-none">Info &amp; Notes ▾</summary>
+              <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 text-xs text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(evt.additionalInfo)}</div>
+            </details>` : ''}
+            <details class="bg-slate-950/75 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <summary class="text-[11px] font-semibold text-pink-300 cursor-pointer select-none">Who's Coming (${going.length} going • ${entries.length} total) ▾</summary>
+              <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 space-y-1.5">
+                <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+                <p class="text-[10px] text-slate-500">Guests count toward crew total</p>
               </div>
-              ${(evt.additionalInfo || '').trim() ? `
-                <div class="mt-2">
-                  <button type="button" data-action="toggle-info" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">▶ Click here for additional information</button>
-                  <div data-info-box class="hidden mt-2 bg-slate-950 border border-slate-800 p-3 text-xs text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(evt.additionalInfo)}</div>
-                </div>
-              ` : ''}
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0 self-start">
-              ${(() => {
-                const needed = parseInt(String(evt.crewNeeded || evt['Crew Needed'] || '').trim(), 10) || 0;
-                if (needed <= 0) return '';
-                const yesCnt = entries.filter((r) => r.status === 'Yes').length;
-                return yesCnt >= needed
-                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">✓ Crew: ${yesCnt}/${needed}</span>`
-                  : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Crew: ${yesCnt}/${needed} (Needs ${needed - yesCnt})</span>`;
-              })()}
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-200 border border-pink-500/50">${going.length} attending</span>
-              
-            </div>
+            </details>
           </div>
 
-          <div class="pt-3 border-t border-slate-800/80">
-            <div class="flex items-center justify-between mb-2">
-              <p class="text-xs font-semibold uppercase tracking-wider text-pink-400">Who's Coming (${entries.length})</p>
-              <span class="text-[11px] text-slate-500">Guests count toward crew total</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
-          </div>
-
-          <form data-self-rsvp-form class="flex flex-wrap items-center gap-2 pt-1 mt-auto">
-            <span class="flex-1 min-w-[140px] bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs text-lime-200 font-semibold truncate">🔒 ${escapeHtml(getLockedMemberRsvpName() || 'Sign in to RSVP')}</span>
-            <select aria-label="RSVP Status" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400 shrink-0">
-              <option value="Yes">RSVP: Yes</option>
-              <option value="Tentative">RSVP: Tentative</option>
-              <option value="No">RSVP: Can't Go</option>
+          <form data-self-rsvp-form class="flex flex-wrap items-center gap-1.5 pt-0.5 mt-auto">
+            <span class="flex-1 min-w-[125px] bg-slate-950/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-lime-200 font-semibold truncate">🔒 ${escapeHtml(getLockedMemberRsvpName() || 'Sign in')}</span>
+            <select aria-label="RSVP Status" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-lime-400 shrink-0">
+              <option value="Yes">Yes</option>
+              <option value="Tentative">Maybe</option>
+              <option value="No">Out</option>
             </select>
-            <button type="submit" class="px-3.5 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0 whitespace-nowrap">Save My RSVP</button>
+            <button type="submit" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-[11px] rounded-lg shrink-0 whitespace-nowrap">Save</button>
           </form>
-          <form data-guest-rsvp-form class="flex flex-wrap items-center gap-2 pt-1">
-            <input type="text" placeholder="Add family / guest name..." aria-label="Guest name for ${escapeHtml(evt.title)}" class="flex-1 min-w-[150px] bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-            <button type="submit" class="px-3 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/50 font-bold text-xs rounded-xl shrink-0 whitespace-nowrap">+ Add Guest</button>
+          <form data-guest-rsvp-form class="flex flex-wrap items-center gap-1.5">
+            <input type="text" placeholder="Add family / guest name..." aria-label="Guest name for ${escapeHtml(evt.title)}" class="flex-1 min-w-[140px] bg-slate-950 border border-amber-500/40 rounded-lg px-2.5 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <button type="submit" class="px-2.5 py-1 bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/50 font-bold text-[11px] rounded-lg shrink-0 whitespace-nowrap">+ Guest</button>
           </form>
         `;
 
@@ -2499,25 +2495,34 @@ function doPost(e) {
           : (['Trial Period', 'Applicant', 'Rookie'].includes(statusVal)
             ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40'
             : 'bg-red-500/20 text-red-300 border border-red-500/50');
-        const fullAddress = [m.street, m.city || (!m.street && m.town ? m.town : ''), m.street || m.city ? m.state : '', m.zip].filter(Boolean).join(', ') || m.town || 'No address';
+        const rawZip = String(m.zip || '').trim();
+        const fmtZip = /^\d{3,4}$/.test(rawZip) ? rawZip.padStart(5, '0') : rawZip;
+        const fullAddress = [m.street, m.city || (!m.street && m.town ? m.town : ''), m.street || m.city ? m.state : '', fmtZip].filter(Boolean).join(', ') || m.town || '';
+        const roleTxt = String(m.role || m.membership || '').trim();
         card.innerHTML = `
           <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <p class="text-sm font-bold text-white">${escapeHtml(m.name || 'Unnamed')}</p>
-              <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${statusCls}">Status: ${escapeHtml(statusVal)}</span>
-              <span class="text-xs text-slate-400">${escapeHtml(m.role || m.membership || '')}</span>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <p class="text-sm font-bold text-white leading-tight">${escapeHtml(m.name || 'Unnamed')}</p>
+                ${roleTxt ? `<span class="text-[11px] text-slate-400">${escapeHtml(roleTxt)}</span>` : ''}
+              </div>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${statusCls}">${escapeHtml(statusVal)}</span>
             </div>
-            <p class="text-xs text-slate-400 break-words">
-              ${m.email ? `<a href="mailto:${escapeHtml(m.email)}" onclick="event.stopPropagation()" class="hover:text-lime-300 hover:underline">${escapeHtml(m.email)}</a>` : 'No email'} • ${m.phone ? `<a href="tel:${escapeHtml(m.phone)}" onclick="event.stopPropagation()" class="hover:text-lime-300 hover:underline">${escapeHtml(m.phone)}</a>` : 'No phone'} • Discord: ${escapeHtml(m.discord || '—')}
-            </p>
-            <p class="text-xs text-slate-500">${escapeHtml(fullAddress)}</p>
-            ${(m.gear || m.specialty) ? `<p class="text-xs text-sky-300">Gear: ${escapeHtml(m.gear || '—')} • Specialty: ${escapeHtml(m.specialty || '—')}</p>` : ''}
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              ${ach.patch ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30">✓ Member Patch</span>' : ''}
-              ${ach.giveBack ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30">✓ Give Back Patch</span>' : ''}
-              ${ach.chevron ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">✓ ${escapeHtml(curYr)} Chevron</span>` : ''}
-              ${!isExempt && !isDuesExempt(m) ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${isDuesPaid ? 'bg-sky-400/15 text-sky-300 border-sky-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">${isDuesPaid ? '✓ ' + curYr + ' Dues Paid' : curYr + ' Dues Outstanding'}</span>${!isDuesPaid ? `<a href="https://www.maghostbusters.com/donate" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-300 border border-sky-400/50">Pay $100 Dues →</a>` : ''}` : ''}
+            <div class="flex flex-wrap items-center gap-1">
+              ${ach.patch ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30 whitespace-nowrap">✓ Patch</span>' : ''}
+              ${ach.giveBack ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ Give Back</span>' : ''}
+              ${ach.chevron ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">✓ ${escapeHtml(curYr)} Chev</span>` : ''}
+              ${!isExempt && !isDuesExempt(m) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border whitespace-nowrap ${isDuesPaid ? 'bg-sky-400/15 text-sky-300 border-sky-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">${isDuesPaid ? '✓ ' + curYr + ' Dues' : curYr + ' Dues Due'}</span>${!isDuesPaid ? `<a href="https://www.maghostbusters.com/donate" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-300 border border-sky-400/50 whitespace-nowrap">Pay →</a>` : ''}` : ''}
             </div>
+            <details onclick="event.stopPropagation()" class="bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <summary class="text-[11px] font-semibold text-slate-300 cursor-pointer select-none">Contact &amp; Gear ▾</summary>
+              <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 space-y-1 text-[11px]">
+                ${m.email ? `<p class="text-slate-300 break-words"><a href="mailto:${escapeHtml(m.email)}" class="text-sky-300 hover:underline">${escapeHtml(m.email)}</a>${m.secondaryEmail ? ` / <a href="mailto:${escapeHtml(m.secondaryEmail)}" class="text-sky-300 hover:underline">${escapeHtml(m.secondaryEmail)}</a>` : ''}</p>` : ''}
+                ${(m.phone || m.discord) ? `<p class="text-slate-400">${m.phone ? `<a href="tel:${escapeHtml(String(m.phone).replace(/[^0-9+]/g, ''))}" class="text-lime-300 hover:underline">${escapeHtml(m.phone)}</a>` : ''}${(m.phone && m.discord) ? ' • ' : ''}${m.discord ? `Discord: ${escapeHtml(m.discord)}` : ''}</p>` : ''}
+                ${fullAddress ? `<p class="text-slate-500">${escapeHtml(fullAddress)}</p>` : ''}
+                ${(m.gear || m.specialty) ? `<p class="text-sky-300">${m.gear ? `<strong>Gear:</strong> ${escapeHtml(m.gear)}` : ''}${(m.gear && m.specialty) ? ' • ' : ''}${m.specialty ? `<strong>Specialty:</strong> ${escapeHtml(m.specialty)}` : ''}</p>` : ''}
+              </div>
+            </details>
           </div>
         `;
         card.addEventListener('click', () => openMemberModal(m));
@@ -3795,7 +3800,7 @@ function doPost(e) {
     updateOfflineBanner();
 
     if (memberPasscode) {
-      // v2.2.17: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
+      // v2.2.19: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
       magbIdbGet('member_snapshot_v1').then((snap) => {
         if (!snap || window.__magbMemberLiveHydrated) return;
         if (Array.isArray(snap.events)) APP_DATA.events = snap.events;
@@ -4224,7 +4229,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.17 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.19 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
