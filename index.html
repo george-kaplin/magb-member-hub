@@ -1240,19 +1240,6 @@ function doPost(e) {
     </div>
   </div>
 
-  <div id="donate-qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-5 space-y-4 text-center shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 id="qr-modal-title" class="text-sm font-bold text-white">MAGB Donation QR</h3>
-        <button id="btn-close-qr" type="button" class="text-slate-400 hover:text-white text-xs px-2 py-1">✕</button>
-      </div>
-      <div class="bg-white p-3 rounded-xl inline-block mx-auto">
-        <img id="qr-modal-img" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwww.maghostbusters.com%2Fdonate" alt="MAGB Donate QR Code" class="w-48 h-48 mx-auto" />
-      </div>
-      <p class="text-xs text-slate-300">Scan to donate via Zeffy / <a href="https://www.maghostbusters.com/donate" target="_blank" rel="noopener noreferrer" class="text-lime-300 underline">maghostbusters.com/donate</a></p>
-    </div>
-  </div>
-
   <!-- Member User Guide Modal -->
   <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -1270,14 +1257,13 @@ function doPost(e) {
         </div>
 
         <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">1. Events, RSVPs &amp; Show-Floor QR</summary>
-          <p class="mt-2 text-slate-300">Enter your name once in <strong>My Name (auto-fill RSVPs)</strong> at the top of Events &amp; RSVP, then filter by <strong>My RSVPs</strong> or <strong>Needs Crew (&lt;5)</strong>. Tap <strong>+ Calendar</strong>, <strong>Map</strong>, or <strong>Donate QR</strong> right from any event card.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">1. Events &amp; RSVPs</summary>
+          <p class="mt-2 text-slate-300">Enter your name once in <strong>My Name (auto-fill RSVPs)</strong> at the top of Events &amp; RSVP, then filter by <strong>My RSVPs</strong> or <strong>Needs Crew (&lt;5)</strong>. Tap <strong>+ Calendar</strong>, <strong>Map</strong>, or <strong>Photos</strong> right from any event card.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Events &amp; RSVPs work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
               <li><strong>Upcoming vs. All Events:</strong> <em>Upcoming</em> automatically hides past events so your list stays focused; switch to <em>All Events</em> anytime to see past shows.</li>
               <li><strong>Live Crew Counts:</strong> Your RSVP syncs straight to the master Google Sheet so Coordinators see who’s attending and which days still need crew.</li>
-              <li><strong>Show-Floor Donate QR:</strong> Opens a full-screen QR code for visitors to donate on-site without needing to search for links.</li>
             </ul>
           </details>
         </details>
@@ -1423,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.21';
+    const APP_VERSION = 'v2.2.24';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2045,6 +2031,8 @@ function doPost(e) {
           if (hit && (hit.name || hit['Full Name'])) return String(hit.name || hit['Full Name']).trim();
         }
         if (window.currentMemberUser && window.currentMemberUser.name) return String(window.currentMemberUser.name).trim();
+        const activeNm = localStorage.getItem('magb_member_active_name') || '';
+        if (activeNm.trim()) return activeNm.trim();
         if (typeof myMemberName !== 'undefined' && myMemberName) return String(myMemberName).trim();
       } catch (_e) {}
       return '';
@@ -2183,6 +2171,12 @@ function doPost(e) {
     }
 
     function renderEvents() {
+      const _mnBox = document.getElementById('my-member-name');
+      const _lockedEv = typeof getLockedMemberRsvpName === 'function' ? getLockedMemberRsvpName() : '';
+      if (_mnBox && _lockedEv) {
+        _mnBox.value = _lockedEv;
+        _mnBox.readOnly = true;
+      }
       let list = (eventFilter === 'upcoming' || eventFilter === 'my-rsvps' || eventFilter === 'needs-crew')
         ? APP_DATA.events.filter((e) => { const ed = normIsoDate(e.endDate || e.date); return !ed || ed >= TODAY_ISO; })
         : APP_DATA.events;
@@ -2308,7 +2302,6 @@ function doPost(e) {
             <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
               <a href="${buildCalUrl(evt.title, evt.date, evt.location)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-lime-400/10 border border-lime-400/30 font-semibold text-lime-300 hover:bg-lime-400/20 rounded">+ Cal</a>
               <a href="${buildMapUrl(evt.location)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>
-              <button type="button" data-action="show-qr" class="px-2 py-0.5 bg-pink-400/10 border border-pink-400/30 font-semibold text-pink-300 hover:bg-pink-400/20 rounded">QR</button>
               <button type="button" data-action="event-photos" class="px-2 py-0.5 bg-amber-400/10 border border-amber-400/30 font-semibold text-amber-300 hover:bg-amber-400/20 rounded cursor-pointer">📸 Photos</button>
             </div>
           </div>
@@ -2359,11 +2352,6 @@ function doPost(e) {
           if (myExisting) select.value = myExisting.status;
         }
 
-        const qrBtn = card.querySelector('[data-action="show-qr"]');
-        if (qrBtn) qrBtn.addEventListener('click', () => {
-          document.getElementById('qr-modal-title').textContent = `Donate QR — ${evt.title}`;
-          document.getElementById('donate-qr-modal').classList.remove('hidden');
-        });
         const epBtn = card.querySelector('[data-action="event-photos"]');
         if (epBtn) epBtn.addEventListener('click', () => openMemberEventPhotosModal(evt.title, evt.date || ''));
 
@@ -2502,7 +2490,7 @@ function doPost(e) {
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.className = 'w-full text-left bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-lime-400/50 rounded-xl p-4 flex flex-col justify-between h-full gap-2 transition-colors cursor-pointer';
-        const curYr = String(new Date().getFullYear() || 2026);
+        const curYr = String(new Date().getFullYear());
         const ach = parseAchievements(m.achievements, curYr);
         const duesStr = String(m.duesPaid || '').trim().toLowerCase();
         const isDuesPaid = duesStr.includes(String(curYr)) || (String(curYr) === '2026' && ['yes', 'true', 'paid'].some((v) => duesStr.includes(v)));
@@ -2652,7 +2640,7 @@ function doPost(e) {
       const s = `${(m && m['Membership']) || ''} ${(m && m['Operational Role']) || ''} ${(m && m.membership) || ''} ${(m && m.role) || ''}`.toLowerCase();
       return s.includes('family') || s.includes('friend');
     }
-    function parseAchievements(val, year = String(new Date().getFullYear() || 2026)) {
+    function parseAchievements(val, year = String(new Date().getFullYear())) {
       const str = String(val || '').toLowerCase();
       const y = String(year || CURRENT_YEAR);
       const hasYearChevron = new RegExp('chevron\\s*' + y + '\\b').test(str);
@@ -2838,14 +2826,15 @@ function doPost(e) {
     }
     const myNameInp = document.getElementById('my-member-name');
     if (myNameInp) {
-      myNameInp.value = myMemberName;
+      const _lockedInit = (typeof getLockedMemberRsvpName === 'function' ? getLockedMemberRsvpName() : '') || myMemberName;
+      myNameInp.value = _lockedInit;
+      if (_lockedInit) myNameInp.readOnly = true;
       myNameInp.addEventListener('change', (e) => { setRememberedMemberName(e.target.value); renderEvents(); renderProjects(); });
     }
     if (myMemberName) {
       const cAuth = document.getElementById('comment-author');
       if (cAuth && !cAuth.value) cAuth.value = myMemberName;
     }
-    document.getElementById('btn-close-qr').addEventListener('click', () => document.getElementById('donate-qr-modal').classList.add('hidden'));
 
     // === EVENT PHOTO GALLERY & SHARED DRIVE UPLOADER (MEMBER APP) ===
     let _mepState = { eventName: '', eventDate: '', photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0 };
@@ -4294,7 +4283,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.21 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.24 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;

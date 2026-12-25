@@ -210,10 +210,6 @@
       width: 225px;
       animation: ectoDriveAcross 7.8s linear infinite, ectoBounce 0.55s ease-in-out infinite;
     }
-    @keyframes testarossaDrive {
-      0%   { transform: translateX(-220px); }
-      100% { transform: translateX(calc(100cqw + 220px)); }
-    }
 
     .logo-overlay {
       position: relative; z-index: 5;
