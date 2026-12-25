@@ -1423,7 +1423,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.19';
+    const APP_VERSION = 'v2.2.21';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1654,7 +1654,7 @@ function doPost(e) {
         }
         if (Array.isArray(payload.projects)) { projectsData = payload.projects; saveJson(PROJECTS_KEY, projectsData); }
         if (Array.isArray(payload.docs)) {
-          docsData = payload.docs.filter((d) => ['true', 'yes'].includes(String(d['Share with Members'] ?? d.shareWithMembers ?? '').trim().toLowerCase()));
+          docsData = dedupeMemberDocs(payload.docs.filter((d) => ['true', 'yes'].includes(String(d['Share with Members'] ?? d.shareWithMembers ?? '').trim().toLowerCase())));
           saveJson(DOCS_KEY, docsData);
         }
         if (Array.isArray(payload.alerts)) alertsData = payload.alerts;
@@ -2111,11 +2111,29 @@ function doPost(e) {
       if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2();
     }
 
+    function dedupeMemberDocs(list) {
+      const seen = new Set();
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach((d) => {
+        if (!d || typeof d !== 'object') return;
+        const title = String(d['Title'] || d.title || '').trim().toLowerCase();
+        const url = String(d['URL'] || d.url || '').trim().toLowerCase();
+        if (!title && !url) return;
+        const key = `${title}|${url}`;
+        const titleKey = title ? `t:${title}` : '';
+        if (seen.has(key) || (titleKey && seen.has(titleKey))) return;
+        seen.add(key);
+        if (titleKey) seen.add(titleKey);
+        out.push(d);
+      });
+      return out;
+    }
+
     function renderDocs() {
       const q = (document.getElementById('docs-search')?.value || '').trim().toLowerCase();
-      const shared = (docsData || []).filter((d) =>
+      const shared = dedupeMemberDocs((docsData || []).filter((d) =>
         ['true', 'yes'].includes(String(d['Share with Members'] ?? d.shareWithMembers ?? '').trim().toLowerCase())
-      ).filter((d) =>
+      )).filter((d) =>
         !q ||
         (d['Title'] || '').toLowerCase().includes(q) ||
         (d['Category'] || '').toLowerCase().includes(q) ||
@@ -3277,26 +3295,43 @@ function doPost(e) {
         });
       }
 
+      window.doMemberSignOut = function doMemberSignOut() {
+        memberPasscode = '';
+        memberAuthEmail = '';
+        myMemberName = '';
+        try {
+          if (window.magbAuth && window.magbAuth.currentUser && !window.magbAuth.currentUser.isAnonymous && window.magbAuth.signOut) {
+            window.magbAuth.signOut().catch(() => {});
+          }
+        } catch (e) {}
+        try {
+          localStorage.removeItem(PASSCODE_STORAGE_KEY);
+          localStorage.removeItem(MEMBER_EMAIL_KEY);
+          localStorage.removeItem('magb_member_email');
+          localStorage.removeItem('magb_member_email_v1');
+          localStorage.removeItem('magb_member_active_name');
+          localStorage.removeItem(MY_NAME_KEY);
+          localStorage.removeItem('magb_member_preview_as_v1');
+          magbIdbDel('member_snapshot_v1');
+          magbIdbDel('member_queue_v1');
+          localStorage.removeItem(EVENTS_KEY);
+          localStorage.removeItem(MEMBERS_KEY);
+        } catch (e) {}
+        APP_DATA.events = []; APP_DATA.members = []; APP_DATA.memberNames = [];
+        const sm = document.getElementById('settings-modal');
+        if (sm) sm.classList.add('hidden');
+        if (typeof input !== 'undefined' && input) input.value = '';
+        const emailIn = document.getElementById('member-email-input');
+        if (emailIn) emailIn.value = '';
+        if (typeof codeForm !== 'undefined' && codeForm) codeForm.classList.add('hidden');
+        if (typeof emailForm !== 'undefined' && emailForm) emailForm.classList.remove('hidden');
+        render();
+        showPasscodeGate();
+      };
+
       const lockBtn = document.getElementById('btn-lock-member');
       if (lockBtn) {
-        lockBtn.addEventListener('click', () => {
-          memberPasscode = '';
-          try {
-            localStorage.removeItem(PASSCODE_STORAGE_KEY);
-            magbIdbDel('member_snapshot_v1');
-            magbIdbDel('member_queue_v1');
-            localStorage.removeItem(EVENTS_KEY);
-            localStorage.removeItem(MEMBERS_KEY);
-          } catch (e) {}
-          APP_DATA.events = []; APP_DATA.members = []; APP_DATA.memberNames = [];
-          const sm = document.getElementById('settings-modal');
-          if (sm) sm.classList.add('hidden');
-          if (input) input.value = '';
-          if (codeForm) codeForm.classList.add('hidden');
-          if (emailForm) emailForm.classList.remove('hidden');
-          render();
-          showPasscodeGate();
-        });
+        lockBtn.addEventListener('click', window.doMemberSignOut);
       }
       if (!memberPasscode) showPasscodeGate();
     })();
@@ -4229,14 +4264,45 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.19 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    function mapFbMemberToMemberObj(r) {
+      if (!r || typeof r !== 'object') return null;
+      const name = String(r['Full Name'] || r.name || '').trim();
+      if (!name || name.toLowerCase() === 'full name') return null;
+      return {
+        id: r['Member ID'] || r.id || '',
+        name,
+        role: String(r['Operational Role'] || r.role || '').trim(),
+        status: String(r['Status'] || r.status || 'Active').trim(),
+        membership: String(r['Membership'] || r.membership || '').trim(),
+        email: String(r['Email Address'] || r.email || '').trim(),
+        secondaryEmail: String(r['Secondary Email'] || r.secondaryEmail || '').trim(),
+        phone: String(r['Phone Number'] || r.phone || '').trim(),
+        street: String(r['Street Address'] || r.street || '').trim(),
+        city: String(r['Town / City'] || r.city || '').trim(),
+        town: String(r['Town / City'] || r.town || r.city || '').trim(),
+        state: String(r['State'] || r.state || '').trim(),
+        zip: String(r['Zip Code'] ?? r.zip ?? '').trim(),
+        gear: String(r['Equipment & Pack'] || r.gear || '').trim(),
+        achievements: String(r['Patch Achievement'] || r.achievements || '').trim(),
+        yearJoined: String(r['Year Joined'] ?? r.yearJoined ?? '').trim(),
+        specialty: String(r['Notes & Specialization'] || r.specialty || '').trim(),
+        discord: String(r['Discord Name'] || r.discord || '').trim(),
+        patchName: String(r['Patch Name'] || r.patchName || '').trim(),
+        relationship: String(r['Relationship'] || r.relationship || '').trim(),
+        sponsor: String(r['Sponsoring Member'] || r.sponsor || '').trim(),
+        duesPaid: String(r['Dues Paid'] ?? r.duesPaid ?? '').trim()
+      };
+    }
+
+    // === v2.2.21 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
       try {
         const t0 = performance.now();
-        const [evSnap, taskSnap, docSnap, projSnap, alertSnap, pollSnap, metaDoc] = await Promise.all([
+        const [evSnap, memSnap, taskSnap, docSnap, projSnap, alertSnap, pollSnap, metaDoc] = await Promise.all([
           window.magbDb.collection('events').get(),
+          window.magbDb.collection('members').get().catch(() => ({ size: 0, docs: [] })),
           window.magbDb.collection('tasks').get(),
           window.magbDb.collection('docs').get(),
           window.magbDb.collection('projects').get(),
@@ -4250,16 +4316,26 @@ function doPost(e) {
         if (mappedEvents.length && typeof APP_DATA !== 'undefined') {
           APP_DATA.events = mappedEvents;
         }
+        if (memSnap && memSnap.size && typeof APP_DATA !== 'undefined') {
+          const mappedMembers = memSnap.docs.map((d) => mapFbMemberToMemberObj(d.data())).filter(Boolean);
+          mappedMembers.sort((a, b) => a.name.localeCompare(b.name));
+          if (mappedMembers.length) {
+            APP_DATA.members = mappedMembers;
+            APP_DATA.memberNames = mappedMembers.map((m) => m.name);
+            try { if (typeof applyContactOverrides === 'function') applyContactOverrides(); } catch (_e) {}
+            try { if (typeof saveJson === 'function' && typeof MEMBERS_KEY !== 'undefined') saveJson(MEMBERS_KEY, APP_DATA.members); } catch (_e) {}
+          }
+        }
         if (taskSnap.size) {
           const allFbTasks = taskSnap.docs.map((d) => d.data());
           window._memberAllTasksRaw = allFbTasks;
           window._memberTasks = typeof window.magbFilterTasksForMember === 'function' ? window.magbFilterTasksForMember(allFbTasks) : allFbTasks;
         }
         if (docSnap.size && typeof docsData !== 'undefined') {
-          const shared = docSnap.docs.map((d) => d.data()).filter((d) => {
+          const shared = dedupeMemberDocs(docSnap.docs.map((d) => d.data()).filter((d) => {
             const v = String(d['Share with Members'] || '').trim().toLowerCase();
             return v === 'true' || v === 'yes' || d['Share with Members'] === true;
-          });
+          }));
           if (shared.length) docsData = shared;
         }
         if (projSnap && projSnap.size && typeof projectsData !== 'undefined') {
@@ -4287,6 +4363,7 @@ function doPost(e) {
         window.__magbMemberLiveHydrated = true;
         try { if (typeof render === 'function') render(); } catch (_e) {}
         try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) {}
+        try { if (typeof renderRoster === 'function') renderRoster(); } catch (_e) {}
         try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) {}
         try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) {}
         try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
