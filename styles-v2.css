@@ -175,7 +175,7 @@
       background: linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.18) 55%, rgba(0,0,0,0.58) 100%);
       pointer-events: none;
     }
-    /* Crisp non-shrinking Ecto sprite driving cleanly off-screen left -> right */
+    /* Crisp non-shrinking Ecto sprite driving back and forth, mirroring cleanly off-screen */
     .ecto-cruiser {
       position: absolute;
       bottom: 6px;
@@ -187,12 +187,17 @@
       pointer-events: none;
       image-rendering: auto;
       filter: drop-shadow(0 4px 10px rgba(0,0,0,0.85));
-      animation: ectoDriveAcross 9.5s linear infinite, ectoBounce 0.55s ease-in-out infinite;
+      animation: ectoDriveAcross 19s linear infinite, ectoBounce 0.55s ease-in-out infinite;
       z-index: 4;
     }
     @keyframes ectoDriveAcross {
-      0%   { transform: translateX(calc(100cqw + 240px)); }
-      100% { transform: translateX(-240px); }
+      0%     { transform: translateX(calc(100cqw + 280px)) scaleX(1); }
+      48%    { transform: translateX(-280px) scaleX(1); }
+      49.99% { transform: translateX(-280px) scaleX(1); }
+      50%    { transform: translateX(-280px) scaleX(-1); }
+      98%    { transform: translateX(calc(100cqw + 280px)) scaleX(-1); }
+      99.99% { transform: translateX(calc(100cqw + 280px)) scaleX(-1); }
+      100%   { transform: translateX(calc(100cqw + 280px)) scaleX(1); }
     }
     @keyframes ectoBounce {
       0%, 100% { bottom: 6px; }
@@ -204,11 +209,11 @@
     }
     body.skin-sumerian .ecto-cruiser {
       width: 255px; bottom: 4px;
-      animation: ectoDriveAcross 9.5s linear infinite, ectoBounceGozer 0.55s ease-in-out infinite;
+      animation: ectoDriveAcross 19s linear infinite, ectoBounceGozer 0.55s ease-in-out infinite;
     }
     body.skin-synthwave .ecto-cruiser {
       width: 225px;
-      animation: ectoDriveAcross 7.8s linear infinite, ectoBounce 0.55s ease-in-out infinite;
+      animation: ectoDriveAcross 15.6s linear infinite, ectoBounce 0.55s ease-in-out infinite;
     }
 
     .logo-overlay {
@@ -1458,7 +1463,7 @@ body.v2-active {
   background: rgba(15, 23, 42, 0.9);
 }
 
-    /* v2.2.28/v2.2.51: Bug modal textarea & unobtrusive TOP button fixes */
+    /* v2.2.28/v2.2.52: Bug modal textarea & unobtrusive TOP button fixes */
     .v2-bug-backdrop { z-index: 99999 !important; }
     .v2-bug-dialog { max-height: 90vh; overflow-y: auto; }
     .v2-bug-dialog textarea {
@@ -1479,3 +1484,60 @@ body.v2-active {
     }
     #btn-back-to-top:hover { opacity: 1 !important; }
     .app-shell { padding-bottom: 52px !important; }
+
+/* === SUBNAV ACTIVE HERO STRIP (64px Homescreen Tile Scale) === */
+.subnav-hero-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(90deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.16) 100%);
+  border-bottom: 1.5px solid var(--border-soft);
+}
+.subnav-hero-frame {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elev);
+  border: 1.5px solid var(--active-border);
+  box-shadow: 0 0 12px -2px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.subnav-hero-frame img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.75));
+}
+.subnav-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.subnav-hero-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  opacity: 0.72;
+}
+.subnav-hero-title {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  line-height: 1.15;
+}
+@media (max-width: 520px) {
+  .subnav-hero-bar { padding: 8px 10px; gap: 11px; }
+  .subnav-hero-frame { width: 68px; height: 68px; flex: 0 0 68px; }
+  .subnav-hero-frame img { width: 56px; height: 56px; }
+  .subnav-hero-title { font-size: 14px; }
+}
