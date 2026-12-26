@@ -1458,7 +1458,7 @@ body.v2-active {
   background: rgba(15, 23, 42, 0.9);
 }
 
-    /* v2.2.28/v2.2.45: Bug modal textarea & unobtrusive TOP button fixes */
+    /* v2.2.28/v2.2.51: Bug modal textarea & unobtrusive TOP button fixes */
     .v2-bug-backdrop { z-index: 99999 !important; }
     .v2-bug-dialog { max-height: 90vh; overflow-y: auto; }
     .v2-bug-dialog textarea {
