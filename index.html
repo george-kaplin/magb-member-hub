@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.29';
+    const APP_VERSION = 'v2.2.30';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4162,7 +4162,8 @@ function doPost(e) {
           if (pill) pill.textContent = 'SDK unavailable';
           return;
         }
-        const app = (firebase.apps && firebase.apps.length) ? firebase.apps[0] : firebase.initializeApp(MAGB_MFB_CONFIG);
+        const existingMemberApp = (firebase.apps || []).find((a) => a && a.name === 'magb-member-app');
+        const app = existingMemberApp || firebase.initializeApp(MAGB_MFB_CONFIG, 'magb-member-app');
         window.magbAuth = firebase.auth ? firebase.auth(app) : null;
         window.magbDb = firebase.firestore(app);
         if (window.magbDb.enablePersistence) {
@@ -4174,6 +4175,9 @@ function doPost(e) {
         }
         // v1.7.69: Silent Anonymous Auth behind Member Hub 6-digit OTP gate
         if (window.magbAuth && !window.magbAuth.currentUser && window.magbAuth.signInAnonymously) {
+          if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+            window.magbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
+          }
           window.magbAuth.signInAnonymously().catch(() => {});
         }
       } catch (err) {
@@ -4299,7 +4303,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.29 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.30 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
