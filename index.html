@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.28';
+    const APP_VERSION = 'v2.2.29';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4299,7 +4299,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.28 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.29 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4337,11 +4337,17 @@ function doPost(e) {
           window._memberTasks = typeof window.magbFilterTasksForMember === 'function' ? window.magbFilterTasksForMember(allFbTasks) : allFbTasks;
         }
         if (docSnap.size && typeof docsData !== 'undefined') {
-          const shared = dedupeMemberDocs(docSnap.docs.map((d) => d.data()).filter((d) => {
-            const v = String(d['Share with Members'] || '').trim().toLowerCase();
-            return v === 'true' || v === 'yes' || d['Share with Members'] === true;
-          }));
-          if (shared.length) docsData = shared;
+          const allFbDocs = docSnap.docs.map((d) => d.data()).sort((a, b) => {
+            const ta = String((a && a._updatedAt) || '');
+            const tb = String((b && b._updatedAt) || '');
+            return tb.localeCompare(ta);
+          });
+          const shared = dedupeMemberDocs(allFbDocs).filter((d) => {
+            const raw = d['Share with Members'] ?? d.shareWithMembers ?? '';
+            const v = String(raw).trim().toLowerCase();
+            return v === 'true' || v === 'yes' || raw === true;
+          });
+          docsData = shared;
         }
         if (projSnap && projSnap.size && typeof projectsData !== 'undefined') {
           const loadedProjects = projSnap.docs
