@@ -1185,7 +1185,7 @@ function doPost(e) {
     </div>
   </div>
 
-  <button id="btn-back-to-top" type="button" title="Back to Top" aria-label="Back to Top" class="hidden fixed bottom-5 right-5 z-40 px-3 py-2 bg-slate-900 border-2 border-lime-400 text-lime-300 pixel-font text-xs shadow-lg hover:bg-lime-400 hover:text-slate-950">↑ TOP</button>
+  <button id="btn-back-to-top" type="button" title="Back to Top" aria-label="Back to Top" class="hidden fixed bottom-3 right-3 z-20 px-2.5 py-1.5 bg-slate-900/90 border border-lime-400/70 text-lime-300 pixel-font text-[10px] shadow-md hover:bg-lime-400 hover:text-slate-950">↑</button>
 
   <!-- Donate QR Modal -->
   <!-- Event Photos Gallery & Uploader Modal -->
@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.27';
+    const APP_VERSION = 'v2.2.28';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4299,7 +4299,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.27 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.28 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
