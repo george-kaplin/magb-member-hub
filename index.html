@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.34';
+    const APP_VERSION = 'v2.2.36';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -3797,10 +3797,27 @@ function doPost(e) {
       updateMemberAlertsUI();
       if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert();
     }
+    window.magbMemberRefreshAlerts = async function magbMemberRefreshAlerts() {
+      if (!window.magbDb) return;
+      try {
+        const snap = await window.magbDb.collection('alerts').get();
+        alertsData = snap.docs.map((d) => d.data());
+        try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
+        try { renderMemberAnnouncements(); } catch (_e) {}
+      } catch (err) {
+        console.warn('Alerts refresh error:', err);
+        const wrap = document.getElementById('member-announcements-list');
+        if (wrap && !wrap.innerHTML.trim()) {
+          wrap.innerHTML = '<div class="bg-slate-900 border border-red-500/40 rounded-xl p-5 text-center text-xs text-red-300">Could not load announcements right now. Check connection or refresh.</div>';
+        }
+      }
+    };
     function renderMemberAnnouncements() {
       const wrap = document.getElementById('member-announcements-list');
       if (!wrap) return;
-      const list = getCrewActiveAnnouncements().slice().sort((a, b) => {
+      let list = [];
+      try {
+        list = getCrewActiveAnnouncements().slice().sort((a, b) => {
         const pinA = String(a['Pinned'] || '').toLowerCase() === 'yes' ? 1 : 0;
         const pinB = String(b['Pinned'] || '').toLowerCase() === 'yes' ? 1 : 0;
         if (pinB !== pinA) return pinB - pinA;
@@ -3809,6 +3826,10 @@ function doPost(e) {
         if (urgB !== urgA) return urgB - urgA;
         return String(b['Timestamp'] || '').localeCompare(String(a['Timestamp'] || ''));
       });
+      } catch (err) {
+        console.warn('renderMemberAnnouncements filter error:', err);
+        list = [];
+      }
       if (!list.length) {
         wrap.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">All quiet at the Firehouse — no active announcements right now.</div>';
         return;
@@ -4331,7 +4352,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.34 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.36 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;

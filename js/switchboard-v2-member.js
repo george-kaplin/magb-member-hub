@@ -51,7 +51,7 @@
     { id:'events',   bank:'field',     title:'Events',     sub:'Calendar & Feedback', subtabs:['Troop Calendar & Details', 'Event Feedback & Debriefs'] },
     { id:'rsvp',     bank:'field',     title:'RSVP',       sub:'In / Maybe / Out',    subtabs:[] },
     { id:'photos',   bank:'field',     title:'Photos',     sub:'Shared Drive',        subtabs:[] },
-    { id:'dispatch', bank:'firehouse', title:'Dispatch',   sub:'Announcements & Work Orders', subtabs:['Announcements', 'Work Orders'] },
+    { id:'dispatch', bank:'firehouse', title:'Dispatch',   sub:'Announcements, Polls & Work Orders', subtabs:['Announcements', 'Polls', 'Work Orders'] },
     { id:'janine',   bank:'firehouse', title:'Ask Janine', sub:'AI Help & Drop',      subtabs:[] },
     { id:'polls',    bank:'firehouse', title:'Polls',      sub:'Crew Voting',         subtabs:[] },
     { id:'roster',   bank:'firehouse', title:'Roster',     sub:'Crew & My Profile',   subtabs:[] },
@@ -1144,6 +1144,83 @@
     renderV2();
   };
 
+  function buildMemberDispatchFeed() {
+    const st = getMemberLiveState();
+    const meLow = getCurrentMemberNameLow();
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const parseTs = (...vals) => {
+      for (const v of vals) {
+        if (!v) continue;
+        const s = String(v).trim();
+        if (!s) continue;
+        const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s) ? s.replace(' ', 'T') : s;
+        const t = Date.parse(norm);
+        if (!isNaN(t)) return t;
+      }
+      return 0;
+    };
+    const today = new Date().toISOString().slice(0, 10);
+    const alerts = (typeof getCrewActiveAnnouncements === 'function')
+      ? getCrewActiveAnnouncements()
+      : (Array.isArray(st.alerts) ? st.alerts.filter(a => {
+          if (!a || a.expired || /archived|expired|closed|inactive/i.test(String(a.Status || ''))) return false;
+          const aud = String(a['Audience'] || 'All Crew').trim().toLowerCase();
+          if (/\b(exec|executive|board|treasurer|admin|officer)\b/.test(aud)) return false;
+          const exp = String(a['Expires'] || '').trim();
+          if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && exp < today) return false;
+          return true;
+        }) : []);
+    const polls = (Array.isArray(st.polls) ? st.polls : []).filter(p => {
+      if (!p || /closed|ended/i.test(String(p.Status || ''))) return false;
+      if (!['yes', 'true'].includes(String(p['Share with Members'] || '').trim().toLowerCase())) return false;
+      return !hasMemberVotedPoll(p, meLow);
+    });
+    const tasks = (Array.isArray(st.tasks) ? st.tasks : []).filter(t => {
+      if (!t || /done|complete|closed/i.test(String(t.Status || t.status || ''))) return false;
+      if (typeof window.magbIsTaskForMember === 'function') return window.magbIsTaskForMember(t);
+      const aName = String(t['Assigned To Name'] || t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
+      if (/\b(exec|board|treasurer|admin|officer)\b/i.test(aName)) return false;
+      return /^(all|all members|all crew|everyone|crew)$/i.test(aName) || (meLow && aName.includes(meLow));
+    });
+    const feed = [];
+    alerts.forEach(a => {
+      const urgent = /urgent|code red/i.test(String(a['Priority'] || ''));
+      const dtRaw = a['Timestamp'] || a['Date'] || a._updatedAt || '';
+      feed.push({
+        ts: parseTs(a['Timestamp'], a['Date'], a._updatedAt, a._migratedAt),
+        badge: urgent ? '🚨 CODE RED' : '📢 ANNOUNCEMENT',
+        badgeStyle: urgent ? 'background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.45);' : 'background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);',
+        title: esc(a['Title'] || 'Announcement'),
+        meta: esc(String(dtRaw).slice(0, 16).replace('T', ' ')),
+        onclick: "window.magbMV2OpenTile('dispatch', 0)"
+      });
+    });
+    polls.forEach(p => {
+      const dtRaw = p['Timestamp'] || p['Created'] || p['Date'] || p._updatedAt || '';
+      feed.push({
+        ts: parseTs(p['Timestamp'], p['Created'], p['Date'], p._updatedAt, p._migratedAt),
+        badge: '🗳️ POLL',
+        badgeStyle: 'background:rgba(45,212,191,.16);color:#5eead4;border:1px solid rgba(45,212,191,.4);',
+        title: esc(p['Question'] || p['Title'] || 'Crew Poll'),
+        meta: dtRaw ? esc(String(dtRaw).slice(0, 16).replace('T', ' ')) : 'Open vote',
+        onclick: "window.magbMV2OpenTile('dispatch', 1)"
+      });
+    });
+    tasks.forEach(t => {
+      const due = t['Due Date'] || '';
+      feed.push({
+        ts: parseTs(t['Timestamp'], t['Created At'], t['Date Assigned'], t._updatedAt, t['Due Date']),
+        badge: '📋 WORK ORDER',
+        badgeStyle: 'background:rgba(192,132,252,.18);color:#e9d5ff;border:1px solid rgba(192,132,252,.4);',
+        title: esc(t['Task Title'] || t['Title'] || t.title || 'Work Order'),
+        meta: due ? 'Due ' + esc(due) : 'Open',
+        onclick: "window.magbMV2OpenTile('dispatch', 2)"
+      });
+    });
+    feed.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return feed;
+  }
+
   function renderV2() {
     const mount = document.getElementById('v2-switchboard-mount');
     if (!mount) return;
@@ -1159,7 +1236,8 @@
         ? `${counts.dispatch} active dispatch alert${counts.dispatch > 1 ? 's' : ''} / task${counts.dispatch > 1 ? 's' : ''} waiting.`
         : 'All Firehouse systems nominal — magb-suite live.';
 
-      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, userLabel, v2.tileOrder, v2.hiddenTiles, tiles.map(x => x.id), alertHeadline, counts]);
+      const dispatchFeed = buildMemberDispatchFeed();
+      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, userLabel, v2.tileOrder, v2.hiddenTiles, tiles.map(x => x.id), alertHeadline, counts, dispatchFeed.map(x => [x.badge, x.title, x.ts])]);
       if (v2._lastHomeSig === homeSig && mount.querySelector('.bank-grid')) return;
       v2._lastHomeSig = homeSig;
 
@@ -1171,9 +1249,23 @@
             <span class="role-badge">EDIT MODE — Tap ◀ ▶ to reorder, − to hide</span>
             <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;" onclick="window.magbMV2StopJiggle()">✓ Done</button>
           </div>` : ''}
-        <div class="dispatch-banner" onclick="window.magbMV2OpenTile('dispatch')">
-          <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${alertHeadline}</span>
-          <span style="font-weight:900;color:#fde047;white-space:nowrap;">OPEN →</span>
+        <div class="dispatch-banner" style="flex-direction:column;align-items:stretch;gap:8px;cursor:default;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="window.magbMV2OpenTile('dispatch', 0)">
+            <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${dispatchFeed.length ? `${dispatchFeed.length} open item${dispatchFeed.length === 1 ? '' : 's'}` : 'All Firehouse systems nominal — magb-suite live.'}</span>
+            <span style="font-weight:900;color:#fde047;white-space:nowrap;font-size:11px;">DISPATCH →</span>
+          </div>
+          ${dispatchFeed.length ? `
+            <div style="display:flex;flex-direction:column;gap:5px;border-top:1px solid rgba(255,255,255,.12);padding-top:7px;">
+              ${dispatchFeed.slice(0, 6).map(item => `
+                <button type="button" onclick="${item.onclick}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:6px 8px;background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.22);border-radius:6px;cursor:pointer;color:#f8fafc;">
+                  <span style="min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                    <span style="display:inline-block;padding:1px 5px;font-size:9px;font-weight:800;letter-spacing:.03em;${item.badgeStyle}">${item.badge}</span>
+                    <span style="font-size:12px;font-weight:800;color:#f8fafc;">${item.title}</span>
+                    ${item.meta ? `<span style="font-size:10.5px;color:#94a3b8;">${item.meta}</span>` : ''}
+                  </span>
+                  <span style="font-size:11px;font-weight:900;color:#fde047;white-space:nowrap;">→</span>
+                </button>`).join('')}
+            </div>` : ''}
         </div>
         <div class="${v2.jiggleMode ? 'jiggle-active' : ''}">
           <div class="bank bank-field">
@@ -1193,7 +1285,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.34 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.2.36 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -1231,8 +1323,16 @@
       } else if (tileId === 'rsvp' || tileId === 'photos') {
         if (typeof switchTab === 'function') switchTab('events');
       } else if (tileId === 'dispatch') {
-        if (subIdx === 0) markMemberAlertsRead();
-        if (typeof switchTab === 'function') switchTab(subIdx === 1 ? 'tasks' : 'announcements');
+        if (subIdx === 0) {
+          if (typeof switchTab === 'function') switchTab('announcements');
+          if (typeof window.magbMemberRefreshAlerts === 'function') window.magbMemberRefreshAlerts();
+          if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements();
+          markMemberAlertsRead();
+        } else if (subIdx === 1) {
+          if (typeof switchTab === 'function') switchTab('polls');
+        } else {
+          if (typeof switchTab === 'function') switchTab('tasks');
+        }
       } else if (tileId === 'polls') {
         if (typeof switchTab === 'function') switchTab('polls');
       } else if (tileId === 'roster') {
@@ -1743,7 +1843,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.34) ---
+  // --- Discreet Bug Report Modal (v2.2.36) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -1853,7 +1953,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.34',
+        version: 'v2.2.36',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),
