@@ -77,8 +77,16 @@
     crtOn: (() => { try { return localStorage.getItem('magb_v2_crt') !== '0'; } catch (_e) { return true; } })(),
     sfxOn: (() => { try { return localStorage.getItem('magb_v2_sfx') === '1'; } catch (_e) { return false; } })(),
     backlitOn: (() => { try { return localStorage.getItem('magb_v2_backlit') !== '0'; } catch (_e) { return true; } })(),
-    activeTile: null,
-    activeSubTab: 0,
+    activeTile: (() => {
+      try {
+        const id = localStorage.getItem('magb_mv2_active_tile') || '';
+        return id && DEFAULT_TILES.some(t => t.id === id) ? id : null;
+      } catch (_e) { return null; }
+    })(),
+    activeSubTab: (() => {
+      try { return Math.max(0, parseInt(localStorage.getItem('magb_mv2_active_subtab') || '0', 10) || 0); }
+      catch (_e) { return 0; }
+    })(),
     jiggleMode: false,
     adminTileToggles: {},
     tileOrder: (() => {
@@ -1185,7 +1193,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.30 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.2.34 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -1249,10 +1257,11 @@
   window.magbMV2TileClick = (id) => { if (!v2.jiggleMode) window.magbMV2OpenTile(id, 0); };
   window.magbMV2OpenTile = (id, subIdx) => {
     playSfx('open'); v2.activeTile = id; v2.activeSubTab = Number(subIdx) || 0;
+    try { localStorage.setItem('magb_mv2_active_tile', id || ''); localStorage.setItem('magb_mv2_active_subtab', String(v2.activeSubTab)); } catch (_e) {}
     routeUnderlyingLivePanel(id, v2.activeSubTab); renderV2(); window.scrollTo({ top: 0, behavior: 'instant' });
   };
-  window.magbMV2GoHome = () => { playSfx('back'); v2.activeTile = null; v2.activeSubTab = 0; renderV2(); window.scrollTo({ top: 0, behavior: 'instant' }); };
-  window.magbMV2SelectSubTab = (idx) => { playSfx('tab'); v2.activeSubTab = idx; routeUnderlyingLivePanel(v2.activeTile, idx); renderV2(); };
+  window.magbMV2GoHome = () => { playSfx('back'); v2.activeTile = null; v2.activeSubTab = 0; try { localStorage.removeItem('magb_mv2_active_tile'); localStorage.removeItem('magb_mv2_active_subtab'); } catch (_e) {} renderV2(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  window.magbMV2SelectSubTab = (idx) => { playSfx('tab'); v2.activeSubTab = idx; try { localStorage.setItem('magb_mv2_active_subtab', String(idx)); } catch (_e) {} routeUnderlyingLivePanel(v2.activeTile, idx); renderV2(); };
   window.magbMV2SetSkin = (id) => { if (!SKINS.some(s => s.id === id)) return; v2.skin = id; try { localStorage.setItem('magb_v2_skin', id); } catch (_e) {} playSfx('open'); renderV2(); };
   window.magbMV2Toggle = (prop, key) => { v2[prop] = !v2[prop]; try { localStorage.setItem(key, v2[prop] ? '1' : '0'); } catch (_e) {} if (prop === 'sfxOn') syncLegacySfxFlag(); playSfx(prop === 'sfxOn' && v2.sfxOn ? 'confirm' : 'toggle'); renderV2(); };
   window.magbMV2TogglePush = async () => {
@@ -1601,6 +1610,7 @@
 
   window.renderMagbMemberSwitchboardV2 = renderV2;
   document.addEventListener('DOMContentLoaded', () => {
+    if (v2.activeTile) { try { routeUnderlyingLivePanel(v2.activeTile, v2.activeSubTab); } catch (_e) {} }
     renderV2();
     setTimeout(syncAdminMemberToggles, 1200);
     if (typeof window.render === 'function' && !window._magbMV2Wrapped) {
@@ -1733,7 +1743,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.30) ---
+  // --- Discreet Bug Report Modal (v2.2.34) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -1843,7 +1853,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.30',
+        version: 'v2.2.34',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),

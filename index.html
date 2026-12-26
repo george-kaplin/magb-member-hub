@@ -803,10 +803,10 @@ body.synthwave-mode select option,
         </div>
         <div class="flex flex-wrap gap-2">
           <select id="roster-sort" aria-label="Sort members" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
-            <option value="last-asc" selected>Sort: Last Name (A–Z)</option>
+            <option value="role-asc" selected>Sort: Tier (Exec → Friends)</option>
+            <option value="last-asc">Last Name (A–Z)</option>
             <option value="last-desc">Last Name (Z–A)</option>
             <option value="first-asc">First Name (A–Z)</option>
-            <option value="role-asc">Role / Tier</option>
             <option value="town-asc">Town (A–Z)</option>
           </select>
           <input id="roster-search" type="search" placeholder="Search members or towns..." aria-label="Search members" class="w-full sm:w-56 bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.30';
+    const APP_VERSION = 'v2.2.34';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1973,8 +1973,8 @@ function doPost(e) {
         }
       });
       if (memberCommsSubTab === 'announcements') {
-        if (typeof markMemberAnnouncementsRead === 'function') markMemberAnnouncementsRead();
         if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements();
+        try { if (typeof markMemberAnnouncementsRead === 'function') markMemberAnnouncementsRead(); } catch (_e) {}
       } else if (memberCommsSubTab === 'comments') renderComments();
       else if (memberCommsSubTab === 'polls') renderPolls();
       else if (memberCommsSubTab === 'tasks' && typeof renderMemberTasks === 'function') renderMemberTasks();
@@ -2465,10 +2465,31 @@ function doPost(e) {
         ].map((v) => String(v ?? '').toLowerCase()).join(' ');
         return qTokens.every((tok) => hay.includes(tok));
       });
-      const sortBy = document.getElementById('roster-sort')?.value || 'last-asc';
+      const sortBy = document.getElementById('roster-sort')?.value || 'role-asc';
       const lastWord = (n) => {
         const parts = String(n || '').trim().split(/\s+/);
         return (parts[parts.length - 1] || '').toLowerCase();
+      };
+      const memberTierRank = (m) => {
+        const memship = String(m.membership ?? '').trim().toLowerCase();
+        const opRole = String(m.role ?? '').trim().toLowerCase();
+        const status = String(m.status ?? '').trim().toLowerCase();
+        const inactive = /inactive|retired|alumni|suspended|former/.test(status);
+        let rank = 7;
+        if (memship === 'executive' || /\b(president|vice president|treasurer|secretary|cto|executive|director|founder|board|officer)\b/.test(opRole)) {
+          rank = 1;
+        } else if (/coordinator|lead|captain/.test(opRole)) {
+          rank = 2;
+        } else if (['applicant', 'rookie', 'trial period'].includes(status) || /rookie|applicant|trial|provisional/.test(memship)) {
+          rank = 4;
+        } else if (memship === 'member' || opRole === 'member' || opRole === 'crew' || memship === 'active') {
+          rank = 3;
+        } else if (memship === 'family' || opRole.includes('family')) {
+          rank = 5;
+        } else if (memship === 'friends' || memship === 'friend' || opRole.includes('friend')) {
+          rank = 6;
+        }
+        return inactive ? rank + 10 : rank;
       };
       filtered.sort((a, b) => {
         const na = String(a.name ?? '').trim();
@@ -2476,7 +2497,12 @@ function doPost(e) {
         if (sortBy === 'last-asc') return lastWord(na).localeCompare(lastWord(nb)) || na.localeCompare(nb);
         if (sortBy === 'last-desc') return lastWord(nb).localeCompare(lastWord(na)) || nb.localeCompare(na);
         if (sortBy === 'first-asc') return na.localeCompare(nb);
-        if (sortBy === 'role-asc') return String(a.role ?? '').localeCompare(String(b.role ?? '')) || lastWord(na).localeCompare(lastWord(nb));
+        if (sortBy === 'role-asc') {
+          const ra = memberTierRank(a);
+          const rb = memberTierRank(b);
+          if (ra !== rb) return ra - rb;
+          return String(a.role || a.membership || '').localeCompare(String(b.role || b.membership || '')) || lastWord(na).localeCompare(lastWord(nb)) || na.localeCompare(nb);
+        }
         if (sortBy === 'town-asc') return String(a.town || a.city || '').localeCompare(String(b.town || b.city || '')) || lastWord(na).localeCompare(lastWord(nb));
         return 0;
       });
@@ -3557,7 +3583,9 @@ function doPost(e) {
       try { localStorage.setItem(MEMBER_READ_ALERTS_KEY, JSON.stringify(Array.from(setObj).slice(-200))); } catch (e) {}
     }
     function updateMemberAlertsUI() {
-      const alerts = Array.isArray(alertsData) ? alertsData : [];
+      const alerts = (typeof getCrewActiveAnnouncements === 'function')
+        ? getCrewActiveAnnouncements()
+        : (Array.isArray(alertsData) ? alertsData : []);
       const readSet = getMemberReadAlerts();
       const unreadList = alerts.filter((a) => !readSet.has(String(a['Alert ID'] || a._row || '')));
       const unread = unreadList.length;
@@ -3682,7 +3710,7 @@ function doPost(e) {
       }
       try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
       try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) {}
-      try { if (typeof updateMemberAlertsBadge === 'function') updateMemberAlertsBadge(); } catch (_e) {}
+      try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
       try { if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert(); } catch (_e) {}
       try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) {}
     };
@@ -3766,7 +3794,7 @@ function doPost(e) {
         if (k) readSet.add(k);
       });
       setMemberReadAlerts(readSet);
-      updateMemberAlertsBadge();
+      updateMemberAlertsUI();
       if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert();
     }
     function renderMemberAnnouncements() {
@@ -3855,7 +3883,7 @@ function doPost(e) {
         if (Array.isArray(snap.alerts)) alertsData = snap.alerts;
         if (Array.isArray(snap.tasks)) window._memberTasks = snap.tasks;
         if (Array.isArray(snap.comments)) comments = snap.comments;
-        try { if (typeof updateMemberAlertsBadge === 'function') updateMemberAlertsBadge(); } catch (_e) {}
+        try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
         hidePasscodeGate();
         render();
       }).catch(() => {});
@@ -4303,7 +4331,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.30 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.34 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4340,7 +4368,7 @@ function doPost(e) {
           window._memberAllTasksRaw = allFbTasks;
           window._memberTasks = typeof window.magbFilterTasksForMember === 'function' ? window.magbFilterTasksForMember(allFbTasks) : allFbTasks;
         }
-        if (docSnap.size && typeof docsData !== 'undefined') {
+        if (docSnap && typeof docsData !== 'undefined') {
           const allFbDocs = docSnap.docs.map((d) => d.data()).sort((a, b) => {
             const ta = String((a && a._updatedAt) || '');
             const tb = String((b && b._updatedAt) || '');
@@ -4352,6 +4380,7 @@ function doPost(e) {
             return v === 'true' || v === 'yes' || raw === true;
           });
           docsData = shared;
+          try { if (typeof saveJson === 'function' && typeof DOCS_KEY !== 'undefined') saveJson(DOCS_KEY, docsData); } catch (_e) {}
         }
         if (projSnap && projSnap.size && typeof projectsData !== 'undefined') {
           const loadedProjects = projSnap.docs
@@ -4362,14 +4391,16 @@ function doPost(e) {
             try { if (typeof saveJson === 'function' && typeof PROJECTS_KEY !== 'undefined') saveJson(PROJECTS_KEY, projectsData); } catch (_e) {}
           }
         }
-        if (alertSnap && alertSnap.size && typeof alertsData !== 'undefined') {
+        if (alertSnap && typeof alertsData !== 'undefined') {
           alertsData = alertSnap.docs.map((d) => d.data());
-          try { if (typeof updateMemberAlertsBadge === 'function') updateMemberAlertsBadge(); } catch (_e) {}
+          try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
           try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) {}
         }
-        if (pollSnap && pollSnap.size && typeof pollsData !== 'undefined') {
+        if (pollSnap && typeof pollsData !== 'undefined') {
           const sharedPolls = pollSnap.docs.map((d) => d.data()).filter((p) => ['yes', 'true'].includes(String(p['Share with Members'] ?? '').trim().toLowerCase()));
-          if (sharedPolls.length) pollsData = sharedPolls;
+          pollsData = sharedPolls;
+          try { if (typeof saveJson === 'function' && typeof POLLS_KEY !== 'undefined') saveJson(POLLS_KEY, pollsData); } catch (_e) {}
+          try { if (typeof renderPolls === 'function') renderPolls(); } catch (_e) {}
         }
         if (metaDoc && metaDoc.exists && typeof rsvpsByEvent !== 'undefined') {
           const m = metaDoc.data() || {};
