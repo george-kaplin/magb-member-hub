@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.37';
+    const APP_VERSION = 'v2.2.38';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2019,7 +2019,7 @@ function doPost(e) {
     function getLockedMemberRsvpName() {
       try {
         if (typeof window.magbGetPreviewAs === 'function') {
-          const prev = window.magbGetPreviewAs();
+          const prev = typeof window.magbGetPreviewAs === 'function' ? window.magbGetPreviewAs() : null;
           if (prev && prev.name) return String(prev.name).trim();
         }
         const email = (typeof window.magbGetRealMemberEmail === 'function') ? String(window.magbGetRealMemberEmail() || '').trim().toLowerCase() : '';
@@ -3723,7 +3723,7 @@ function doPost(e) {
           name: String(prev.name || '').trim().toLowerCase()
         };
       }
-      let email = window.magbGetRealMemberEmail();
+      let email = typeof window.magbGetRealMemberEmail === 'function' ? window.magbGetRealMemberEmail() : '';
       let name = '';
       if (window.currentMemberUser && window.currentMemberUser.name) {
         name = String(window.currentMemberUser.name).trim().toLowerCase();
@@ -3976,7 +3976,8 @@ function doPost(e) {
       try { const a = JSON.parse(String(raw || '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
     function syncMemberProtonTaskAlert() {
-      const tasks = window.magbFilterTasksForMember(Array.isArray(window._memberAllTasksRaw) ? window._memberAllTasksRaw : window._memberTasks);
+      const rawTasks = Array.isArray(window._memberAllTasksRaw) ? window._memberAllTasksRaw : (Array.isArray(window._memberTasks) ? window._memberTasks : []);
+      const tasks = typeof window.magbFilterTasksForMember === 'function' ? window.magbFilterTasksForMember(rawTasks) : rawTasks;
       const myOpen = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
       const unreadAnns = typeof getUnreadMemberAnnouncements === 'function' ? getUnreadMemberAnnouncements() : [];
       const today = new Date().toISOString().slice(0, 10);
@@ -4352,7 +4353,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.37 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.38 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
