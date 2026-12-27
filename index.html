@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.57" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.58" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.57';
+    const APP_VERSION = 'v2.2.58';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4228,7 +4228,7 @@ function doPost(e) {
           if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
             window.magbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
           }
-          window.magbAuth.signInAnonymously().catch(() => {});
+          window.__magbAnonAuthReady = window.magbAuth.signInAnonymously().catch((e) => { console.warn('Anon auth failed:', e); return null; });
         }
       } catch (err) {
         if (pill) pill.textContent = 'Init error';
@@ -4352,24 +4352,30 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.57 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.58 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
       try {
+        if (window.__magbAnonAuthReady) {
+          try { await window.__magbAnonAuthReady; } catch (_e) {}
+        }
+        if (window.magbAuth && !window.magbAuth.currentUser && window.magbAuth.signInAnonymously) {
+          try { await window.magbAuth.signInAnonymously(); } catch (ae) { console.warn('Member anon auth retry failed:', ae); }
+        }
         const t0 = performance.now();
         const [evSnap, memSnap, taskSnap, docSnap, projSnap, alertSnap, pollSnap, metaDoc] = await Promise.all([
-          window.magbDb.collection('events').get(),
-          window.magbDb.collection('members').get().catch((err) => { console.warn('Member roster Firestore load failed:', err); return null; }),
-          window.magbDb.collection('tasks').get(),
-          window.magbDb.collection('docs').get(),
-          window.magbDb.collection('projects').get(),
-          window.magbDb.collection('alerts').get().catch((err) => { console.warn('Member alerts Firestore load failed:', err); return null; }),
-          window.magbDb.collection('polls').get().catch((err) => { console.warn('Member polls Firestore load failed:', err); return null; }),
-          window.magbDb.collection('meta').doc('appConfig').get()
+          window.magbDb.collection('events').get().catch((err) => { console.warn('Member events load failed:', err); return null; }),
+          window.magbDb.collection('members').get().catch((err) => { console.warn('Member roster load failed:', err); return null; }),
+          window.magbDb.collection('tasks').get().catch((err) => { console.warn('Member tasks load failed:', err); return null; }),
+          window.magbDb.collection('docs').get().catch((err) => { console.warn('Member docs load failed:', err); return null; }),
+          window.magbDb.collection('projects').get().catch((err) => { console.warn('Member projects load failed:', err); return null; }),
+          window.magbDb.collection('alerts').get().catch((err) => { console.warn('Member alerts load failed:', err); return null; }),
+          window.magbDb.collection('polls').get().catch((err) => { console.warn('Member polls load failed:', err); return null; }),
+          window.magbDb.collection('meta').doc('appConfig').get().catch((err) => { console.warn('Member meta load failed:', err); return null; })
         ]);
         const ms = Math.round(performance.now() - t0);
-        const mappedEvents = evSnap.docs.map((d) => mapFbEventToMemberEvent(d.data())).filter(Boolean);
+        const mappedEvents = evSnap ? evSnap.docs.map((d) => mapFbEventToMemberEvent(d.data())).filter(Boolean) : [];
         mappedEvents.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
         if (mappedEvents.length && typeof APP_DATA !== 'undefined') {
           APP_DATA.events = mappedEvents;
@@ -4384,7 +4390,7 @@ function doPost(e) {
             try { if (typeof saveJson === 'function' && typeof MEMBERS_KEY !== 'undefined') saveJson(MEMBERS_KEY, APP_DATA.members); } catch (_e) {}
           }
         }
-        if (taskSnap.size) {
+        if (taskSnap && taskSnap.size) {
           const allFbTasks = taskSnap.docs.map((d) => d.data());
           window._memberAllTasksRaw = allFbTasks;
           window._memberTasks = typeof window.magbFilterTasksForMember === 'function' ? window.magbFilterTasksForMember(allFbTasks) : allFbTasks;
@@ -4481,6 +4487,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.57"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.58"></script>
 </body>
 </html>
