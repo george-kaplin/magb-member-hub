@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.58" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.59" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.58';
+    const APP_VERSION = 'v2.2.59';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1645,8 +1645,11 @@ function doPost(e) {
         }
         if (Array.isArray(payload.alerts)) alertsData = payload.alerts;
         if (Array.isArray(payload.polls)) {
+          window.__magbPollDiag = Object.assign({}, window.__magbPollDiag || {}, { sheetCount: payload.polls.length });
           pollsData = payload.polls.filter((p) => ['yes', 'true'].includes(String(p['Share with Members'] ?? '').trim().toLowerCase()));
           saveJson(POLLS_KEY, pollsData);
+        } else {
+          window.__magbPollDiag = Object.assign({}, window.__magbPollDiag || {}, { sheetCount: 'missing' });
         }
         if (Array.isArray(payload.comments)) {
           comments = payload.comments;
@@ -3313,11 +3316,15 @@ function doPost(e) {
               return;
             }
             memberPasscode = data.token;
+            memberAuthEmail = em;
             try {
               localStorage.setItem(PASSCODE_STORAGE_KEY, memberPasscode);
+              localStorage.setItem(MEMBER_EMAIL_KEY, em);
+              localStorage.setItem('magb_member_email', em);
               if (data.memberName) localStorage.setItem('magb_member_active_name', data.memberName);
             } catch (err) {}
             await syncFromSheet(false);
+            try { if (typeof window.magbMemberLoadFromFirestore === 'function') window.magbMemberLoadFromFirestore({ silent: true }); } catch (_e) {}
           } catch (err) {
             if (errEl) { errEl.textContent = 'Connection error — please try again.'; errEl.classList.remove('hidden'); }
           } finally {
@@ -3406,7 +3413,14 @@ function doPost(e) {
       });
       listEl.innerHTML = '';
       if (!sorted.length) {
-        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No shared polls posted right now.</div>';
+        const _pd = window.__magbPollDiag || {};
+        const _diagParts = [];
+        if (_pd.auth) _diagParts.push('Auth: ' + _pd.auth);
+        if (_pd.fsErr) _diagParts.push('FS err: ' + _pd.fsErr);
+        else if (_pd.fsCount !== undefined) _diagParts.push('FS: ' + _pd.fsCount + (_pd.fsShare ? ' [' + _pd.fsShare + ']' : ''));
+        if (_pd.sheetCount !== undefined) _diagParts.push('Sheet: ' + _pd.sheetCount);
+        const _diagLine = _diagParts.length ? '<div class="mt-2 text-[10px] text-slate-500 font-mono break-all">' + _diagParts.join(' • ') + '</div>' : '';
+        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No shared polls posted right now.' + _diagLine + '</div>';
         return;
       }
       const parseNames = (raw) => String(raw || '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -4352,7 +4366,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.58 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.59 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4371,7 +4385,7 @@ function doPost(e) {
           window.magbDb.collection('docs').get().catch((err) => { console.warn('Member docs load failed:', err); return null; }),
           window.magbDb.collection('projects').get().catch((err) => { console.warn('Member projects load failed:', err); return null; }),
           window.magbDb.collection('alerts').get().catch((err) => { console.warn('Member alerts load failed:', err); return null; }),
-          window.magbDb.collection('polls').get().catch((err) => { console.warn('Member polls load failed:', err); return null; }),
+          window.magbDb.collection('polls').get().catch((err) => { console.warn('Member polls load failed:', err); window.__magbPollDiag = Object.assign({}, window.__magbPollDiag || {}, { fsErr: (err && (err.code || err.message)) || String(err) }); return null; }),
           window.magbDb.collection('meta').doc('appConfig').get().catch((err) => { console.warn('Member meta load failed:', err); return null; })
         ]);
         const ms = Math.round(performance.now() - t0);
@@ -4423,14 +4437,21 @@ function doPost(e) {
           try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
           try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) {}
         }
+        const _au = window.magbAuth && window.magbAuth.currentUser;
+        window.__magbPollDiag = Object.assign({}, window.__magbPollDiag || {}, {
+          auth: _au ? (_au.isAnonymous ? 'anon' : 'signed-in') : 'none',
+          fsCount: pollSnap ? pollSnap.size : 'err',
+          fsErr: pollSnap ? '' : ((window.__magbPollDiag && window.__magbPollDiag.fsErr) || 'blocked'),
+          fsShare: pollSnap ? pollSnap.docs.map((d) => { const x = d.data() || {}; return d.id + '=' + JSON.stringify(x['Share with Members']); }).join(', ') : ''
+        });
         if (pollSnap && pollSnap.size > 0 && typeof pollsData !== 'undefined') {
           const sharedPolls = pollSnap.docs.map((d) => d.data()).filter((p) => ['yes', 'true'].includes(String(p['Share with Members'] ?? '').trim().toLowerCase()));
           if (sharedPolls.length > 0 || !pollsData.length) {
             pollsData = sharedPolls;
             try { if (typeof saveJson === 'function' && typeof POLLS_KEY !== 'undefined') saveJson(POLLS_KEY, pollsData); } catch (_e) {}
           }
-          try { if (typeof renderPolls === 'function') renderPolls(); } catch (_e) {}
         }
+        try { if (typeof renderPolls === 'function') renderPolls(); } catch (_e) {}
         if (metaDoc && metaDoc.exists && typeof rsvpsByEvent !== 'undefined') {
           const m = metaDoc.data() || {};
           if (m.rsvps && typeof m.rsvps === 'object') rsvpsByEvent = m.rsvps;
@@ -4443,6 +4464,7 @@ function doPost(e) {
         try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) {}
         try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) {}
         try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
+        try { if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2(); } catch (_e) {}
         if (!silent) {
           mfbLog(`⚡ Loaded ${mappedEvents.length} events, ${taskSnap.size} tasks, ${projSnap ? projSnap.size : 0} projects & shared docs into app in ${ms} ms!`);
         }
@@ -4487,6 +4509,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.58"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.59"></script>
 </body>
 </html>
