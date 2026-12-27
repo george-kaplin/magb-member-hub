@@ -1,4 +1,4 @@
-// MAGB Executive Portal v2.2.53 — Firebase Cloud Messaging Background Service Worker
+// MAGB Member Hub v2.2.57 — Firebase Cloud Messaging Background Service Worker
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
 
@@ -17,7 +17,7 @@ messaging.onBackgroundMessage((payload) => {
   const d = (payload && payload.data) || {};
   const title = n.title || d.title || 'MAGB Firehouse Dispatch';
   const options = {
-    body: n.body || d.body || 'New update in Executive Portal',
+    body: n.body || d.body || 'New update in Member Hub',
     icon: 'https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w192',
     badge: 'https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w192',
     data: { tab: d.tab || 'tasks', url: d.url || './' }

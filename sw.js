@@ -1,5 +1,5 @@
-// MAGB Offline Service Worker (magb-member-v2.2.53)
-const CACHE_NAME = 'magb-member-v2.2.53';
+// MAGB Offline Service Worker (magb-member-v2.2.57)
+const CACHE_NAME = 'magb-member-v2.2.57';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -23,5 +23,5 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req).then((res) => { if (res && res.ok) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cp)); } return res; }).catch(() => caches.match('./index.html')));
     return;
   }
-  event.respondWith(caches.match(req).then((cached) => { const net = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cp)); } return res; }).catch(() => cached); return cached || net; }));
+  event.respondWith(caches.match(req, { ignoreSearch: true }).then((cached) => { const net = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cp)); } return res; }).catch(() => cached); return cached || net; }));
 });
