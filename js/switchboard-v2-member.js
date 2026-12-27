@@ -1590,7 +1590,7 @@
         const p = (res && res.parsed) || {};
         v2.janineMessages.push({
           role: 'bot',
-          text: res && res.ok ? `Receipt scanned! Vendor: ${p.vendor || 'Unknown'} • Total: $${p.amount || '0.00'} • Date: ${p.date || 'Today'}. Share with a Treasurer if you need reimbursement.` : 'Could not read that receipt.'
+          text: res && res.ok ? `Receipt scanned! Vendor: ${p.vendor || 'Unknown'} • Total: $${p.amount || '0.00'} • Date: ${p.date || 'Today'}. Use the Receipts tile to submit it directly to Treasurers.` : 'Could not read that receipt.'
         });
       }
     } catch (e) {
