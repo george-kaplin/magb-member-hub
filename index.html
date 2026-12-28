@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.63" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.64" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -635,13 +635,14 @@ body.synthwave-mode select option,
     <div class="synth-grid-floor"></div>
   </div>
 
-  <div id="passcode-gate" class="fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 hidden">
+  <div id="passcode-gate" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 hidden" style="z-index:100000;">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="text-center space-y-1">
         <div class="text-xs uppercase tracking-widest text-lime-400 font-bold">Massachusetts Ghostbusters</div>
         <h2 class="text-xl font-extrabold text-white">Member Portal Sign-In</h2>
         <p class="text-xs text-slate-400">Enter your roster email to get a 6-digit login code (Gmail, Yahoo, AOL, etc.).</p>
       </div>
+      <div id="auth-status-banner" class="hidden rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-center text-xs font-bold text-emerald-300" role="status" aria-live="polite"></div>
       <form id="auth-email-form" class="space-y-3">
         <input id="auth-email-input" type="email" autocomplete="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
         <div id="auth-email-error" class="hidden text-xs text-red-400 text-center font-semibold"></div>
@@ -1409,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.63';
+    const APP_VERSION = 'v2.2.64';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1567,20 +1568,57 @@ function doPost(e) {
       }
     }
 
-    function showPasscodeGate(errMsg = '') {
+    function showPasscodeGate(errMsg = '', statusMsg = '') {
       const gate = document.getElementById('passcode-gate');
       const errEl = document.getElementById('passcode-error');
-      if (gate) gate.classList.remove('hidden');
+      const bannerEl = document.getElementById('auth-status-banner');
+      const emailFormEl = document.getElementById('auth-email-form');
+      const codeFormEl = document.getElementById('passcode-form');
+      if (gate) {
+        gate.classList.remove('hidden');
+        gate.style.display = 'flex';
+        gate.style.zIndex = '100000';
+      }
+      if (statusMsg) {
+        if (emailFormEl) emailFormEl.classList.remove('hidden');
+        if (codeFormEl) codeFormEl.classList.add('hidden');
+        if (bannerEl) {
+          bannerEl.textContent = statusMsg;
+          bannerEl.classList.remove('hidden');
+        }
+      } else if (bannerEl && !errMsg) {
+        bannerEl.textContent = '';
+        bannerEl.classList.add('hidden');
+      }
       if (errEl) {
-        if (errMsg) { errEl.textContent = errMsg; errEl.classList.remove('hidden'); }
-        else { errEl.textContent = ''; errEl.classList.add('hidden'); }
+        if (errMsg) {
+          errEl.textContent = errMsg;
+          errEl.classList.remove('hidden');
+          if (bannerEl && codeFormEl && codeFormEl.classList.contains('hidden')) {
+            bannerEl.textContent = errMsg;
+            bannerEl.classList.remove('hidden');
+          }
+        } else {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
       }
     }
+    window.showPasscodeGate = showPasscodeGate;
 
     function hidePasscodeGate() {
       const gate = document.getElementById('passcode-gate');
-      if (gate) gate.classList.add('hidden');
+      const bannerEl = document.getElementById('auth-status-banner');
+      if (gate) {
+        gate.classList.add('hidden');
+        gate.style.display = 'none';
+      }
+      if (bannerEl) {
+        bannerEl.textContent = '';
+        bannerEl.classList.add('hidden');
+      }
     }
+    window.hidePasscodeGate = hidePasscodeGate;
 
     async function syncFromSheet(notify = false, _retry = 0) {
       if (!syncUrl) return;
@@ -3356,6 +3394,7 @@ function doPost(e) {
         memberPasscode = '';
         memberAuthEmail = '';
         myMemberName = '';
+        window.currentMemberUser = null;
         try {
           if (window.magbAuth && window.magbAuth.currentUser && !window.magbAuth.currentUser.isAnonymous && window.magbAuth.signOut) {
             window.magbAuth.signOut().catch(() => {});
@@ -3369,21 +3408,34 @@ function doPost(e) {
           localStorage.removeItem('magb_member_active_name');
           localStorage.removeItem(MY_NAME_KEY);
           localStorage.removeItem('magb_member_preview_as_v1');
-          magbIdbDel('member_snapshot_v1');
-          magbIdbDel('member_queue_v1');
+          localStorage.removeItem('magb_mv2_active_tile');
+          localStorage.removeItem('magb_mv2_active_subtab');
           localStorage.removeItem(EVENTS_KEY);
           localStorage.removeItem(MEMBERS_KEY);
         } catch (e) {}
-        APP_DATA.events = []; APP_DATA.members = []; APP_DATA.memberNames = [];
+        try { magbIdbDel('member_snapshot_v1'); } catch (e) {}
+        try { magbIdbDel('member_queue_v1'); } catch (e) {}
+        try { APP_DATA.events = []; APP_DATA.members = []; APP_DATA.memberNames = []; } catch (e) {}
         const sm = document.getElementById('settings-modal');
         if (sm) sm.classList.add('hidden');
         if (typeof input !== 'undefined' && input) input.value = '';
-        const emailIn = document.getElementById('member-email-input');
+        const codeIn = document.getElementById('passcode-input');
+        if (codeIn) codeIn.value = '';
+        const emailIn = document.getElementById('auth-email-input') || document.getElementById('member-email-input');
         if (emailIn) emailIn.value = '';
+        const emailErr = document.getElementById('auth-email-error');
+        if (emailErr) { emailErr.textContent = ''; emailErr.classList.add('hidden'); }
+        const codeErr = document.getElementById('passcode-error');
+        if (codeErr) { codeErr.textContent = ''; codeErr.classList.add('hidden'); }
         if (typeof codeForm !== 'undefined' && codeForm) codeForm.classList.add('hidden');
         if (typeof emailForm !== 'undefined' && emailForm) emailForm.classList.remove('hidden');
-        render();
-        showPasscodeGate();
+        try {
+          if (typeof window.magbMV2GoHome === 'function') window.magbMV2GoHome();
+        } catch (e) {}
+        try { render(); } catch (e) {}
+        try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (e) {}
+        showPasscodeGate('', 'You have been signed out.');
+        try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) {}
       };
 
       const lockBtn = document.getElementById('btn-lock-member');
@@ -4379,7 +4431,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.63 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.64 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4523,6 +4575,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.63"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.64"></script>
 </body>
 </html>

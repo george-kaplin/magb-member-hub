@@ -959,13 +959,21 @@
               </div>
             </details>`;
         })() : ''}
+        ${(() => {
+          const acctLabel = String(getMemberUserLabel() || '').trim();
+          const isSignedIn = Boolean(acctLabel && acctLabel.toUpperCase() !== 'CREW MEMBER');
+          const escAcct = (x) => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          return `
         <div class="v2-card" style="padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div style="min-width:0;">
             <div style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">Account &amp; Session</div>
-            <div style="font-size:12px;color:#cbd5e1;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Signed in as <strong>${String(getMemberUserLabel() || 'Member').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</strong></div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${isSignedIn ? `Signed in as <strong>${escAcct(acctLabel)}</strong>` : 'Not signed in — sign in to load your profile'}</div>
           </div>
-          <button type="button" id="v2-m-signout-btn" class="hq-btn v2-btn" style="border-color:#ef4444;color:#fca5a5;white-space:nowrap;transition:box-shadow 0.25s ease,transform 0.2s ease,background 0.25s ease;" onclick="if(typeof window.doMemberSignOut==='function')window.doMemberSignOut();">Sign Out</button>
-        </div>
+          ${isSignedIn
+            ? `<button type="button" id="v2-m-signout-btn" class="hq-btn v2-btn" style="border-color:#ef4444;color:#fca5a5;white-space:nowrap;transition:box-shadow 0.25s ease,transform 0.2s ease,background 0.25s ease;" onclick="if(typeof window.doMemberSignOut==='function')window.doMemberSignOut();">Sign Out</button>`
+            : `<button type="button" id="v2-m-signin-btn" class="hq-btn v2-btn" style="border-color:var(--accent,#39ff14);color:var(--accent,#39ff14);white-space:nowrap;" onclick="if(typeof window.showPasscodeGate==='function')window.showPasscodeGate();">Sign In</button>`}
+        </div>`;
+        })()}
       </div>`;
   }
 
@@ -1371,7 +1379,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.63 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.2.64 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -1461,7 +1469,7 @@
   window.magbMV2OpenSignOut = () => {
     window.magbMV2OpenTile('settings', 0);
     setTimeout(() => {
-      const btn = document.getElementById('v2-m-signout-btn');
+      const btn = document.getElementById('v2-m-signout-btn') || document.getElementById('v2-m-signin-btn');
       if (!btn) return;
       try { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_e) { btn.scrollIntoView(); }
       btn.classList.remove('v2-signout-pulse');
@@ -1958,7 +1966,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.63) ---
+  // --- Discreet Bug Report Modal (v2.2.64) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -2068,7 +2076,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.63',
+        version: 'v2.2.64',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),

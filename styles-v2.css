@@ -1545,7 +1545,7 @@ body.v2-active {
   .subnav-hero-title { font-size: 14px; }
 }
 
-/* v2.2.63 clickable footer identity badge -> Settings / Sign Out */
+/* v2.2.64 clickable footer identity badge -> Settings / Sign Out */
 .v2-role-badge-btn {
   cursor: pointer;
   font-family: inherit;
@@ -1574,7 +1574,7 @@ body.v2-active {
   animation: v2SignoutPulse 0.9s ease-out 2;
 }
 
-/* v2.2.63 iOS Safari button tap & anti-selection hardening */
+/* v2.2.64 iOS Safari button tap & anti-selection hardening */
 .hq-btn,
 .v2-btn,
 .v2-role-badge-btn,
@@ -1595,4 +1595,18 @@ body.v2-active {
   position: relative;
   z-index: 2;
   pointer-events: auto;
+}
+
+/* v2.2.64 Member Sign-In Gate z-index & iOS Safari button hardening */
+#passcode-gate {
+  z-index: 100000 !important;
+}
+#passcode-gate button,
+#v2-m-signin-btn {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
 }
