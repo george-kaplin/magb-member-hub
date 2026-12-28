@@ -307,15 +307,36 @@
     if (!email) {
       try { email = (localStorage.getItem('magb_member_email_v1') || localStorage.getItem('magb_member_email') || '').trim().toLowerCase(); } catch (_e) {}
     }
-    if (window.currentMemberUser && (window.currentMemberUser.name || window.currentMemberUser.email)) {
-      return window.currentMemberUser.name || window.currentMemberUser.email;
+    if (!email && window.currentMemberUser && window.currentMemberUser.email) {
+      email = String(window.currentMemberUser.email).trim().toLowerCase();
+    }
+    if (window.currentMemberUser && window.currentMemberUser.name) {
+      return window.currentMemberUser.name;
     }
     if (email) {
       const st = getMemberLiveState();
-      const hit = st.members.find(m => String(m.email || m.Email || '').toLowerCase() === email || String(m.secondaryEmail || m['Secondary Email'] || '').toLowerCase() === email);
-      if (hit && (hit.name || hit['Full Name'])) return hit.name || hit['Full Name'];
-      return email;
+      const hit = st.members.find(m => {
+        const p1 = String(m.email || m.Email || m['Email Address'] || '').trim().toLowerCase();
+        const p2 = String(m.secondaryEmail || m['Secondary Email'] || '').trim().toLowerCase();
+        return (p1 && p1 === email) || (p2 && p2 === email);
+      });
+      if (hit && (hit.name || hit['Full Name'])) {
+        const resolved = String(hit.name || hit['Full Name']).trim();
+        try {
+          if (!localStorage.getItem('magb_member_active_name')) localStorage.setItem('magb_member_active_name', resolved);
+          if (!localStorage.getItem('magb_member_email_v1')) localStorage.setItem('magb_member_email_v1', email);
+        } catch (_e) {}
+        return resolved;
+      }
     }
+    try {
+      const savedName = (localStorage.getItem('magb_member_active_name') || '').trim();
+      if (savedName) return savedName;
+    } catch (_e) {}
+    try {
+      if (typeof myMemberName !== 'undefined' && String(myMemberName || '').trim()) return String(myMemberName).trim();
+    } catch (_e) {}
+    if (email) return email;
     return 'CREW MEMBER';
   }
 
@@ -943,7 +964,7 @@
             <div style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">Account &amp; Session</div>
             <div style="font-size:12px;color:#cbd5e1;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Signed in as <strong>${String(getMemberUserLabel() || 'Member').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</strong></div>
           </div>
-          <button type="button" class="hq-btn" style="border-color:#ef4444;color:#fca5a5;white-space:nowrap;" onclick="if(typeof window.doMemberSignOut==='function')window.doMemberSignOut()">Sign Out</button>
+          <button type="button" id="v2-m-signout-btn" class="hq-btn" style="border-color:#ef4444;color:#fca5a5;white-space:nowrap;transition:box-shadow 0.25s ease,transform 0.2s ease,background 0.25s ease;" onclick="if(typeof window.doMemberSignOut==='function')window.doMemberSignOut()">Sign Out</button>
         </div>
       </div>`;
   }
@@ -1344,13 +1365,13 @@
         </div>
         <div class="home-footer-box">
           <div class="home-footer-controls">
-            <span class="role-badge">👻 ${String(userLabel).replace(/</g, '&lt;')}</span>
+            <button type="button" class="role-badge v2-role-badge-btn" onclick="window.magbMV2OpenSignOut()" title="Open Settings &amp; Sign Out" aria-label="Open Settings and Sign Out">👻 ${String(userLabel).replace(/</g, '&lt;')}</button>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <span class="chip ok">magb-suite • LIVE</span>
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.61 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.2.62 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -1437,6 +1458,18 @@
     routeUnderlyingLivePanel(id, v2.activeSubTab); renderV2(); window.scrollTo({ top: 0, behavior: 'instant' });
   };
   window.magbMV2GoHome = () => { playSfx('back'); v2.activeTile = null; v2.activeSubTab = 0; try { localStorage.removeItem('magb_mv2_active_tile'); localStorage.removeItem('magb_mv2_active_subtab'); } catch (_e) {} renderV2(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  window.magbMV2OpenSignOut = () => {
+    window.magbMV2OpenTile('settings', 0);
+    setTimeout(() => {
+      const btn = document.getElementById('v2-m-signout-btn');
+      if (!btn) return;
+      try { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_e) { btn.scrollIntoView(); }
+      btn.classList.remove('v2-signout-pulse');
+      void btn.offsetWidth;
+      btn.classList.add('v2-signout-pulse');
+      setTimeout(() => btn.classList.remove('v2-signout-pulse'), 1800);
+    }, 60);
+  };
   window.magbMV2SelectSubTab = (idx) => { playSfx('tab'); v2.activeSubTab = idx; try { localStorage.setItem('magb_mv2_active_subtab', String(idx)); } catch (_e) {} routeUnderlyingLivePanel(v2.activeTile, idx); renderV2(); };
   window.magbMV2SetSkin = (id) => { if (!SKINS.some(s => s.id === id)) return; v2.skin = id; try { localStorage.setItem('magb_v2_skin', id); } catch (_e) {} playSfx('open'); renderV2(); };
   window.magbMV2Toggle = (prop, key) => { v2[prop] = !v2[prop]; try { localStorage.setItem(key, v2[prop] ? '1' : '0'); } catch (_e) {} if (prop === 'sfxOn') syncLegacySfxFlag(); playSfx(prop === 'sfxOn' && v2.sfxOn ? 'confirm' : 'toggle'); renderV2(); };
@@ -1785,6 +1818,7 @@
   }
 
   window.renderMagbMemberSwitchboardV2 = renderV2;
+  window.magbMemberRenderV2 = renderV2;
   document.addEventListener('DOMContentLoaded', () => {
     if (v2.activeTile) { try { routeUnderlyingLivePanel(v2.activeTile, v2.activeSubTab); } catch (_e) {} }
     renderV2();
@@ -1924,7 +1958,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.61) ---
+  // --- Discreet Bug Report Modal (v2.2.62) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -2034,7 +2068,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.61',
+        version: 'v2.2.62',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),

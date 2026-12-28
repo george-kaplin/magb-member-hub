@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.61" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.62" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1409,7 +1409,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.61';
+    const APP_VERSION = 'v2.2.62';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1617,10 +1617,15 @@ function doPost(e) {
         }
         try { localStorage.setItem(PASSCODE_STORAGE_KEY, memberPasscode); } catch (e) {}
         hidePasscodeGate();
-        if (payload.currentUser && payload.currentUser.name) {
+        if (payload.currentUser) {
           try {
-            if (!localStorage.getItem('magb_member_active_name')) {
-              localStorage.setItem('magb_member_active_name', payload.currentUser.name);
+            const cuEmail = String(payload.currentUser.email || '').trim().toLowerCase();
+            if (cuEmail) {
+              if (!localStorage.getItem('magb_member_email_v1')) localStorage.setItem('magb_member_email_v1', cuEmail);
+              if (!localStorage.getItem('magb_member_email')) localStorage.setItem('magb_member_email', cuEmail);
+            }
+            if (payload.currentUser.name && !localStorage.getItem('magb_member_active_name')) {
+              localStorage.setItem('magb_member_active_name', String(payload.currentUser.name).trim());
             }
           } catch (e) {}
         }
@@ -1632,6 +1637,19 @@ function doPost(e) {
           APP_DATA.members = payload.members.sort((a, b) => a.name.localeCompare(b.name));
           saveJson(MEMBERS_KEY, APP_DATA.members);
           try { localStorage.removeItem(CONTACT_OVERRIDES_KEY); } catch (e) {}
+          try {
+            const storedEm = (localStorage.getItem('magb_member_email_v1') || localStorage.getItem('magb_member_email') || (payload.currentUser && payload.currentUser.email) || '').trim().toLowerCase();
+            if (storedEm && !localStorage.getItem('magb_member_active_name')) {
+              const matched = APP_DATA.members.find(m => {
+                const p1 = String(m.email || m.Email || m['Email Address'] || '').trim().toLowerCase();
+                const p2 = String(m.secondaryEmail || m['Secondary Email'] || '').trim().toLowerCase();
+                return (p1 && p1 === storedEm) || (p2 && p2 === storedEm);
+              });
+              if (matched && (matched.name || matched['Full Name'])) {
+                localStorage.setItem('magb_member_active_name', String(matched.name || matched['Full Name']).trim());
+              }
+            }
+          } catch (e) {}
           syncMemberRosterDatalists();
         }
         if (payload.rsvps && typeof payload.rsvps === 'object') {
@@ -1674,6 +1692,7 @@ function doPost(e) {
         if (typeof startMemberUsageTracking === 'function') startMemberUsageTracking();
         if (notify) showToast('Synced latest events and RSVPs from Google Sheet!');
         render();
+        try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) {}
       } catch (err) {
         if (timer) clearTimeout(timer);
         if (_retry < 1 && navigator.onLine) {
@@ -4360,7 +4379,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.61 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.62 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4459,6 +4478,7 @@ function doPost(e) {
         try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) {}
         try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
         try { if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2(); } catch (_e) {}
+        try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) {}
         if (!silent) {
           mfbLog(`⚡ Loaded ${mappedEvents.length} events, ${taskSnap.size} tasks, ${projSnap ? projSnap.size : 0} projects & shared docs into app in ${ms} ms!`);
         }
@@ -4503,6 +4523,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.61"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.62"></script>
 </body>
 </html>
