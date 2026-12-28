@@ -144,15 +144,14 @@
       let token = '';
       try {
         if (typeof firebase !== 'undefined' && firebase.messaging) {
-          const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-          await navigator.serviceWorker.ready;
+          const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', { scope: './firebase-cloud-messaging-push-scope' });
           token = await firebase.messaging().getToken({ vapidKey: MAGB_FCM_VAPID_KEY, serviceWorkerRegistration: swReg });
           if (token && window.magbDb) {
             const email = ((window.currentMemberUser && window.currentMemberUser.email) || localStorage.getItem('magb_member_email') || 'member').toLowerCase().trim();
             const docId = 'member_' + email.replace(/[^a-z0-9_.-]/g, '_');
             await window.magbDb.collection('fcmTokens').doc(docId).set({
               email, app: 'member', token, updatedAt: new Date().toISOString()
-            }, { merge: true }).catch(() => {});
+            }, { merge: true }).catch((e) => console.warn('Member FCM token save failed:', e));
           }
         }
       } catch (_tokErr) {}
@@ -2048,7 +2047,7 @@
       if (res && res.ok) {
         _bugShot_v2_m = null; document.getElementById('v2-m-bug-modal')?.remove();
         if (typeof showToast === 'function') showToast('Bug report sent — thank you!');
-        else alert('Bug report sent — thank you!');
+        else console.info('Bug report sent — thank you!');
       } else {
         if (st) { st.textContent = (res && res.error) || 'Could not send report — please try again.'; st.style.display = 'block'; }
         if (btn) { btn.disabled = false; btn.textContent = 'Send Report'; }
