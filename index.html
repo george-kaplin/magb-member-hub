@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.66" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.67" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -646,7 +646,7 @@ body.synthwave-mode select option,
       <form id="auth-email-form" action="javascript:void(0);" onsubmit="return false;" class="space-y-3" novalidate>
         <input id="auth-email-input" type="email" autocomplete="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
         <div id="auth-email-error" class="hidden text-xs text-red-400 text-center font-semibold"></div>
-        <button id="btn-send-member-code" type="button" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Send 6-Digit Code</button>
+        <button id="btn-send-member-code" type="button" onclick="if(window.magbMemberSendCode)window.magbMemberSendCode(event);" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Send 6-Digit Code</button>
       </form>
       <form id="passcode-form" action="javascript:void(0);" onsubmit="return false;" class="hidden space-y-3" novalidate>
         <div class="text-center text-xs text-slate-300">
@@ -655,7 +655,7 @@ body.synthwave-mode select option,
         </div>
         <input id="passcode-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit code..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-lg tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
         <div id="passcode-error" class="hidden text-xs text-red-400 text-center font-semibold"></div>
-        <button id="btn-unlock-member" type="button" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Verify &amp; Unlock</button>
+        <button id="btn-unlock-member" type="button" onclick="if(window.magbMemberVerifyCode)window.magbMemberVerifyCode(event);" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Verify &amp; Unlock</button>
         <button id="btn-resend-member-code" type="button" class="w-full text-xs text-slate-400 hover:text-lime-300 py-1 cursor-pointer">Resend 6-digit code</button>
       </form>
     </div>
@@ -1410,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.66';
+    const APP_VERSION = 'v2.2.67';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1540,11 +1540,6 @@ function doPost(e) {
       memberPasscode = localStorage.getItem(PASSCODE_STORAGE_KEY) || '';
       memberAuthEmail = localStorage.getItem(MEMBER_EMAIL_KEY) || '';
     } catch (e) {}
-    if (memberPasscode) {
-      const cachedEv = loadJson(EVENTS_KEY, []);
-      const cachedMem = loadJson(MEMBERS_KEY, []);
-      if (Array.isArray(cachedEv) && cachedEv.length) APP_DATA.events = cachedEv;
-
     function syncMemberRosterDatalists() {
       const members = Array.isArray(APP_DATA.members) ? APP_DATA.members : [];
       const allNames = Array.from(new Set(members.map((m) => m.name).filter(Boolean))).sort();
@@ -1562,6 +1557,10 @@ function doPost(e) {
       if (cdl) cdl.innerHTML = coreNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
     }
 
+    if (memberPasscode) {
+      const cachedEv = loadJson(EVENTS_KEY, []);
+      const cachedMem = loadJson(MEMBERS_KEY, []);
+      if (Array.isArray(cachedEv) && cachedEv.length) APP_DATA.events = cachedEv;
       if (Array.isArray(cachedMem) && cachedMem.length) {
         APP_DATA.members = cachedMem;
         syncMemberRosterDatalists();
@@ -3296,11 +3295,9 @@ function doPost(e) {
     if (langEnBtn) langEnBtn.addEventListener('click', () => applyLanguage('en'));
     if (langSumBtn) langSumBtn.addEventListener('click', () => applyLanguage('sumerian'));
 
-    syncMemberRosterDatalists();
-
-
-    render();
-    if (syncUrl) { updateSyncButtonVisibility(); syncFromSheet(false); }
+    try { syncMemberRosterDatalists(); } catch (_e) { console.warn('Roster datalist init err:', _e); }
+    try { render(); } catch (_e) { console.warn('Initial render err:', _e); }
+    try { if (syncUrl) { updateSyncButtonVisibility(); syncFromSheet(false); } } catch (_e) { console.warn('Initial sync err:', _e); }
   
     (function wirePasscodeGate() {
       const emailForm = document.getElementById('auth-email-form');
@@ -3388,10 +3385,7 @@ function doPost(e) {
           if (e.key === 'Enter') handleSendSubmit(e);
         });
       }
-      const sendCodeBtn = document.getElementById('btn-send-member-code');
-      if (sendCodeBtn) {
-        sendCodeBtn.addEventListener('click', handleSendSubmit);
-      }
+      window.magbMemberSendCode = handleSendSubmit;
 
       document.getElementById('btn-change-member-email')?.addEventListener('click', () => {
         if (codeForm) codeForm.classList.add('hidden');
@@ -3467,10 +3461,7 @@ function doPost(e) {
           if (e.key === 'Enter') handleVerifySubmit(e);
         });
       }
-      const unlockBtn = document.getElementById('btn-unlock-member');
-      if (unlockBtn) {
-        unlockBtn.addEventListener('click', handleVerifySubmit);
-      }
+      window.magbMemberVerifyCode = handleVerifySubmit;
 
       window.doMemberSignOut = function doMemberSignOut() {
         memberPasscode = '';
@@ -4523,7 +4514,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.66 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.67 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4667,6 +4658,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.66"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.67"></script>
 </body>
 </html>
