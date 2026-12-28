@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.64" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.66" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -643,19 +643,19 @@ body.synthwave-mode select option,
         <p class="text-xs text-slate-400">Enter your roster email to get a 6-digit login code (Gmail, Yahoo, AOL, etc.).</p>
       </div>
       <div id="auth-status-banner" class="hidden rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-center text-xs font-bold text-emerald-300" role="status" aria-live="polite"></div>
-      <form id="auth-email-form" class="space-y-3">
+      <form id="auth-email-form" action="javascript:void(0);" onsubmit="return false;" class="space-y-3" novalidate>
         <input id="auth-email-input" type="email" autocomplete="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
         <div id="auth-email-error" class="hidden text-xs text-red-400 text-center font-semibold"></div>
-        <button id="btn-send-member-code" type="submit" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Send 6-Digit Code</button>
+        <button id="btn-send-member-code" type="button" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Send 6-Digit Code</button>
       </form>
-      <form id="passcode-form" class="hidden space-y-3">
+      <form id="passcode-form" action="javascript:void(0);" onsubmit="return false;" class="hidden space-y-3" novalidate>
         <div class="text-center text-xs text-slate-300">
           Code sent to <strong id="auth-sent-email" class="text-lime-300"></strong>
           <button id="btn-change-member-email" type="button" class="ml-1.5 text-sky-300 underline cursor-pointer">Change</button>
         </div>
         <input id="passcode-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit code..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-lg tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" required />
         <div id="passcode-error" class="hidden text-xs text-red-400 text-center font-semibold"></div>
-        <button id="btn-unlock-member" type="submit" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Verify &amp; Unlock</button>
+        <button id="btn-unlock-member" type="button" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer">Verify &amp; Unlock</button>
         <button id="btn-resend-member-code" type="button" class="w-full text-xs text-slate-400 hover:text-lime-300 py-1 cursor-pointer">Resend 6-digit code</button>
       </form>
     </div>
@@ -1410,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.64';
+    const APP_VERSION = 'v2.2.66';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1584,6 +1584,7 @@ function doPost(e) {
         if (codeFormEl) codeFormEl.classList.add('hidden');
         if (bannerEl) {
           bannerEl.textContent = statusMsg;
+          bannerEl.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-center text-xs font-bold text-emerald-300';
           bannerEl.classList.remove('hidden');
         }
       } else if (bannerEl && !errMsg) {
@@ -1596,6 +1597,7 @@ function doPost(e) {
           errEl.classList.remove('hidden');
           if (bannerEl && codeFormEl && codeFormEl.classList.contains('hidden')) {
             bannerEl.textContent = errMsg;
+            bannerEl.className = 'rounded-xl border border-red-500/50 bg-red-500/15 px-3 py-2 text-center text-xs font-bold text-red-300';
             bannerEl.classList.remove('hidden');
           }
         } else {
@@ -1653,6 +1655,7 @@ function doPost(e) {
           showPasscodeGate('Session expired or email not on roster. Please sign in again.');
           return;
         }
+        if (!memberPasscode) { showPasscodeGate(); return; }
         try { localStorage.setItem(PASSCODE_STORAGE_KEY, memberPasscode); } catch (e) {}
         hidePasscodeGate();
         if (payload.currentUser) {
@@ -3308,38 +3311,86 @@ function doPost(e) {
       const sentLbl = document.getElementById('auth-sent-email');
       if (emailInput && memberAuthEmail) emailInput.value = memberAuthEmail;
 
+      function setAuthBanner(msg, tone) {
+        const bannerEl = document.getElementById('auth-status-banner');
+        if (!bannerEl) return;
+        if (!msg) {
+          bannerEl.textContent = '';
+          bannerEl.classList.add('hidden');
+          return;
+        }
+        bannerEl.textContent = msg;
+        if (tone === 'error') {
+          bannerEl.className = 'rounded-xl border border-red-500/50 bg-red-500/15 px-3 py-2 text-center text-xs font-bold text-red-300';
+        } else {
+          bannerEl.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-center text-xs font-bold text-emerald-300';
+        }
+        bannerEl.classList.remove('hidden');
+      }
+
       async function sendCodeRequest(email) {
-        if (emailErr) emailErr.classList.add('hidden');
+        if (emailErr) { emailErr.textContent = ''; emailErr.classList.add('hidden'); }
+        const cleanEm = String(email || '').trim().toLowerCase();
+        if (!cleanEm || cleanEm.indexOf('@') === -1) {
+          const msg = 'Please enter a valid email address.';
+          if (emailErr) { emailErr.textContent = msg; emailErr.classList.remove('hidden'); }
+          setAuthBanner(msg, 'error');
+          return;
+        }
+        setAuthBanner('', 'info');
         const sendBtn = document.getElementById('btn-send-member-code');
         if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending...'; }
+        const reqCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const reqTimer = reqCtrl ? setTimeout(() => reqCtrl.abort(), 20000) : null;
         try {
           const sep = syncUrl.includes('?') ? '&' : '?';
-          const res = await fetch(syncUrl + sep + 'action=requestMemberCode&email=' + encodeURIComponent(email));
+          const res = await fetch(syncUrl + sep + 'action=requestMemberCode&email=' + encodeURIComponent(cleanEm), reqCtrl ? { signal: reqCtrl.signal } : undefined);
+          if (reqTimer) clearTimeout(reqTimer);
           const data = await res.json();
           if (!data || !data.ok) {
-            if (emailErr) { emailErr.textContent = (data && data.message) || 'Email not found on roster.'; emailErr.classList.remove('hidden'); }
+            const msg = (data && data.error === 'EMAIL_NOT_FOUND')
+              ? "We couldn't find that email on the MAGB roster. Try your other email or contact an Exec."
+              : ((data && data.message) || "We couldn't find that email on the MAGB roster. Try your other email or contact an Exec.");
+            if (emailErr) { emailErr.textContent = msg; emailErr.classList.remove('hidden'); }
+            setAuthBanner(msg, 'error');
+            showPasscodeGate(msg);
             return;
           }
-          memberAuthEmail = data.email || email;
+          memberAuthEmail = data.email || cleanEm;
           try { localStorage.setItem(MEMBER_EMAIL_KEY, memberAuthEmail); } catch (e) {}
+          setAuthBanner('', 'info');
           if (sentLbl) sentLbl.textContent = memberAuthEmail;
           if (emailForm) emailForm.classList.add('hidden');
           if (codeForm) codeForm.classList.remove('hidden');
           if (input) { input.value = ''; input.focus(); }
         } catch (err) {
-          if (emailErr) { emailErr.textContent = 'Could not reach server. Check your connection.'; emailErr.classList.remove('hidden'); }
+          const msg = 'Could not reach server. Check your connection and try again.';
+          if (emailErr) { emailErr.textContent = msg; emailErr.classList.remove('hidden'); }
+          setAuthBanner(msg, 'error');
+          showPasscodeGate(msg);
         } finally {
+          if (reqTimer) clearTimeout(reqTimer);
           if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send 6-Digit Code'; }
         }
       }
 
+      async function handleSendSubmit(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        const em = (emailInput && emailInput.value || '').trim().toLowerCase();
+        await sendCodeRequest(em);
+        return false;
+      }
+
       if (emailForm && emailInput) {
-        emailForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const em = (emailInput.value || '').trim().toLowerCase();
-          if (!em) return;
-          await sendCodeRequest(em);
+        emailForm.addEventListener('submit', handleSendSubmit);
+        emailInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleSendSubmit(e);
         });
+      }
+      const sendCodeBtn = document.getElementById('btn-send-member-code');
+      if (sendCodeBtn) {
+        sendCodeBtn.addEventListener('click', handleSendSubmit);
       }
 
       document.getElementById('btn-change-member-email')?.addEventListener('click', () => {
@@ -3354,40 +3405,71 @@ function doPost(e) {
         if (em) await sendCodeRequest(em);
       });
 
-      if (codeForm && input) {
-        codeForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const code = (input.value || '').trim();
-          const em = memberAuthEmail || (emailInput?.value || '').trim().toLowerCase();
-          const errEl = document.getElementById('passcode-error');
-          if (!code || !em) return;
-          if (errEl) errEl.classList.add('hidden');
-          const btn = document.getElementById('btn-unlock-member');
-          if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
-          try {
-            const sep = syncUrl.includes('?') ? '&' : '?';
-            const res = await fetch(syncUrl + sep + 'action=verifyMemberCode&email=' + encodeURIComponent(em) + '&code=' + encodeURIComponent(code));
-            const data = await res.json();
-            if (!data || !data.ok || !data.token) {
-              if (errEl) { errEl.textContent = (data && data.message) || 'Invalid or expired code.'; errEl.classList.remove('hidden'); }
-              return;
-            }
-            memberPasscode = data.token;
-            memberAuthEmail = em;
-            try {
-              localStorage.setItem(PASSCODE_STORAGE_KEY, memberPasscode);
-              localStorage.setItem(MEMBER_EMAIL_KEY, em);
-              localStorage.setItem('magb_member_email', em);
-              if (data.memberName) localStorage.setItem('magb_member_active_name', data.memberName);
-            } catch (err) {}
-            await syncFromSheet(false);
-            try { if (typeof window.magbMemberLoadFromFirestore === 'function') window.magbMemberLoadFromFirestore({ silent: true }); } catch (_e) {}
-          } catch (err) {
-            if (errEl) { errEl.textContent = 'Connection error — please try again.'; errEl.classList.remove('hidden'); }
-          } finally {
-            if (btn) { btn.disabled = false; btn.textContent = 'Verify & Unlock'; }
+      async function handleVerifySubmit(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        const code = (input && input.value || '').trim();
+        const em = memberAuthEmail || (emailInput?.value || '').trim().toLowerCase();
+        const errEl = document.getElementById('passcode-error');
+        if (!code || !em) {
+          const msg = 'Please enter the 6-digit code sent to your email.';
+          if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+          setAuthBanner(msg, 'error');
+          return false;
+        }
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+        setAuthBanner('', 'info');
+        const btn = document.getElementById('btn-unlock-member');
+        if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+        const verCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const verTimer = verCtrl ? setTimeout(() => verCtrl.abort(), 20000) : null;
+        try {
+          const sep = syncUrl.includes('?') ? '&' : '?';
+          const res = await fetch(syncUrl + sep + 'action=verifyMemberCode&email=' + encodeURIComponent(em) + '&code=' + encodeURIComponent(code), verCtrl ? { signal: verCtrl.signal } : undefined);
+          if (verTimer) clearTimeout(verTimer);
+          const data = await res.json();
+          if (!data || !data.ok || !data.token) {
+            const msg = (data && data.message) || 'Invalid or expired code. Please try again.';
+            if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+            setAuthBanner(msg, 'error');
+            return false;
           }
+          memberPasscode = data.token;
+          memberAuthEmail = em;
+          myMemberName = data.memberName ? String(data.memberName).trim() : '';
+          window.currentMemberUser = { email: em, name: myMemberName };
+          try {
+            localStorage.setItem(PASSCODE_STORAGE_KEY, memberPasscode);
+            localStorage.setItem(MEMBER_EMAIL_KEY, em);
+            localStorage.setItem('magb_member_email', em);
+            if (myMemberName) localStorage.setItem('magb_member_active_name', myMemberName);
+            else localStorage.removeItem('magb_member_active_name');
+          } catch (err) {}
+          setAuthBanner('', 'info');
+          await syncFromSheet(false);
+          try { if (typeof window.magbMemberLoadFromFirestore === 'function') window.magbMemberLoadFromFirestore({ silent: true }); } catch (_e) {}
+        } catch (err) {
+          const msg = (err && err.name === 'AbortError')
+            ? 'Server took too long to respond — please tap Verify & Unlock again.'
+            : 'Connection error — please try again.';
+          if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+          setAuthBanner(msg, 'error');
+        } finally {
+          if (verTimer) clearTimeout(verTimer);
+          if (btn) { btn.disabled = false; btn.textContent = 'Verify & Unlock'; }
+        }
+        return false;
+      }
+
+      if (codeForm && input) {
+        codeForm.addEventListener('submit', handleVerifySubmit);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleVerifySubmit(e);
         });
+      }
+      const unlockBtn = document.getElementById('btn-unlock-member');
+      if (unlockBtn) {
+        unlockBtn.addEventListener('click', handleVerifySubmit);
       }
 
       window.doMemberSignOut = function doMemberSignOut() {
@@ -3410,6 +3492,10 @@ function doPost(e) {
           localStorage.removeItem('magb_member_preview_as_v1');
           localStorage.removeItem('magb_mv2_active_tile');
           localStorage.removeItem('magb_mv2_active_subtab');
+          localStorage.removeItem('magb_member_read_alerts_v1');
+          localStorage.removeItem('magb_member_added_guests_v1');
+          localStorage.removeItem('magb_member_active_tab');
+          localStorage.removeItem('magb_member_comms_sub');
           localStorage.removeItem(EVENTS_KEY);
           localStorage.removeItem(MEMBERS_KEY);
         } catch (e) {}
@@ -3970,7 +4056,7 @@ function doPost(e) {
     if (memberPasscode) {
       // v2.2.19: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
       magbIdbGet('member_snapshot_v1').then((snap) => {
-        if (!snap || window.__magbMemberLiveHydrated) return;
+        if (!snap || !memberPasscode || window.__magbMemberLiveHydrated) return;
         if (Array.isArray(snap.events)) APP_DATA.events = snap.events;
         if (Array.isArray(snap.members)) {
           APP_DATA.members = snap.members;
@@ -3990,6 +4076,12 @@ function doPost(e) {
     }
 
     if ('serviceWorker' in navigator) {
+      let _magbMemSwReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (_magbMemSwReloaded) return;
+        _magbMemSwReloaded = true;
+        window.location.reload();
+      });
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
     }
 
@@ -4431,7 +4523,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.64 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.66 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4575,6 +4667,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.64"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.66"></script>
 </body>
 </html>
