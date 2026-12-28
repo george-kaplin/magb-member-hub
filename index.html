@@ -3413,14 +3413,8 @@ function doPost(e) {
       });
       listEl.innerHTML = '';
       if (!sorted.length) {
-        const _pd = window.__magbPollDiag || {};
-        const _diagParts = [];
-        if (_pd.auth) _diagParts.push('Auth: ' + _pd.auth);
-        if (_pd.fsErr) _diagParts.push('FS err: ' + _pd.fsErr);
-        else if (_pd.fsCount !== undefined) _diagParts.push('FS: ' + _pd.fsCount + (_pd.fsShare ? ' [' + _pd.fsShare + ']' : ''));
-        if (_pd.sheetCount !== undefined) _diagParts.push('Sheet: ' + _pd.sheetCount);
-        const _diagLine = _diagParts.length ? '<div class="mt-2 text-[10px] text-slate-500 font-mono break-all">' + _diagParts.join(' • ') + '</div>' : '';
-        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No shared polls posted right now.' + _diagLine + '</div>';
+        if (window.__magbPollDiag) console.debug('MAGB polls empty diag:', window.__magbPollDiag);
+        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No shared polls posted right now.</div>';
         return;
       }
       const parseNames = (raw) => String(raw || '').split(',').map((x) => x.trim()).filter(Boolean);
