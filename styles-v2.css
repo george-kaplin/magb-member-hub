@@ -271,6 +271,9 @@
       padding: 6px 12px; font-weight: 800; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em;
       background: var(--key-top); border: 1.5px solid var(--border-console); color: #f8fafc;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
     .role-badge {
       font-size: 11px; font-weight: 800; padding: 4px 10px;
@@ -1542,10 +1545,15 @@ body.v2-active {
   .subnav-hero-title { font-size: 14px; }
 }
 
-/* v2.2.62 clickable footer identity badge -> Settings / Sign Out */
+/* v2.2.63 clickable footer identity badge -> Settings / Sign Out */
 .v2-role-badge-btn {
   cursor: pointer;
   font-family: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
 }
 .v2-role-badge-btn:hover,
@@ -1564,4 +1572,27 @@ body.v2-active {
 }
 .v2-signout-pulse {
   animation: v2SignoutPulse 0.9s ease-out 2;
+}
+
+/* v2.2.63 iOS Safari button tap & anti-selection hardening */
+.hq-btn,
+.v2-btn,
+.v2-role-badge-btn,
+.subtab,
+.skin-card,
+#v2-switchboard-mount button,
+#v2-switchboard-mount [role="button"],
+#v2-switchboard-mount a.hq-btn {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#v2-m-signout-btn {
+  min-height: 36px;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
