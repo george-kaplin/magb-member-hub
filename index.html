@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.67" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.69" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1410,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.67';
+    const APP_VERSION = 'v2.2.69';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2937,6 +2937,14 @@ function doPost(e) {
           el.value = val;
         }
       });
+      try {
+        if (typeof memberUsageStartedAt !== 'undefined' && memberUsageStartedAt && typeof resolveMemberUsageName === 'function') {
+          const resolved = resolveMemberUsageName();
+          if (resolved && resolved !== memberUsageLastSentName && typeof sendMemberUsagePing === 'function') {
+            sendMemberUsagePing(false);
+          }
+        }
+      } catch (_e) {}
     }
     syncMemberIdentityInputs();
 
@@ -3441,6 +3449,7 @@ function doPost(e) {
           } catch (err) {}
           setAuthBanner('', 'info');
           await syncFromSheet(false);
+          try { if (typeof startMemberUsageTracking === 'function') startMemberUsageTracking(); } catch (_e) {}
           try { if (typeof window.magbMemberLoadFromFirestore === 'function') window.magbMemberLoadFromFirestore({ silent: true }); } catch (_e) {}
         } catch (err) {
           const msg = (err && err.name === 'AbortError')
@@ -4083,14 +4092,43 @@ function doPost(e) {
     let memberUsageActiveSec = 0;
     let memberUsageLastTick = 0;
     let memberUsageTimer = null;
+    let memberUsageLastSentName = '';
+
+    function resolveMemberUsageName() {
+      const clean = (val) => {
+        const s = String(val || '').trim();
+        const low = s.toLowerCase();
+        return (s && low !== 'crew member' && low !== 'anonymous crew') ? s : '';
+      };
+      try {
+        if (typeof getLockedMemberRsvpName === 'function') {
+          const locked = clean(getLockedMemberRsvpName());
+          if (locked) return locked;
+        }
+      } catch (e) {}
+      if (typeof myMemberName !== 'undefined') {
+        const mn = clean(myMemberName);
+        if (mn) return mn;
+      }
+      try {
+        const saved = clean(localStorage.getItem('magb_member_active_name'));
+        if (saved) return saved;
+      } catch (e) {}
+      try {
+        const inp = clean(document.getElementById('my-member-name')?.value);
+        if (inp) return inp;
+      } catch (e) {}
+      return '';
+    }
 
     function sendMemberUsagePing(useBeacon = false) {
       if (!navigator.onLine || !syncUrl || !memberPasscode) return;
+      const knownName = resolveMemberUsageName();
+      if (!knownName && !useBeacon) return;
       if (memberUsageLastTick && document.visibilityState === 'visible') {
         memberUsageActiveSec += Math.min(300, Math.max(0, Math.round((Date.now() - memberUsageLastTick) / 1000)));
       }
       memberUsageLastTick = Date.now();
-      const knownName = (typeof myMemberName !== 'undefined' && myMemberName) ? myMemberName : ((document.getElementById('my-member-name')?.value || '').trim());
       const payloadObj = {
         action: 'logUsage',
         token: memberPasscode,
@@ -4100,6 +4138,7 @@ function doPost(e) {
         tabs: Array.from(memberVisitedTabs).join(', '),
         version: APP_VERSION
       };
+      if (knownName) memberUsageLastSentName = knownName;
       try {
         if (useBeacon && navigator.sendBeacon) {
           navigator.sendBeacon(syncUrl, new Blob([JSON.stringify(payloadObj)], { type: 'text/plain;charset=utf-8' }));
@@ -4116,7 +4155,13 @@ function doPost(e) {
     }
 
     function startMemberUsageTracking() {
-      if (memberUsageStartedAt) return;
+      if (memberUsageStartedAt) {
+        try {
+          const resolved = resolveMemberUsageName();
+          if (resolved && resolved !== memberUsageLastSentName) sendMemberUsagePing(false);
+        } catch (e) {}
+        return;
+      }
       memberUsageStartedAt = Date.now();
       memberUsageLastTick = Date.now();
       sendMemberUsagePing(false);
@@ -4514,7 +4559,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.67 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.69 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4658,6 +4703,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.67"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.69"></script>
 </body>
 </html>
