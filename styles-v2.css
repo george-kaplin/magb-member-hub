@@ -1545,7 +1545,7 @@ body.v2-active {
   .subnav-hero-title { font-size: 14px; }
 }
 
-/* v2.2.73 clickable footer identity badge -> Settings / Sign Out */
+/* v2.2.75 clickable footer identity badge -> Settings / Sign Out */
 .v2-role-badge-btn {
   cursor: pointer;
   font-family: inherit;
@@ -1574,7 +1574,7 @@ body.v2-active {
   animation: v2SignoutPulse 0.9s ease-out 2;
 }
 
-/* v2.2.73 iOS Safari button tap & anti-selection hardening */
+/* v2.2.75 iOS Safari button tap & anti-selection hardening */
 .hq-btn,
 .v2-btn,
 .v2-role-badge-btn,
@@ -1597,7 +1597,7 @@ body.v2-active {
   pointer-events: auto;
 }
 
-/* v2.2.73 Member Sign-In Gate z-index & iOS Safari button hardening */
+/* v2.2.75 Member Sign-In Gate z-index & iOS Safari button hardening */
 #passcode-gate {
   z-index: 100000 !important;
 }
@@ -1609,4 +1609,61 @@ body.v2-active {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   cursor: pointer;
+}
+
+/* === SUBTLE ACTIVE SUB-NAV TINT ACCENTS (v2.2.105 / v2.2.75) === */
+.tr-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+@media (max-width: 767px) {
+  .tr-card-grid { grid-template-columns: 1fr; }
+}
+.subtab.active[data-subtab-tint*="donat"] {
+  background: rgba(20, 184, 166, 0.16);
+  border-color: rgba(45, 212, 191, 0.55);
+}
+.subtab.active[data-subtab-tint*="bank"],
+.subtab.active[data-subtab-tint*="deposit"] {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+.subtab.active[data-subtab-tint*="due"] {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.52);
+}
+.subtab.active[data-subtab-tint*="charity"],
+.subtab.active[data-subtab-tint*="disburs"] {
+  background: rgba(139, 92, 246, 0.16);
+  border-color: rgba(167, 139, 250, 0.52);
+}
+.subtab.active[data-subtab-tint*="expense"],
+.subtab.active[data-subtab-tint*="receipt"] {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(251, 113, 133, 0.52);
+}
+.subtab.active[data-subtab-tint*="etsy"],
+.subtab.active[data-subtab-tint*="merch"],
+.subtab.active[data-subtab-tint*="store"] {
+  background: rgba(96, 165, 250, 0.15);
+  border-color: rgba(125, 177, 252, 0.50);
+}
+.subtab.active[data-subtab-tint*="event"],
+.subtab.active[data-subtab-tint*="rsvp"],
+.subtab.active[data-subtab-tint*="upcoming"] {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(103, 232, 249, 0.48);
+}
+.subtab.active[data-subtab-tint*="photo"],
+.subtab.active[data-subtab-tint*="gallery"] {
+  background: rgba(192, 132, 252, 0.14);
+  border-color: rgba(216, 180, 254, 0.48);
+}
+.subtab.active[data-subtab-tint*="roster"],
+.subtab.active[data-subtab-tint*="member"],
+.subtab.active[data-subtab-tint*="recruit"] {
+  background: rgba(132, 204, 22, 0.14);
+  border-color: rgba(163, 230, 53, 0.48);
 }

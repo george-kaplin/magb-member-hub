@@ -34,11 +34,11 @@
   ];
 
   const SKIN_ICONS = {
-    gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', workshop:'5', receipts:'18', docs:'48', settings:'45' },
-    synthwave: { events:'synth_countach', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', workshop:'sw_5', receipts:'sw_18', docs:'sw_48', settings:'sw_45' },
-    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', workshop:'23', receipts:'rgb_expenses', docs:'rgb_docs', settings:'46' },
-    atc:       { events:'28', rsvp:'43', photos:'atc_kevin_sax', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', workshop:'22', receipts:'atc_expenses', docs:'atc_docs', settings:'47' },
-    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', workshop:'13', receipts:'sumerian_expenses', docs:'53', settings:'36' }
+    gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', workshop:'5', receipts:'expenses_gb', docs:'48', settings:'45' },
+    synthwave: { events:'synth_countach', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', workshop:'sw_5', receipts:'expenses_sw', docs:'sw_48', settings:'sw_45' },
+    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', workshop:'23', receipts:'expenses_rgb', docs:'rgb_docs', settings:'46' },
+    atc:       { events:'28', rsvp:'43', photos:'atc_kevin_sax', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', workshop:'22', receipts:'expenses_atc', docs:'atc_docs', settings:'47' },
+    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', workshop:'13', receipts:'expenses_sumerian', docs:'53', settings:'36' }
   };
 
   const SUBNAV_ICONS = {
@@ -115,7 +115,7 @@
     receiptForm: {
       dataUrl: '', mimeType: 'image/jpeg', fileName: '', vendor: '', amount: '',
       date: new Date().toISOString().slice(0, 10), purpose: '', linkedEvent: '',
-      approvedBy: '', preApproved: false, scanning: false, busy: false, confirmation: null, error: ''
+      approvedBy: '', preApproved: false, needsReimbursement: false, scanning: false, busy: false, confirmation: null, error: ''
     }
   };
 
@@ -754,6 +754,11 @@
               style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;" />
           </div>
 
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:10px;background:rgba(244,63,94,0.08);border:1px solid rgba(251,113,133,0.38);margin-bottom:10px;cursor:pointer;font-size:12px;color:#f8fafc;">
+            <input type="checkbox" id="v2-m-needs-reimb" ${rf.needsReimbursement ? 'checked' : ''} onchange="window.magbMV2ReceiptToggleReimb(this.checked)" style="margin-top:2px;" />
+            <span><strong>Does this require reimbursement?</strong><br /><span style="font-size:11px;color:#cbd5e1;">Leave unchecked for Rockland Debit / Pre-Approved (defaults to <strong>Approved</strong>). Check only if you paid out-of-pocket.</span></span>
+          </label>
+
           <label style="display:flex;align-items:flex-start;gap:8px;padding:10px;background:rgba(0,0,0,0.35);border:1px solid var(--border-soft);margin-bottom:12px;cursor:pointer;font-size:12px;color:#f8fafc;">
             <input type="checkbox" ${rf.preApproved ? 'checked' : ''} onchange="window.magbMV2ReceiptToggleApproved(this.checked)" style="margin-top:2px;" />
             <span><strong>I confirm</strong> this purchase received prior approval from an MAGB Executive Board Officer.</span>
@@ -764,7 +769,7 @@
           <button id="v2-m-receipt-submit" type="button" class="hq-btn"
             style="width:100%;padding:11px;font-size:13px;background:${canSubmit ? 'var(--accent)' : '#334155'};color:${canSubmit ? '#05060a' : '#94a3b8'};border-color:#000;"
             ${canSubmit ? '' : 'disabled'} onclick="window.magbMV2ReceiptSubmit()">
-            ${rf.busy ? 'Uploading Receipt...' : '✓ Submit Receipt for Reimbursement'}
+            ${rf.busy ? 'Uploading Receipt...' : (rf.needsReimbursement ? '✓ Submit Receipt for Reimbursement' : '✓ Submit Approved Receipt')}
           </button>
         </div>
         ${renderMemberMySubmissionsCard()}
@@ -774,13 +779,17 @@
   function renderMemberStatusBadge(statusRaw) {
     const s = String(statusRaw || 'Pending').trim();
     const low = s.toLowerCase();
-    let cls = 'background:rgba(245,158,11,0.18);color:#fde047;border:1px solid rgba(245,158,11,0.4);';
-    if (low.includes('reimb') || low.includes('process') || low.includes('paid')) {
+    let cls = 'background:rgba(132,204,22,0.12);color:#a3e635;border:1px solid rgba(132,204,22,0.28);';
+    if (low.includes('needs reimb') || (low.includes('pending') && low.includes('reimb'))) {
+      cls = 'background:rgba(244,63,94,0.24);color:#fecdd3;border:1px solid rgba(251,113,133,0.75);box-shadow:0 0 8px rgba(244,63,94,0.25);';
+    } else if (low.includes('reimb') || low.includes('process') || low.includes('paid')) {
       cls = 'background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);';
     } else if (low.includes('approv') || low.includes('accept')) {
-      cls = 'background:rgba(132,204,22,0.18);color:#bef264;border:1px solid rgba(132,204,22,0.4);';
+      cls = 'background:rgba(132,204,22,0.12);color:#a3e635;border:1px solid rgba(132,204,22,0.28);';
     } else if (low.includes('reject') || low.includes('deni')) {
       cls = 'background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);';
+    } else if (low.includes('pending')) {
+      cls = 'background:rgba(245,158,11,0.18);color:#fde047;border:1px solid rgba(245,158,11,0.4);';
     }
     return `<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;text-transform:uppercase;${cls}">${String(s).replace(/</g, '&lt;')}</span>`;
   }
@@ -796,7 +805,7 @@
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <strong style="font-size:12.5px;color:#fff;">${esc(e['Vendor / Payee'] || 'Receipt')}</strong>
                   <span style="font-size:12px;font-weight:800;color:var(--accent);">$${esc((parseFloat(String(e['Amount'] || 0).replace(/[^0-9.-]/g, '')) || 0).toFixed(2))}</span>
-                  ${renderMemberStatusBadge(e['Status'] || 'Pending')}
+                  ${renderMemberStatusBadge((e['Needs Reimbursement'] === true && !/reimbursed/i.test(String(e['Status'] || ''))) ? 'Needs Reimbursement' : (e['Status'] || 'Approved'))}
                 </div>
                 <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
                   ${esc(String(e['Expense Date'] || '').split('T')[0] || 'No date')}${e['Purpose / Event Description'] ? ' — ' + esc(e['Purpose / Event Description']) : ''}
@@ -1424,7 +1433,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.73 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Member Hub v2.2.75 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -1438,7 +1447,7 @@
     const subnavHtml = t.subtabs.length ? `
       <div class="subnav" data-count="${t.subtabs.length}">
         ${t.subtabs.map((lbl, i) => `
-          <button type="button" class="subtab ${v2.activeSubTab === i ? 'active' : ''}" onclick="window.magbMV2SelectSubTab(${i})">
+          <button type="button" class="subtab ${v2.activeSubTab === i ? 'active' : ''}" data-subtab-tint="${String(lbl || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}" onclick="window.magbMV2SelectSubTab(${i})">
             <img src="${subnavIconSrc(t.id, i)}" alt="" />${lbl}
           </button>`).join('')}
       </div>
@@ -1906,6 +1915,11 @@
     v2.receiptForm.error = '';
     updateReceiptSubmitBtn();
   };
+  window.magbMV2ReceiptToggleReimb = (checked) => {
+    v2.receiptForm.needsReimbursement = !!checked;
+    v2.receiptForm.error = '';
+    renderV2();
+  };
   window.magbMV2ReceiptFile = async (input) => {
     const file = input && input.files && input.files[0];
     if (!file) return;
@@ -1961,6 +1975,7 @@
         linkedEvent: rf.linkedEvent,
         approvedBy: rf.approvedBy.trim(),
         preApproved: rf.preApproved,
+        needsReimbursement: !!rf.needsReimbursement,
         memberName: getMemberUserLabel()
       });
       if (res && res.ok) {
@@ -1977,7 +1992,8 @@
           'Expense Date': res.date || rf.date,
           'Vendor / Payee': res.vendor || rf.vendor.trim(),
           'Amount': res.amount || rf.amount,
-          'Status': 'Pending',
+          'Status': res.status || (rf.needsReimbursement ? 'Needs Reimbursement' : 'Approved'),
+          'Needs Reimbursement': !!rf.needsReimbursement,
           'Purpose / Event Description': rf.purpose.trim()
         });
       } else {
@@ -1993,7 +2009,7 @@
     v2.receiptForm = {
       dataUrl: '', mimeType: 'image/jpeg', fileName: '', vendor: '', amount: '',
       date: new Date().toISOString().slice(0, 10), purpose: '', linkedEvent: '',
-      approvedBy: '', preApproved: false, scanning: false, busy: false, confirmation: null, error: ''
+      approvedBy: '', preApproved: false, needsReimbursement: false, scanning: false, busy: false, confirmation: null, error: ''
     };
     renderV2();
   };
@@ -2020,7 +2036,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.73) ---
+  // --- Discreet Bug Report Modal (v2.2.75) ---
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -2130,7 +2146,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.73',
+        version: 'v2.2.75',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),
