@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.75" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.77" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1410,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.75';
+    const APP_VERSION = 'v2.2.77';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2338,8 +2338,11 @@ function doPost(e) {
             }).join('')
           : '<span class="text-xs text-slate-500 italic">No RSVPs yet — be the first to sign up!</span>';
 
-        const statusBadge = evt.status === 'Tentative'
-          ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tentative</span>'
+        const isInterestCheck = /tentative/i.test(String(evt.status || '').trim()) && (evt.gaugeInterest === 'Yes' || evt['Gauge Interest'] === 'Yes' || evt.gaugeInterest === true);
+        const statusBadge = /tentative/i.test(String(evt.status || '').trim())
+          ? (isInterestCheck
+              ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/50">INTEREST CHECK</span> <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tentative</span>'
+              : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tentative</span>')
           : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30">Booked</span>';
 
         const card = document.createElement('article');
@@ -2383,6 +2386,11 @@ function doPost(e) {
             </details>
           </div>
 
+          ${isInterestCheck ? `
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button type="button" data-interest-rsvp="Yes" class="px-2.5 py-2 rounded-lg text-[11px] font-extrabold bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 border border-lime-400/45 cursor-pointer">✓ Interested / Yes</button>
+            <button type="button" data-interest-rsvp="No" class="px-2.5 py-2 rounded-lg text-[11px] font-extrabold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/45 cursor-pointer">✕ Can't Make It / No</button>
+          </div>` : ''}
           <form data-self-rsvp-form class="flex flex-wrap items-center gap-1.5 pt-0.5 mt-auto">
             <span class="flex-1 min-w-[125px] bg-slate-950/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-lime-200 font-semibold truncate">🔒 ${escapeHtml(getLockedMemberRsvpName() || 'Sign in')}</span>
             <select aria-label="RSVP Status" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-lime-400 shrink-0">
@@ -2421,6 +2429,15 @@ function doPost(e) {
           btn.addEventListener('click', () => {
             const gn = btn.dataset.removeGuest;
             if (gn) upsertRsvp(evt.title, gn, 'No', { isGuest: true, note: 'Guest Removed' });
+          });
+        });
+
+        card.querySelectorAll('[data-interest-rsvp]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const me = getLockedMemberRsvpName();
+            if (!me) { showToast('Please sign in with your MAGB account to respond.', true); return; }
+            const val = btn.dataset.interestRsvp || 'Yes';
+            upsertRsvp(evt.title, me, val);
           });
         });
 
@@ -3628,6 +3645,15 @@ function doPost(e) {
               ` : ''}
             </div>
           `;
+          if (!isClosed) {
+            const skipBtn = document.createElement('button');
+            skipBtn.type = 'button';
+            skipBtn.dataset.mcChoice = 'Skipped';
+            const isSkipped = (myChoice === 'Skipped');
+            skipBtn.className = 'w-full mt-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors ' + (isSkipped ? 'bg-slate-600 text-white border-slate-400' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700');
+            skipBtn.textContent = '⏭ Skip / Pass' + (isSkipped ? ' ✓' : '');
+            card.appendChild(skipBtn);
+          }
           card.querySelectorAll('[data-mc-choice]').forEach((btn) => {
             btn.addEventListener('click', () => {
               if (isClosed) return;
@@ -3679,8 +3705,10 @@ function doPost(e) {
         } else {
           const yeas = parseNames(p['Yea']);
           const nays = parseNames(p['Nay']);
+          const abstains = parseNames(p['Abstain']);
           const myYea = curLow && yeas.some((n) => n.toLowerCase() === curLow);
           const myNay = curLow && nays.some((n) => n.toLowerCase() === curLow);
+          const myAbstain = curLow && abstains.some((n) => n.toLowerCase() === curLow);
           const total = yeas.length + nays.length;
           const yeaPct = total > 0 ? Math.round((yeas.length / total) * 100) : 0;
 
@@ -3694,7 +3722,7 @@ function doPost(e) {
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs font-bold">
                   <span class="text-lime-300">👍 Yes: ${yeas.length}</span>
-                  <span class="text-slate-400 font-normal">${total} voted</span>
+                  <span class="text-slate-400 font-normal">${total} voted${abstains.length ? ` • ${abstains.length} skipped` : ''}</span>
                   <span class="text-red-300">👎 No: ${nays.length}</span>
                 </div>
                 <div class="w-full h-2 bg-red-950/60 rounded-full overflow-hidden border border-slate-800">
@@ -3704,11 +3732,13 @@ function doPost(e) {
               <div class="space-y-1 text-[11px]">
                 ${yeas.length ? `<div class="flex flex-wrap gap-1"><span class="text-lime-300 font-semibold mr-1">Yes:</span>${yeas.map((n) => `<span class="px-1.5 py-0.5 bg-lime-400/15 text-lime-200 border border-lime-400/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
                 ${nays.length ? `<div class="flex flex-wrap gap-1"><span class="text-red-300 font-semibold mr-1">No:</span>${nays.map((n) => `<span class="px-1.5 py-0.5 bg-red-500/15 text-red-200 border border-red-500/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+                ${abstains.length ? `<div class="flex flex-wrap gap-1"><span class="text-slate-400 font-semibold mr-1">Skipped:</span>${abstains.map((n) => `<span class="px-1.5 py-0.5 bg-slate-800 text-slate-300 border border-slate-700 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
-              <button type="button" data-vote="yea" ${isClosed ? 'disabled' : ''} class="px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${myYea ? 'bg-lime-400 text-slate-950 border-lime-300' : 'bg-slate-800 hover:bg-lime-400/20 text-lime-300 border-slate-700'} disabled:opacity-40">👍 Yes${myYea ? ' ✓' : ''}</button>
-              <button type="button" data-vote="nay" ${isClosed ? 'disabled' : ''} class="px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${myNay ? 'bg-red-500 text-white border-red-400' : 'bg-slate-800 hover:bg-red-500/20 text-red-300 border-slate-700'} disabled:opacity-40">👎 No${myNay ? ' ✓' : ''}</button>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
+              <button type="button" data-vote="yea" ${isClosed ? 'disabled' : ''} class="px-2 py-2 rounded-lg text-xs font-bold border transition-colors ${myYea ? 'bg-lime-400 text-slate-950 border-lime-300' : 'bg-slate-800 hover:bg-lime-400/20 text-lime-300 border-slate-700'} disabled:opacity-40">👍 Yes${myYea ? ' ✓' : ''}</button>
+              <button type="button" data-vote="nay" ${isClosed ? 'disabled' : ''} class="px-2 py-2 rounded-lg text-xs font-bold border transition-colors ${myNay ? 'bg-red-500 text-white border-red-400' : 'bg-slate-800 hover:bg-red-500/20 text-red-300 border-slate-700'} disabled:opacity-40">👎 No${myNay ? ' ✓' : ''}</button>
+              <button type="button" data-vote="abstain" ${isClosed ? 'disabled' : ''} class="px-2 py-2 rounded-lg text-xs font-bold border transition-colors ${myAbstain ? 'bg-slate-600 text-white border-slate-400' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'} disabled:opacity-40">⏭ Skip / Pass</button>
             </div>
           `;
           card.querySelectorAll('[data-vote]').forEach((btn) => {
@@ -3721,14 +3751,18 @@ function doPost(e) {
               const vote = btn.dataset.vote;
               const yList = parseNames(p['Yea']).filter((n) => n.toLowerCase() !== voter.toLowerCase());
               const nList = parseNames(p['Nay']).filter((n) => n.toLowerCase() !== voter.toLowerCase());
+              const aList = parseNames(p['Abstain']).filter((n) => n.toLowerCase() !== voter.toLowerCase());
               if (vote === 'yea') yList.push(voter);
-              else nList.push(voter);
+              else if (vote === 'nay') nList.push(voter);
+              else if (vote === 'abstain') aList.push(voter);
               p['Yea'] = yList.join(', ');
               p['Nay'] = nList.join(', ');
+              p['Abstain'] = aList.join(', ');
               saveJson(POLLS_KEY, pollsData);
               renderPolls();
+              if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2();
               postMemberAction({ action: 'castPollVote', pollId: p['Poll ID'] || '', rowIndex: p._row || null, memberName: voter, vote });
-              showToast(`Vote saved for ${voter}!`);
+              showToast(vote === 'abstain' ? `Marked skipped for ${voter}.` : `Vote saved for ${voter}!`);
             });
           });
         }
@@ -4514,6 +4548,7 @@ function doPost(e) {
         endDate: normIsoDate(r['End Date'] || r.endDate || ''),
         status: String(r['Status'] || r.status || 'Booked').trim(),
         crewNeeded: String(r['Crew Needed'] ?? r.crewNeeded ?? '').trim(),
+        gaugeInterest: (r['Gauge Interest'] === true || r.gaugeInterest === true || /^(yes|true|1)$/i.test(String(r['Gauge Interest'] ?? r.gaugeInterest ?? '').trim())) ? 'Yes' : 'No',
         type: String(r['Event Type'] || r.type || '').trim(),
         location: String(r['Location'] || r.location || '').trim(),
         venue: String(r['Venue'] || r.venue || '').trim(),
@@ -4559,7 +4594,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.75 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.77 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4703,6 +4738,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.75"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.77"></script>
 </body>
 </html>
