@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.78" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.80" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1410,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.78';
+    const APP_VERSION = 'v2.2.80';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1787,12 +1787,13 @@ function doPost(e) {
     }
 
     async function postMemberAction(body) {
-      if (!syncUrl) return;
+      if (!syncUrl) return { ok: false, verified: false, mode: 'error' };
+      const lbl = document.getElementById('sync-status-label');
       if (!navigator.onLine) {
         await queueMemberOfflineAction(body);
-        return;
+        if (lbl) lbl.textContent = 'Queued offline';
+        return { ok: false, verified: false, offline: true, mode: 'offline' };
       }
-      const lbl = document.getElementById('sync-status-label');
       if (lbl) lbl.textContent = 'Saving...';
       try {
         if (typeof window.magbMemberFbDualWrite === 'function' && window.magbMemberFbIsLive && window.magbMemberFbIsLive()) {
@@ -1804,11 +1805,32 @@ function doPost(e) {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(Object.assign({}, body, { token: memberPasscode }))
         });
+        let verified = false;
+        if (body && body.action === 'rsvp' && body.eventName && body.memberName && window.magbDb && typeof window.magbMemberFbIsLive === 'function' && window.magbMemberFbIsLive()) {
+          try {
+            await new Promise((res) => setTimeout(res, 900));
+            const snap = await window.magbDb.collection('meta').doc('appConfig').get();
+            const d = snap && snap.exists ? snap.data() : null;
+            const evR = d && d.rsvps && d.rsvps[String(body.eventName).trim()];
+            const got = evR && evR[String(body.memberName).trim()];
+            if (got && String(got).trim().toLowerCase() === String(body.status || '').trim().toLowerCase()) {
+              verified = true;
+            }
+          } catch (_verErr) {}
+        }
+        if (verified) {
+          if (lbl) lbl.textContent = 'Saved ✓';
+          return { ok: true, verified: true, mode: 'firestore' };
+        }
         if (!(typeof window.magbMemberFbIsLive === 'function' && window.magbMemberFbIsLive())) {
           setTimeout(() => syncFromSheet(false), 3000);
         }
+        if (lbl) lbl.textContent = 'Sent to sync';
+        return { ok: true, verified: false, mode: 'sheet-nocors' };
       } catch (e) {
         await queueMemberOfflineAction(body);
+        if (lbl) lbl.textContent = 'Sync error — queued';
+        return { ok: false, verified: false, mode: 'error' };
       }
     }
 
@@ -2147,15 +2169,24 @@ function doPost(e) {
       if (existing) {
         existing.status = status;
         existing.note = note;
-        showToast(`Updated ${name}'s RSVP for ${eventTitle} to "${status}"!`);
       } else {
         list.push({ name, status, note });
-        showToast(`Saved ${name}${isGuest ? ' (Guest)' : ''}'s RSVP (${status}) for ${eventTitle}!`);
       }
       if (isGuest) {
         recordMyAddedGuest(eventTitle, name, status !== 'No');
       }
-      postMemberAction({ action: 'rsvp', eventName: eventTitle, memberName: name, status, note });
+      showToast(`Saving ${name}'s RSVP (${status})...`);
+      postMemberAction({ action: 'rsvp', eventName: eventTitle, memberName: name, status, note }).then((res) => {
+        if (res && res.verified) {
+          showToast(`Saved ✓ ${name}${isGuest ? ' (Guest)' : ''} (${status})`);
+        } else if (res && res.offline) {
+          showToast('Offline — RSVP queued to sync when back online.', true);
+        } else if (res && res.ok) {
+          showToast('Sent to sync — refresh to confirm.');
+        } else {
+          showToast('Save could not be confirmed — queued for retry.', true);
+        }
+      });
       saveJson(RSVP_KEY, rsvpsByEvent);
       renderEvents();
       if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2();
@@ -4594,7 +4625,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.78 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.80 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4738,6 +4769,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.78"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.80"></script>
 </body>
 </html>

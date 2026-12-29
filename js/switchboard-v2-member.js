@@ -425,10 +425,43 @@
     return status.includes('confirm');
   }
 
+  function normMemberPersonTokens(raw) {
+    return String(raw || '').toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  }
+  function memberPersonNamesMatch(aRaw, bRaw) {
+    const a = normMemberPersonTokens(aRaw);
+    const b = normMemberPersonTokens(bRaw);
+    if (!a.length || !b.length) return false;
+    const as = a.join(' '), bs = b.join(' ');
+    if (as === bs) return true;
+    // Match first + last name ignoring middle names/initials (e.g. "David A Silva" === "David Silva")
+    if (a.length >= 2 && b.length >= 2 && a[0] === b[0] && a[a.length - 1] === b[b.length - 1]) return true;
+    return false;
+  }
+  function memberRsvpMatchesUser(entryKeyOrObj, meLow, meEmail, meSec, meId) {
+    const isObj = entryKeyOrObj && typeof entryKeyOrObj === 'object';
+    const eName = isObj ? String(entryKeyOrObj.name || entryKeyOrObj['Member Name'] || '').trim() : String(entryKeyOrObj || '').trim();
+    const eEmail = isObj ? String(entryKeyOrObj.email || entryKeyOrObj['Email Address'] || '').trim().toLowerCase() : '';
+    const eId = isObj ? String(entryKeyOrObj.memberId || entryKeyOrObj['Member ID'] || '').trim().toLowerCase() : '';
+    const eLow = eName.toLowerCase();
+    if (meEmail && (eEmail === meEmail || eLow === meEmail)) return true;
+    if (meSec && (eEmail === meSec || eLow === meSec)) return true;
+    if (meId && (eId === meId || eLow === meId)) return true;
+    if (meLow && memberPersonNamesMatch(eName, meLow)) return true;
+    return false;
+  }
+
   function getMemberUnrsvpdEventsCount(st, meLow) {
     const events = Array.isArray(st.events) ? st.events : [];
     const rsvpsMap = (typeof rsvpsByEvent !== 'undefined' && rsvpsByEvent && typeof rsvpsByEvent === 'object') ? rsvpsByEvent : {};
     const todayIso = new Date().toISOString().slice(0, 10);
+    let meEmail = '', meSec = '', meId = '';
+    try {
+      const cu = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : (window.currentUser || {});
+      meEmail = String(cu.email || window.currentMemberEmail || localStorage.getItem('magb_member_email') || '').trim().toLowerCase();
+      meSec = String(cu.secondaryEmail || '').trim().toLowerCase();
+      meId = String(cu.memberId || cu['Member ID'] || '').trim().toLowerCase();
+    } catch (_e) {}
     return events.filter(ev => {
       if (!isMemberEventActionableForBadge(ev)) return false;
       const d = String(ev['End Date'] || ev['Start Date'] || ev.date || '').trim().slice(0, 10);
@@ -439,15 +472,13 @@
       if (Array.isArray(evEntries)) {
         hasResp = evEntries.some(r => {
           if (!r || typeof r !== 'object') return false;
-          const nm = String(r.name || r['Member Name'] || '').trim().toLowerCase();
           const val = String(r.status || r['Response'] || r['Status'] || '').trim();
-          return !!val && !!nm && !!meLow && (nm === meLow || nm.includes(meLow) || meLow.includes(nm));
+          return !!val && memberRsvpMatchesUser(r, meLow, meEmail, meSec, meId);
         });
       } else if (evEntries && typeof evEntries === 'object') {
         hasResp = Object.keys(evEntries).some(k => {
-          const kl = String(k || '').trim().toLowerCase();
           const val = String(evEntries[k] || '').trim();
-          return !!val && !!meLow && (kl === meLow || kl.includes(meLow) || meLow.includes(kl));
+          return !!val && memberRsvpMatchesUser(k, meLow, meEmail, meSec, meId);
         });
       }
       return !hasResp;
@@ -489,7 +520,7 @@
       else if (totalActionable > 0 && typeof navigator.setAppBadge === 'function') navigator.setAppBadge(totalActionable).catch(() => {});
       else if (totalActionable === 0 && typeof navigator.clearAppBadge === 'function') navigator.clearAppBadge().catch(() => {});
     } catch (_badgeErr) {}
-    return { events: unrsvpdEvents, dispatch: tasksOpen + polls, tasksOpen, tasksOverdue, unreadAlerts, polls, unrsvpdEvents, totalActionable, total };
+    return { events: 0, rsvp: unrsvpdEvents, dispatch: tasksOpen, tasksOpen, tasksOverdue, unreadAlerts, polls, unrsvpdEvents, totalActionable, total };
   }
 
   function applyBodyClasses() {
@@ -562,22 +593,24 @@
     const badge = counts[t.id] || 0;
     const hasBadge = badge > 0;
     const isDispatch = t.id === 'dispatch';
-    const hasDispatchAction = isDispatch && ((counts.tasksOpen || 0) > 0 || (counts.polls || 0) > 0);
+    const isRsvp = t.id === 'rsvp';
+    const isPolls = t.id === 'polls';
+    const hasTileAction = (isDispatch && (counts.tasksOpen || 0) > 0) || (isRsvp && (counts.rsvp || 0) > 0) || (isPolls && (counts.polls || 0) > 0);
     const isUrgent = isDispatch && (counts.tasksOverdue || 0) > 0;
     let badgeText = String(badge);
-    if (isDispatch) {
-      if ((counts.tasksOverdue || 0) > 0) badgeText = `${counts.tasksOverdue} DUE`;
-      else if ((counts.tasksOpen || 0) > 0) badgeText = `${counts.tasksOpen} YOURS`;
-      else if ((counts.polls || 0) > 0) badgeText = `${counts.polls} POLL`;
-    } else if (t.id === 'events' && badge > 0) {
-      badgeText = `${badge} RSVP`;
+    if (isDispatch && (counts.tasksOpen || 0) > 0) {
+      badgeText = (counts.tasksOverdue || 0) > 0 ? `${counts.tasksOverdue} DUE` : `${counts.tasksOpen} YOURS`;
+    } else if (isRsvp && (counts.rsvp || 0) > 0) {
+      badgeText = `${counts.rsvp} RSVP`;
+    } else if (isPolls && (counts.polls || 0) > 0) {
+      badgeText = `${counts.polls} POLL`;
     }
-    const pulseCls = isUrgent ? 'has-urgent-pulse' : (hasDispatchAction ? 'has-action-pulse' : '');
+    const pulseCls = isUrgent ? 'has-urgent-pulse' : (hasTileAction ? 'has-action-pulse' : '');
     return `
       <button type="button" class="switch-key ${hasBadge ? 'has-badge' : ''} ${pulseCls}" data-v2-tile="${t.id}"
         onclick="window.magbMV2TileClick('${t.id}')">
         <span class="key-cursor">▶</span>
-        ${hasDispatchAction && !v2.jiggleMode ? `<span class="tile-beacon ${isUrgent ? 'urgent' : ''}"></span>` : ''}
+        ${hasTileAction && !v2.jiggleMode ? `<span class="tile-beacon ${isUrgent ? 'urgent' : ''}"></span>` : ''}
         ${v2.jiggleMode ? `<span class="hide-pill" title="Hide tile" onclick="event.stopPropagation();window.magbMV2HideTile('${t.id}')">−</span>` : ''}
         ${hasBadge && !v2.jiggleMode ? `<span class="badge key-badge">${badgeText}</span>` : ''}
         <img src="${iconSrc(t.id)}" alt="${tileLabel(t)}" />
@@ -1124,7 +1157,8 @@
   function renderRsvpPanel() {
     const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, ' ');
-    const evs = (typeof eventsData !== 'undefined' && Array.isArray(eventsData)) ? eventsData : [];
+    const _mSt = getMemberLiveState();
+    const evs = Array.isArray(_mSt.events) ? _mSt.events : [];
     const rsvpsMap = (typeof rsvpsByEvent !== 'undefined' && rsvpsByEvent) ? rsvpsByEvent : {};
     const lockedName = resolveLockedMemberName();
 
@@ -1157,11 +1191,12 @@
       const dt = typeof formatDate === 'function' ? formatDate(evt.date) : String(evt.date || 'Date TBD');
       const loc = [evt.venue, evt.city].filter(Boolean).join(' • ') || String(evt.location || 'Location TBD');
       const needed = parseInt(String(evt.crewNeeded || evt['Crew Needed'] || '').trim(), 10) || 0;
-      const entries = rsvpsMap[title] || [];
+      const rawEntries = rsvpsMap[title] || [];
+      const entries = Array.isArray(rawEntries) ? rawEntries : (rawEntries && typeof rawEntries === 'object' ? Object.keys(rawEntries).map((nm) => ({ name: nm, status: String(rawEntries[nm] || '') })) : []);
       const yesList = entries.filter((r) => r.status === 'Yes');
       const maybeList = entries.filter((r) => r.status === 'Tentative');
       const noList = entries.filter((r) => r.status === 'No');
-      const myEntry = lockedName ? entries.find((r) => String(r.name || '').trim().toLowerCase() === lockedName.toLowerCase()) : null;
+      const myEntry = lockedName ? entries.find((r) => memberPersonNamesMatch(r.name, lockedName)) : null;
       const myStatus = myEntry ? myEntry.status : '';
       const myGuests = yesList.filter((r) => !isRoster(r.name) && typeof window.magbIsMyAddedGuest === 'function' && window.magbIsMyAddedGuest(title, r.name, r.note));
 
@@ -1524,23 +1559,23 @@
                 </div>`;
               }).join('')}
             </div>` : ''}
+          ${(() => {
+            const chips = [];
+            if ((counts.tasksOpen || 0) > 0) {
+              const lbl = (counts.tasksOverdue || 0) > 0
+                ? `${counts.tasksOverdue} Overdue`
+                : `${counts.tasksOpen} Work Order${counts.tasksOpen === 1 ? '' : 's'}`;
+              chips.push(`<button type="button" class="hq-action-chip ${(counts.tasksOverdue || 0) > 0 ? 'urgent' : ''}" onclick="window.magbMV2TileClick('dispatch');window.magbMV2SelectSubTab(2);">📋 ${lbl}</button>`);
+            }
+            if ((counts.unrsvpdEvents || 0) > 0) {
+              chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbMV2TileClick('rsvp');">📅 ${counts.unrsvpdEvents} RSVP${counts.unrsvpdEvents === 1 ? '' : 's'}</button>`);
+            }
+            if ((counts.polls || 0) > 0) {
+              chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbMV2TileClick('polls');">🗳️ ${counts.polls} Poll${counts.polls === 1 ? '' : 's'}</button>`);
+            }
+            return chips.length ? `<div class="hq-action-strip" role="status" aria-live="polite" style="margin:0;padding:6px 0 0;border:0;border-top:1px solid rgba(255,255,255,.12);background:none;border-radius:0;">${chips.join('<span class="hq-action-sep">·</span>')}</div>` : '';
+          })()}
         </div>
-        ${(() => {
-          const chips = [];
-          if ((counts.tasksOpen || 0) > 0) {
-            const lbl = (counts.tasksOverdue || 0) > 0
-              ? `${counts.tasksOverdue} Overdue`
-              : `${counts.tasksOpen} Work Order${counts.tasksOpen === 1 ? '' : 's'}`;
-            chips.push(`<button type="button" class="hq-action-chip ${(counts.tasksOverdue || 0) > 0 ? 'urgent' : ''}" onclick="window.magbMV2TileClick('dispatch');window.magbMV2SelectSubTab(2);">📋 ${lbl}</button>`);
-          }
-          if ((counts.unrsvpdEvents || 0) > 0) {
-            chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbMV2TileClick('events');">📅 ${counts.unrsvpdEvents} RSVP${counts.unrsvpdEvents === 1 ? '' : 's'}</button>`);
-          }
-          if ((counts.polls || 0) > 0) {
-            chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbMV2TileClick('dispatch');window.magbMV2SelectSubTab(1);">🗳️ ${counts.polls} Poll${counts.polls === 1 ? '' : 's'}</button>`);
-          }
-          return chips.length ? `<div class="hq-action-strip" role="status" aria-live="polite"><span class="hq-action-strip-label">Action Needed:</span>${chips.join('<span class="hq-action-sep">·</span>')}</div>` : '';
-        })()}
         <div class="${v2.jiggleMode ? 'jiggle-active' : ''}">
           <div class="bank bank-field">
             <div class="bank-label"><span>${v2.skin === 'sumerian' ? 'Field Rituals' : 'Field Ops'}</span><span>${field.length} tiles</span></div>
@@ -1559,7 +1594,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Member Hub v2.2.78 • 5 Skins • Native Pixel Scaling</span>
+            <button type="button" onclick="window.magbMV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Member Hub v2.2.80 • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -2174,7 +2209,30 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.78) ---
+  // --- Discreet Bug Report Modal (v2.2.80) ---
+  window.magbMV2OpenWhatsNew = () => {
+    const existing = document.getElementById('magb-whats-new-modal');
+    if (existing) existing.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'magb-whats-new-modal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
+    wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.80</h3>
+        <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
+        <li><strong>Unified Dispatch Banner:</strong> Action chips live directly inside Firehouse Dispatch with 1-tap "Got it" dismiss for announcements.</li>
+        <li><strong>Dedicated RSVP Tile &amp; Interest Checks:</strong> Upcoming 2027 events visible by default, one-tap Interested / Can't Make It buttons, and smarter name matching.</li>
+        <li><strong>Poll Skip / Pass:</strong> Explicitly skip polls without blocking alerts or needing to guess an answer.</li>
+        <li><strong>Honest Save Status:</strong> Live verification for saves — clearly shows "Saved ✓" or "Sent to sync — refresh to confirm".</li>
+      </ul>
+      <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="width:100%;padding:8px;border-radius:8px;background:var(--accent,#84cc16);color:#05060a;border:0;font-weight:900;font-size:12.5px;cursor:pointer;">Got it</button>
+    </div>`;
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+    document.body.appendChild(wrap);
+  };
+
   window.magbMV2OpenBugModal = () => {
     const existing = document.getElementById('v2-m-bug-modal');
     if (existing) existing.remove();
@@ -2284,7 +2342,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.78',
+        version: 'v2.2.80',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),
