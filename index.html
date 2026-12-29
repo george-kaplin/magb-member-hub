@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.80" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.81" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1410,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.80';
+    const APP_VERSION = 'v2.2.81';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2999,7 +2999,43 @@ function doPost(e) {
     // === EVENT PHOTO GALLERY & SHARED DRIVE UPLOADER (MEMBER APP) ===
     let _mepState = { eventName: '', eventDate: '', photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0 };
 
-    function resizeMemberPhotoFile(file, maxDim = 1920, quality = 0.82) {
+    window.magbConvertHeicIfNeeded = async function(file) {
+      if (!file) return file;
+      const name = String(file.name || '');
+      const type = String(file.type || '').toLowerCase();
+      const isHeic = /hei[cf]/i.test(type) || /\.hei[cf]$/i.test(name);
+      if (!isHeic) return file;
+      try {
+        if (typeof window.heic2any !== 'function') {
+          await new Promise((resolve, reject) => {
+            const existing = document.querySelector('script[data-heic2any]');
+            if (existing) {
+              existing.addEventListener('load', resolve, { once: true });
+              existing.addEventListener('error', () => reject(new Error('Failed to load HEIC converter.')), { once: true });
+              return;
+            }
+            const sc = document.createElement('script');
+            sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+            sc.async = true;
+            sc.setAttribute('data-heic2any', '1');
+            sc.onload = resolve;
+            sc.onerror = () => reject(new Error('Failed to load HEIC converter library.'));
+            document.head.appendChild(sc);
+          });
+        }
+        const out = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+        const jpgBlob = Array.isArray(out) ? out[0] : out;
+        const jpgName = name.replace(/\.hei[cf]$/i, '.jpg') || ('photo_' + Date.now() + '.jpg');
+        return new File([jpgBlob], jpgName, { type: 'image/jpeg' });
+      } catch (err) {
+        throw new Error('Could not convert HEIC photo: ' + ((err && err.message) ? err.message : String(err)));
+      }
+    };
+
+    async function resizeMemberPhotoFile(file, maxDim = 1920, quality = 0.82) {
+      if (typeof window.magbConvertHeicIfNeeded === 'function') {
+        file = await window.magbConvertHeicIfNeeded(file);
+      }
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -3033,7 +3069,13 @@ function doPost(e) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ ...payload, token: memberPasscode || '', passcode: memberPasscode || '' })
       });
-      return res.json();
+      const rawText = await res.text();
+      try {
+        return rawText ? JSON.parse(rawText) : { ok: false, error: 'EMPTY_RESPONSE' };
+      } catch (_e) {
+        const snippet = String(rawText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+        return { ok: false, error: 'NON_JSON_RESPONSE: ' + (snippet || ('HTTP ' + res.status)) };
+      }
     }
 
     function renderMemberEventPhotosGrid() {
@@ -3131,30 +3173,45 @@ function doPost(e) {
       const status = document.getElementById('event-photos-status');
       const uploader = (typeof getLockedMemberRsvpName === 'function' && getLockedMemberRsvpName()) || myMemberName || (window._memberUser && window._memberUser.name) || 'MAGB Crew';
       let uploaded = 0;
+      let lastErr = '';
       for (let i = 0; i < files.length; i++) {
         if (status) status.textContent = `Uploading ${i + 1} of ${files.length}...`;
         try {
-          const dataUrl = await resizeMemberPhotoFile(files[i], 1920, 0.82);
+          let f = files[i];
+          if (typeof window.magbConvertHeicIfNeeded === 'function' && (/hei[cf]/i.test(String(f.type || '')) || /\.hei[cf]$/i.test(String(f.name || '')))) {
+            if (status) status.textContent = `Converting HEIC ${i + 1} of ${files.length}...`;
+            f = await window.magbConvertHeicIfNeeded(f);
+          }
+          const dataUrl = await resizeMemberPhotoFile(f, 1920, 0.82);
           const res = await callMemberPhotosApi({
             action: 'uploadEventPhoto',
             eventName: _mepState.eventName,
             eventDate: _mepState.eventDate,
             dataUrl,
             uploader,
-            fileName: files[i].name
+            fileName: f.name
           });
           if (res && res.ok && res.photo) {
             uploaded++;
             if (res.folderUrl) _mepState.folderUrl = res.folderUrl;
             _mepState.photos.unshift(res.photo);
             renderMemberEventPhotosGrid();
+          } else {
+            lastErr = (res && (res.error || res.message)) ? String(res.error || res.message) : 'Server did not return a saved photo.';
+            console.warn('Member photo upload rejected:', res);
           }
         } catch (err) {
+          lastErr = (err && err.message) ? String(err.message) : String(err || 'Upload error');
           console.warn('Member photo upload failed:', err);
         }
       }
-      if (status) status.textContent = uploaded ? `✅ Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'}!` : 'Upload failed — check connection.';
+      if (status) {
+        status.textContent = uploaded
+          ? `✅ Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'}!` + (lastErr ? ` (Some failed: ${lastErr})` : '')
+          : `Upload failed: ${lastErr || 'Unknown error'}`;
+      }
       if (uploaded) showToast(`Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'} to Event Photos!`, 'success');
+      else if (lastErr) showToast(`Upload failed: ${lastErr}`, 'error');
     });
 
 
@@ -4625,7 +4682,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.80 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.81 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4769,6 +4826,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.80"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.81"></script>
 </body>
 </html>
