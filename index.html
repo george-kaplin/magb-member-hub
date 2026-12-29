@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.77" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.78" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1410,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.77';
+    const APP_VERSION = 'v2.2.78';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1522,7 +1522,7 @@ function doPost(e) {
     let projFilter = 'all';
     let currentTab = 'events';
     let eventFilter = 'upcoming';
-    let eventYear = String(new Date().getFullYear());
+    let eventYear = 'ALL';
     let eventSearch = '';
     let rosterSearch = '';
     let docsData = loadJson(DOCS_KEY, INITIAL_MEMBER_DOCS) || [];
@@ -4594,7 +4594,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.77 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.78 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4738,6 +4738,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.77"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.78"></script>
 </body>
 </html>
