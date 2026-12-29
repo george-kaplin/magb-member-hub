@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.86" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.87" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1411,7 +1411,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.86';
+    const APP_VERSION = 'v2.2.87';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4617,7 +4617,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.86 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.87 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4642,20 +4642,18 @@ function doPost(e) {
         const ms = Math.round(performance.now() - t0);
         const mappedEvents = evSnap ? evSnap.docs.map((d) => mapFbEventToMemberEvent(d.data())).filter(Boolean) : [];
         mappedEvents.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
-        if (mappedEvents.length && typeof APP_DATA !== 'undefined') {
+        if (evSnap && typeof APP_DATA !== 'undefined') {
           APP_DATA.events = mappedEvents;
         }
-        if (memSnap && memSnap.size && typeof APP_DATA !== 'undefined') {
+        if (memSnap && typeof APP_DATA !== 'undefined') {
           const mappedMembers = memSnap.docs.map((d) => mapFbMemberToMemberObj(d.data())).filter(Boolean);
           mappedMembers.sort((a, b) => a.name.localeCompare(b.name));
-          if (mappedMembers.length) {
-            APP_DATA.members = mappedMembers;
-            APP_DATA.memberNames = mappedMembers.map((m) => m.name);
-            try { if (typeof applyContactOverrides === 'function') applyContactOverrides(); } catch (_e) {}
-            try { if (typeof saveJson === 'function' && typeof MEMBERS_KEY !== 'undefined') saveJson(MEMBERS_KEY, APP_DATA.members); } catch (_e) {}
-          }
+          APP_DATA.members = mappedMembers;
+          APP_DATA.memberNames = mappedMembers.map((m) => m.name);
+          try { if (typeof applyContactOverrides === 'function') applyContactOverrides(); } catch (_e) {}
+          try { if (typeof saveJson === 'function' && typeof MEMBERS_KEY !== 'undefined') saveJson(MEMBERS_KEY, APP_DATA.members); } catch (_e) {}
         }
-        if (taskSnap && taskSnap.size) {
+        if (taskSnap) {
           const allFbTasks = taskSnap.docs.map((d) => d.data());
           window._memberAllTasksRaw = allFbTasks;
           window._memberTasks = typeof window.magbFilterTasksForMember === 'function' ? window.magbFilterTasksForMember(allFbTasks) : allFbTasks;
@@ -4674,16 +4672,14 @@ function doPost(e) {
           docsData = shared;
           try { if (typeof saveJson === 'function' && typeof DOCS_KEY !== 'undefined') saveJson(DOCS_KEY, docsData); } catch (_e) {}
         }
-        if (projSnap && projSnap.size && typeof projectsData !== 'undefined') {
+        if (projSnap && typeof projectsData !== 'undefined') {
           const loadedProjects = projSnap.docs
             .map((d) => d.data())
             .filter((p) => p && String(p['Task'] || '').trim() && String(p['Task'] || '').trim().toLowerCase() !== 'task');
-          if (loadedProjects.length) {
-            projectsData = loadedProjects;
-            try { if (typeof saveJson === 'function' && typeof PROJECTS_KEY !== 'undefined') saveJson(PROJECTS_KEY, projectsData); } catch (_e) {}
-          }
+          projectsData = loadedProjects;
+          try { if (typeof saveJson === 'function' && typeof PROJECTS_KEY !== 'undefined') saveJson(PROJECTS_KEY, projectsData); } catch (_e) {}
         }
-        if (alertSnap && alertSnap.size > 0 && typeof alertsData !== 'undefined') {
+        if (alertSnap && typeof alertsData !== 'undefined') {
           alertsData = alertSnap.docs.map((d) => d.data());
           try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
           try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) {}
@@ -4695,12 +4691,10 @@ function doPost(e) {
           fsErr: pollSnap ? '' : ((window.__magbPollDiag && window.__magbPollDiag.fsErr) || 'blocked'),
           fsShare: pollSnap ? pollSnap.docs.map((d) => { const x = d.data() || {}; return d.id + '=' + JSON.stringify(x['Share with Members']); }).join(', ') : ''
         });
-        if (pollSnap && pollSnap.size > 0 && typeof pollsData !== 'undefined') {
+        if (pollSnap && typeof pollsData !== 'undefined') {
           const sharedPolls = pollSnap.docs.map((d) => d.data()).filter((p) => ['yes', 'true'].includes(String(p['Share with Members'] ?? '').trim().toLowerCase()));
-          if (sharedPolls.length > 0 || !pollsData.length) {
-            pollsData = sharedPolls;
-            try { if (typeof saveJson === 'function' && typeof POLLS_KEY !== 'undefined') saveJson(POLLS_KEY, pollsData); } catch (_e) {}
-          }
+          pollsData = sharedPolls;
+          try { if (typeof saveJson === 'function' && typeof POLLS_KEY !== 'undefined') saveJson(POLLS_KEY, pollsData); } catch (_e) {}
         }
         try { if (typeof renderPolls === 'function') renderPolls(); } catch (_e) {}
         if (metaDoc && metaDoc.exists && typeof rsvpsByEvent !== 'undefined') {
@@ -4762,6 +4756,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.86"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.87"></script>
 </body>
 </html>
