@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.81" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.84" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -731,7 +731,7 @@ body.synthwave-mode select option,
     <section id="panel-announcements" class="hidden mt-4 space-y-4">
       <div>
         <h2 class="text-base font-bold text-white">📢 Firehouse Announcements</h2>
-        <p class="text-xs text-slate-400">Official dispatches and updates from Command Staff.</p>
+        <p class="text-xs text-slate-400">Official dispatches and updates from Executives.</p>
       </div>
       <div id="member-announcements-list" class="space-y-3"></div>
     </section>
@@ -1192,15 +1192,16 @@ function doPost(e) {
   <!-- Event Photos Gallery & Uploader Modal -->
   <div id="event-photos-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="event-photos-title">
     <div class="w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-800">
-        <div class="min-w-0">
-          <h2 id="event-photos-title" class="text-base font-bold text-white truncate">📸 Event Photos</h2>
-          <p id="event-photos-subtitle" class="text-[11px] text-slate-400">Stored directly in Google Drive (Event Photos Shared Drive)</p>
+      <div class="px-5 py-3.5 border-b border-slate-800 flex flex-col gap-2.5">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+          <div class="min-w-0 flex-1">
+            <h2 id="event-photos-title" class="text-base font-bold text-white leading-snug break-words">📸 Event Photos</h2>
+            <p id="event-photos-subtitle" class="text-[11px] text-slate-400 mt-0.5">Stored directly in Google Drive (Event Photos Shared Drive)</p>
+          </div>
+          <button id="btn-close-event-photos" type="button" aria-label="Close" style="flex-shrink:0;" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">✕</button>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button id="btn-refresh-event-photos" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold cursor-pointer">🔄 Refresh</button>
-          
-          <button id="btn-close-event-photos" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">✕</button>
         </div>
       </div>
 
@@ -1287,7 +1288,7 @@ function doPost(e) {
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Dispatch &amp; Event Photos work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Bulletin Board &amp; Work Orders:</strong> Read formatted announcements from Command Staff (including <em>🚨 Code Red</em> alerts), complete solo or group work orders, and send replies that email the assigning officer automatically.</li>
+              <li><strong>Bulletin Board &amp; Work Orders:</strong> Read formatted announcements from Executives (including <em>🚨 Code Red</em> alerts), complete solo or group work orders, and send replies that email the assigning officer automatically.</li>
               <li><strong>Event Photo Gallery:</strong> Upload up to 10 phone shots at once (auto-resized for fast Wi-Fi upload and credited to your name) and browse all event albums right inside the Photos tile.</li>
               <li><strong>Crew Polls, Projects &amp; Docs:</strong> Vote in <em>Crew Polls</em> (with write-in support when enabled), filter <em>Projects</em> by <em>Needs Help!</em>, and view shared PDFs/Google Docs in <em>Docs</em>.</li>
             </ul>
@@ -1410,7 +1411,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.81';
+    const APP_VERSION = 'v2.2.84';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1878,19 +1879,6 @@ function doPost(e) {
       try {
         const ctx = getAudioCtx();
         const t = ctx.currentTime;
-        if (document.body.classList.contains('nostromo-mode')) {
-          [2100, 1580].forEach((f, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(f, t + idx * 0.032);
-            gain.gain.setValueAtTime(0.03, t + idx * 0.032);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + idx * 0.032 + 0.045);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(t + idx * 0.032); osc.stop(t + idx * 0.032 + 0.05);
-          });
-          return;
-        }
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'square';
@@ -1910,20 +1898,6 @@ function doPost(e) {
       try {
         const ctx = getAudioCtx();
         const t = ctx.currentTime;
-        if (document.body.classList.contains('nostromo-mode')) {
-          [{ f: 1860, off: 0, amp: 0.05, d: 0.16 }, { f: 930, off: 0.09, amp: 0.025, d: 0.14 }].forEach((n) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(n.f, t + n.off);
-            osc.frequency.exponentialRampToValueAtTime(n.f * 0.94, t + n.off + n.d);
-            gain.gain.setValueAtTime(n.amp, t + n.off);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + n.off + n.d);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(t + n.off); osc.stop(t + n.off + n.d + 0.01);
-          });
-          return;
-        }
         [880, 1175, 1568].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -1944,27 +1918,6 @@ function doPost(e) {
       try {
         const ctx = getAudioCtx();
         const t = ctx.currentTime;
-        if (document.body.classList.contains('nostromo-mode')) {
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(420, t);
-          filter.frequency.exponentialRampToValueAtTime(1900, t + 0.22);
-          filter.frequency.exponentialRampToValueAtTime(700, t + 0.48);
-          filter.connect(ctx.destination);
-          [293.66, 440, 659.25].forEach((f, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = i === 0 ? 'triangle' : 'sawtooth';
-            osc.frequency.setValueAtTime(f, t);
-            osc.detune.setValueAtTime(i === 1 ? -6 : (i === 2 ? 6 : 0), t);
-            gain.gain.setValueAtTime(0.001, t);
-            gain.gain.linearRampToValueAtTime(0.025, t + 0.06);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.48);
-            osc.connect(gain); gain.connect(filter);
-            osc.start(t); osc.stop(t + 0.5);
-          });
-          return;
-        }
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -1985,24 +1938,6 @@ function doPost(e) {
       try {
         const ctx = getAudioCtx();
         const t = ctx.currentTime;
-        if (document.body.classList.contains('nostromo-mode')) {
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(900, t);
-          filter.connect(ctx.destination);
-          [145, 152].forEach((f) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(f, t);
-            osc.frequency.exponentialRampToValueAtTime(65, t + 0.22);
-            gain.gain.setValueAtTime(0.035, t);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.23);
-            osc.connect(gain); gain.connect(filter);
-            osc.start(t); osc.stop(t + 0.24);
-          });
-          return;
-        }
         [560, 320, 140].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -4682,7 +4617,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.81 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.84 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4826,6 +4761,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.81"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.84"></script>
 </body>
 </html>
