@@ -1,4 +1,4 @@
-// MAGB Member Hub v2.2.70 — Firebase Cloud Messaging Background Service Worker
+// MAGB Member Hub v2.2.72 — Firebase Cloud Messaging Background Service Worker
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
 
