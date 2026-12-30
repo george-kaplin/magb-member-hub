@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.88" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.90" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1411,7 +1411,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.88';
+    const APP_VERSION = 'v2.2.90';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -3963,7 +3963,7 @@ function doPost(e) {
 
     window.magbIsTaskForMember = function magbIsTaskForMember(t) {
       if (!t || typeof t !== 'object') return false;
-      const aName = String(t['Assigned To Name'] || t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
+      const aName = String(t['Assigned To Name'] || t.assignedToName || t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
       const aEmail = String(t['Assigned To Email'] || t.assignedToEmail || '').trim().toLowerCase();
       const aSec = String(t['Assigned To Secondary Email'] || t.assignedToSecondaryEmail || '').trim().toLowerCase();
       const me = getSignedInMemberIdentity();
@@ -4326,25 +4326,27 @@ function doPost(e) {
 
       const renderCard = (t, isDone) => {
         const tid = String(t['Task ID'] || '').trim();
-        const due = String(t['Due Date'] || '').trim().slice(0, 10);
+        const due = String(t['Due Date'] || t.dueDate || '').trim().slice(0, 10);
         const isOverdue = !isDone && due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < today;
         const borderCls = isDone ? 'border-slate-800 opacity-80' : (isOverdue ? 'border-red-500 bg-red-950/20' : 'border-slate-700');
-        const evName = String(t['Event Name'] || '').trim();
+        const evName = String(t['Event Name'] || t.eventName || '').trim();
+        const tTitle = String(t['Title'] || t.title || '').trim();
+        const tDetails = String(t['Details'] || t.details || '').trim();
         const replies = parseMemberTaskReplies(t['Replies JSON']);
         return `
           <div class="bg-slate-900 border ${borderCls} p-4 space-y-2.5">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t['Title'] || 'Untitled Task')}</span>
+                  <span class="text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(tTitle || 'Untitled Task')}</span>
                   ${isOverdue ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white">OVERDUE</span>' : ''}
                   ${evName ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/20 border border-amber-400/40 text-amber-200">📅 ${escapeHtml(evName)}</span>` : ''}
                 </div>
                 <p class="text-xs text-slate-400">
-                  From <strong class="text-sky-300">${escapeHtml(t['Assigned By Name'] || t['Assigned By Email'] || 'Exec Team')}</strong>
+                  From <strong class="text-sky-300">${escapeHtml(t['Assigned By Name'] || t.assignedByName || t['Assigned By Email'] || t.assignedByEmail || 'Exec Team')}</strong>
                   ${due ? ` • Due <strong class="${isOverdue ? 'text-red-300' : 'text-slate-100'}">${escapeHtml(due)}</strong>` : ''}
                 </p>
-                ${t['Details'] ? `<p class="text-xs text-slate-200 whitespace-pre-wrap">${escapeHtml(t['Details'])}</p>` : ''}
+                ${tDetails ? `<p class="text-xs text-slate-200 whitespace-pre-wrap">${escapeHtml(tDetails)}</p>` : ''}
                 ${(() => {
                   let atts = [];
                   try { atts = Array.isArray(t['Attachments JSON']) ? t['Attachments JSON'] : JSON.parse(String(t['Attachments JSON'] || '[]')); } catch (e) { atts = []; }
@@ -4374,7 +4376,7 @@ function doPost(e) {
                 </div>`;
             })() : ''}
             <div class="pt-2 border-t border-slate-800 space-y-2">
-              ${replies.length ? replies.map((r) => `<div class="text-xs bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><strong class="${r.role === 'member' ? 'text-pink-300' : 'text-sky-300'}">${escapeHtml(r.author || 'User')}</strong> <span class="text-slate-500 text-[10px]">${escapeHtml(String(r.timestamp || '').slice(0, 16).replace('T', ' '))}</span><div class="text-slate-200 mt-0.5">${escapeHtml(r.text || '')}</div></div>`).join('') : '<div class="text-[11px] text-slate-500">No replies yet.</div>'}
+              ${replies.length ? replies.map((r) => `<div class="text-xs bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><strong class="${r.role === 'member' ? 'text-pink-300' : 'text-sky-300'}">${escapeHtml(r.author || r.by || 'User')}</strong> <span class="text-slate-500 text-[10px]">${escapeHtml(String(r.timestamp || r.at || '').slice(0, 16).replace('T', ' '))}</span><div class="text-slate-200 mt-0.5">${escapeHtml(r.text || '')}</div></div>`).join('') : '<div class="text-[11px] text-slate-500">No replies yet.</div>'}
               <form class="flex gap-1.5" data-mtask-reply-form="${escapeHtml(tid)}">
                 <input type="text" placeholder="Reply or leave an update..." class="flex-1 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" required />
                 <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Reply</button>
@@ -4629,7 +4631,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.88 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.90 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4770,6 +4772,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.88"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.90"></script>
 </body>
 </html>
