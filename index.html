@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.97" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.98" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1248,7 +1248,7 @@ function doPost(e) {
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Member App — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.97</strong> (Backend <code>Code_Member.gs v2.2.84</code>) • Quick Start checklists + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.98</strong> (Backend <code>Code_Member.gs v2.2.84</code>) • Quick Start checklists + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1258,54 +1258,41 @@ function doPost(e) {
           <p><strong>iPhone (Safari):</strong> Share → Add to Home Screen (keep <em>Open as Web App</em> ON). <strong>Android (Chrome):</strong> ⋮ → Install app. When a new version drops, tap the <strong>↻ Update ready — tap to refresh</strong> pill (no forced mid-boot reloads).</p>
         </div>
 
-        <p class="text-[11px] font-bold uppercase tracking-wider text-lime-300 pt-1">Part 1 — Quick Start Checklists</p>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-lime-300 pt-1">Part 1 — Member Quick-Start Checklists</p>
 
         <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-white cursor-pointer">1. First-Time Sign In</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open the Member Hub link.</li>
-            <li>Enter the email address we have on file for you.</li>
-            <li>Enter the <strong>6-digit one-time passcode (OTP)</strong> sent to your inbox.</li>
-            <li>Check that your locked name appears in the top-right pill (Add to Home Screen optional).</li>
-          </ol>
+          <p class="mt-2 text-[11px] text-slate-300">Open Member Hub → type your email on file → enter the <strong>6-digit one-time passcode (OTP)</strong> from your inbox → confirm your locked name in the top-right pill → optional: Add to Home Screen.</p>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-white cursor-pointer">2. How to RSVP (+ Family / Guest)</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open <strong>RSVP</strong> (or <strong>Events</strong>) to see upcoming Quick Event RSVP cards.</li>
-            <li>Check the <code>TENTATIVE</code> / <code>BOOKED</code> / <code>INTEREST CHECK</code> / <code>NEEDS X MORE</code> badge and border color (<strong>Red = needs crew • Green = fully staffed</strong>).</li>
-            <li>Tap <strong>✓ Interested / Yes</strong> or <strong>✕ Can’t Make It / No</strong>.</li>
-            <li>Bringing family or a guest? Type their name and tap <strong>+ Guest</strong>.</li>
-          </ol>
+          <p class="mt-2 text-[11px] text-slate-300">Open <strong>RSVP</strong> → check the <code>TENTATIVE</code> / <code>BOOKED</code> / <code>INTEREST CHECK</code> / <code>NEEDS X MORE</code> badge and border color (<strong>Red = needs crew • Green = fully staffed</strong>) → tap <strong>✓ Interested / Yes</strong> or <strong>✕ Can’t Make It / No</strong> → type a guest name and tap <strong>+ Guest</strong> if bringing family.</p>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">3. Replying to a Work Order</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open <strong>Dispatch → Work Orders</strong> (active tiles glow with a yellow fill &amp; animated rotating border).</li>
-            <li>Tap your assigned card to open the shared thread.</li>
-            <li>Post your update once in the shared thread — everyone on that card sees it.</li>
-          </ol>
+          <summary class="font-bold text-white cursor-pointer">3. Events, Photos &amp; Feedback</summary>
+          <p class="mt-2 text-[11px] text-slate-300">Open <strong>Events → Troop Calendar &amp; Details</strong> for dates, real <em>Venue • City, State</em> maps, and <strong>+ Calendar</strong>. Open <strong>Photos</strong> to view or upload show shots. After an event, open <strong>Events → Event Feedback &amp; Debriefs</strong> to share quick notes.</p>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">4. Submitting a Receipt / Expense</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open the <strong>Receipts</strong> tile.</li>
-            <li>Enter the amount, category, and event/project.</li>
-            <li>Attach a clear photo of the receipt.</li>
-            <li>Tap <strong>Submit</strong> so Treasurers can review it.</li>
-          </ol>
+          <summary class="font-bold text-white cursor-pointer">4. Work Orders, Announcements &amp; Polls</summary>
+          <p class="mt-2 text-[11px] text-slate-300">Open <strong>Dispatch</strong> (active tiles glow yellow with an animated rotating border and top-right badge) → read <strong>Announcements</strong>, vote in <strong>Polls</strong>, or tap a <strong>Work Order</strong> card to reply once in the shared thread.</p>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">5. Submitting Event Feedback</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open <strong>Events → Event Feedback &amp; Debriefs</strong>.</li>
-            <li>Pick the event from the list.</li>
-            <li>Enter your quick notes on what went well or what to improve, then submit.</li>
-          </ol>
+          <summary class="font-bold text-white cursor-pointer">5. Submitting a Receipt / Expense</summary>
+          <p class="mt-2 text-[11px] text-slate-300">Open <strong>Receipts</strong> → enter amount, category, and event/project → attach a clear receipt photo → tap <strong>Submit</strong> for Treasurer review.</p>
+        </details>
+
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-white cursor-pointer">6. Docs, Workshop &amp; Roster</summary>
+          <p class="mt-2 text-[11px] text-slate-300">Open <strong>Docs</strong> for shared rules and guides, <strong>Workshop</strong> to see builds needing help, and <strong>Roster</strong> to check your patches, Charity Chevron, annual <strong>$100 Dues</strong> link, or submit profile updates (<strong>Edit My Info</strong>).</p>
+        </details>
+
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-white cursor-pointer">7. Ask Janine, Settings &amp; Updates</summary>
+          <p class="mt-2 text-[11px] text-slate-300">Use <strong>Ask Janine</strong> for quick questions. Open <strong>Settings</strong> to pick any of the <strong>5 skins</strong>, switch Fast Database, or Sign Out / Lock App. When a new version drops, tap the <strong>↻ Update ready — tap to refresh</strong> pill.</p>
         </details>
 
         <p class="text-[11px] font-bold uppercase tracking-wider text-sky-300 pt-2">Part 2 — App Map by Tile</p>
@@ -1313,23 +1300,23 @@ function doPost(e) {
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-amber-300 cursor-pointer">FIELD OPS (3 Tiles)</summary>
           <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
-            <li><strong>Events</strong> — 2 sub-tabs: <em>Troop Calendar &amp; Details</em> (upcoming/all shows, maps, calendar add, photos) and <em>Event Feedback &amp; Debriefs</em>.</li>
-            <li><strong>RSVP</strong> — Quick Event RSVP cards with <code>TENTATIVE</code> / <code>BOOKED</code> / <code>INTEREST CHECK</code> / <code>NEEDS X MORE</code> badges, staffing border colors, real <em>Venue • City, State</em> locations, and <strong>+ Guest</strong>.</li>
-            <li><strong>Photos</strong> — Shared Drive album viewer &amp; uploader for show photos (auto-resized for fast uploads).</li>
+            <li><strong>Events</strong> — <em>Troop Calendar &amp; Details</em> and <em>Event Feedback &amp; Debriefs</em>.</li>
+            <li><strong>RSVP</strong> — Quick Event RSVP cards with badges, staffing border colors, real <em>Venue • City, State</em> locations, and <strong>+ Guest</strong>.</li>
+            <li><strong>Photos</strong> — Shared Drive album viewer &amp; uploader.</li>
           </ul>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-amber-300 cursor-pointer">FIREHOUSE (8 Tiles)</summary>
           <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
-            <li><strong>Dispatch</strong> — Unified banner (active tiles glow yellow with an animated rotating border &amp; top-right badge) with 3 sub-tabs: <em>Announcements</em>, <em>Polls</em>, and <em>Work Orders</em> (consolidated shared thread).</li>
-            <li><strong>Ask Janine</strong> — AI helper &amp; quick drop for crew questions.</li>
+            <li><strong>Dispatch</strong> — <em>Announcements</em>, <em>Polls</em>, and <em>Work Orders</em> (consolidated shared thread).</li>
+            <li><strong>Ask Janine</strong> — AI helper &amp; quick drop.</li>
             <li><strong>Polls</strong> — Crew Voting &amp; write-in options.</li>
-            <li><strong>Roster</strong> — Crew directory, your profile, patches, charity chevrons, and annual dues link.</li>
-            <li><strong>Workshop</strong> — Ongoing troop Builds &amp; Props (filter by <em>Needs Help!</em>).</li>
-            <li><strong>Receipts</strong> — Submit expense receipts with photo attachments for reimbursement.</li>
-            <li><strong>Docs</strong> — Tobin’s Guide &amp; member-shared SOPs, rules, and PDFs.</li>
-            <li><strong>Settings</strong> — Skins &amp; layout (5 themes), Fast Database toggle, language, and Sign Out / Lock App.</li>
+            <li><strong>Roster</strong> — Crew directory, your profile, patches, chevrons, and dues link.</li>
+            <li><strong>Workshop</strong> — Ongoing Builds &amp; Props.</li>
+            <li><strong>Receipts</strong> — Submit expense receipts with photo attachments.</li>
+            <li><strong>Docs</strong> — Tobin’s Guide &amp; member-shared SOPs.</li>
+            <li><strong>Settings</strong> — 5 skins, Fast Database toggle, language, Sign Out / Lock App.</li>
           </ul>
         </details>
       </div>
@@ -1424,7 +1411,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.97';
+    const APP_VERSION = 'v2.2.98';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4728,7 +4715,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.97 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.98 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4869,6 +4856,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.97"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.98"></script>
 </body>
 </html>
