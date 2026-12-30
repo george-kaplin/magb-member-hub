@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.87" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.88" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1411,7 +1411,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.87';
+    const APP_VERSION = 'v2.2.88';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4133,14 +4133,26 @@ function doPost(e) {
     }
 
     if ('serviceWorker' in navigator) {
-      let _magbMemSwReloaded = false;
+      let _magbMemSwHadController = !!navigator.serviceWorker.controller;
+      let _magbMemSwUpdateShown = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (_magbMemSwReloaded) return;
-        _magbMemSwReloaded = true;
-        window.location.reload();
+        // Never force-reload mid-boot — only offer a non-intrusive pill if an update lands during an active session
+        if (!_magbMemSwHadController || _magbMemSwUpdateShown) return;
+        _magbMemSwUpdateShown = true;
+        try {
+          const id = 'magb-sw-update-pill';
+          if (document.getElementById(id)) return;
+          const btn = document.createElement('button');
+          btn.id = id;
+          btn.type = 'button';
+          btn.textContent = '↻ Update ready — tap to refresh';
+          btn.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9998;background:#0f172a;color:#bef264;border:1.5px solid #84cc16;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,0.45);cursor:pointer;white-space:nowrap;';
+          btn.addEventListener('click', () => window.location.reload());
+          document.body.appendChild(btn);
+        } catch (_e) {}
       });
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
     }
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}); }
 
 
     // === SILENT USAGE TELEMETRY (No UI — logs to Usage Log tab for weekly email digest) ===
@@ -4617,7 +4629,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.87 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.88 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4710,8 +4722,10 @@ function doPost(e) {
         try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) {}
         try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) {}
         try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
-        try { if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2(); } catch (_e) {}
-        try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) {}
+        try {
+          if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2();
+          else if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2();
+        } catch (_e) {}
         if (!silent) {
           mfbLog(`⚡ Loaded ${mappedEvents.length} events, ${taskSnap.size} tasks, ${projSnap ? projSnap.size : 0} projects & shared docs into app in ${ms} ms!`);
         }
@@ -4756,6 +4770,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.87"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.88"></script>
 </body>
 </html>
