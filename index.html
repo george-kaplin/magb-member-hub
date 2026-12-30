@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.91" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.94" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -973,7 +973,7 @@ body.synthwave-mode select option,
   var events = evVals.slice(1).filter(function(r){ return r[0] && r[1]; }).map(function(r){
     var addr = [r[eIdx('Street Address')], r[eIdx('City')], r[eIdx('State')]].filter(Boolean).join(', ');
     var venue = eIdx('Venue') >= 0 ? String(r[eIdx('Venue')] || '').trim() : '';
-    var loc = [venue, addr || String(r[eIdx('Location')] || '').trim()].filter(Boolean).join(' • ') || 'Location TBD';
+    var rawLoc = String(r[eIdx('Location')] || '').trim(); var secLoc = addr || rawLoc; var locParts = []; if (venue) locParts.push(venue); if (secLoc && secLoc.toLowerCase() !== venue.toLowerCase()) locParts.push(secLoc); var loc = locParts.join(' • ') || 'Location TBD';
     var addInfo = eIdx('Additional Information') >= 0 ? String(r[eIdx('Additional Information')] || '').trim() : '';
     var evGrp = eIdx('Event Group') >= 0 ? String(r[eIdx('Event Group')] || '').trim() : '';
     return { id: String(r[0]), title: String(r[1]), date: r[2] ? Utilities.formatDate(new Date(r[2]), 'America/New_York', 'yyyy-MM-dd') : '', status: String(r[3] || ''), location: loc, additionalInfo: addInfo, eventGroup: evGrp };
@@ -1411,7 +1411,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.91';
+    const APP_VERSION = 'v2.2.94';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1515,7 +1515,7 @@ function doPost(e) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
-    let rsvpsByEvent = loadJson(RSVP_KEY, APP_DATA.rsvps) || {};
+    let rsvpsByEvent = (function(raw) { const out = {}; if (raw && typeof raw === 'object') { Object.keys(raw).forEach((k) => { const v = raw[k]; out[k] = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).map((nm) => (v[nm] && typeof v[nm] === 'object' ? { name: String(v[nm].name || nm).trim(), status: String(v[nm].status || '').trim(), note: String(v[nm].note || '') } : { name: String(nm || '').trim(), status: String(v[nm] || '').trim(), note: '' })).filter((r) => r.name) : []); }); } return out; })(loadJson(RSVP_KEY, APP_DATA.rsvps) || {});
     let comments = loadJson(COMMENTS_KEY, APP_DATA.comments) || [];
     let projectsData = (loadJson(PROJECTS_KEY, PROJ_SEED.projects) || []).filter((p) => String(p['Task'] || '').trim().toLowerCase() !== 'task');
     let pollsData = loadJson(POLLS_KEY, []) || [];
@@ -1671,7 +1671,24 @@ function doPost(e) {
           } catch (e) {}
         }
         if (Array.isArray(payload.events) && payload.events.length) {
-          APP_DATA.events = payload.events.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+          const prevById = {};
+          const prevByTitle = {};
+          (APP_DATA.events || []).forEach((pe) => {
+            if (pe && pe.id) prevById[String(pe.id).trim()] = pe;
+            if (pe && pe.title) prevByTitle[String(pe.title).trim().toLowerCase()] = pe;
+          });
+          const mergedEvents = payload.events.map((ne) => {
+            const prev = (ne && ne.id && prevById[String(ne.id).trim()]) || (ne && ne.title && prevByTitle[String(ne.title).trim().toLowerCase()]) || null;
+            if (!prev) return ne;
+            return Object.assign({}, ne, {
+              venue: ne.venue || prev.venue || '',
+              city: ne.city || prev.city || '',
+              state: ne.state || prev.state || '',
+              address: ne.address || prev.address || '',
+              location: ne.location || prev.location || ''
+            });
+          });
+          APP_DATA.events = mergedEvents.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
           saveJson(EVENTS_KEY, APP_DATA.events);
         }
         if (Array.isArray(payload.members) && payload.members.length) {
@@ -1695,7 +1712,7 @@ function doPost(e) {
         }
         const fbMemLive = Boolean(window.__magbMemberLiveHydrated || window.__magbMemberFbHydrating);
         if (!fbMemLive && payload.rsvps && typeof payload.rsvps === 'object') {
-          rsvpsByEvent = payload.rsvps;
+          rsvpsByEvent = normalizeRsvpsMap(payload.rsvps);
           window.__magbMemberRsvpsLoaded = true;
           saveJson(RSVP_KEY, rsvpsByEvent);
         }
@@ -1736,7 +1753,7 @@ function doPost(e) {
         if (typeof startMemberUsageTracking === 'function') startMemberUsageTracking();
         if (notify) showToast('Synced latest events and RSVPs from Google Sheet!');
         render();
-        try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) {}
+        try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) { console.warn('renderMagbMemberSwitchboardV2 failed:', _e); }
       } catch (err) {
         if (timer) clearTimeout(timer);
         if (_retry < 1 && navigator.onLine) {
@@ -1801,7 +1818,7 @@ function doPost(e) {
       if (lbl) lbl.textContent = 'Saving...';
       try {
         if (typeof window.magbMemberFbDualWrite === 'function' && window.magbMemberFbIsLive && window.magbMemberFbIsLive()) {
-          try { window.magbMemberFbDualWrite(body); } catch (_e) {}
+          try { window.magbMemberFbDualWrite(body); } catch (_e) { console.warn('line_1821 failed:', _e); }
         }
         await fetch(syncUrl, {
           method: 'POST',
@@ -2084,6 +2101,54 @@ function doPost(e) {
       return list.some((x) => String(x).toLowerCase() === String(guestName || '').trim().toLowerCase());
     };
 
+    function normalizeRsvpEntries(raw) {
+      if (Array.isArray(raw)) {
+        return raw.filter((r) => r && typeof r === 'object' && String(r.name || '').trim()).map((r) => ({
+          name: String(r.name || '').trim(),
+          status: String(r.status || '').trim(),
+          note: String(r.note || '')
+        }));
+      }
+      if (raw && typeof raw === 'object') {
+        return Object.keys(raw).map((nm) => {
+          const v = raw[nm];
+          if (v && typeof v === 'object') {
+            return { name: String(v.name || nm).trim(), status: String(v.status || '').trim(), note: String(v.note || '') };
+          }
+          return { name: String(nm || '').trim(), status: String(v || '').trim(), note: '' };
+        }).filter((r) => r.name);
+      }
+      return [];
+    }
+    window.normalizeRsvpEntries = normalizeRsvpEntries;
+
+    function normalizeRsvpsMap(map) {
+      const out = {};
+      if (!map || typeof map !== 'object') return out;
+      Object.keys(map).forEach((k) => {
+        out[k] = normalizeRsvpEntries(map[k]);
+      });
+      return out;
+    }
+
+    function formatMemberEventLocation(evt) {
+      if (!evt || typeof evt !== 'object') return 'Location TBD';
+      const venue = String(evt.venue || evt['Venue'] || '').trim();
+      const city = String(evt.city || evt['City'] || '').trim();
+      const state = String(evt.state || evt['State'] || '').trim();
+      const addr = String(evt.address || evt['Street Address'] || '').trim();
+      const rawLoc = String(evt.location || evt['Location'] || '').trim();
+      const cityState = [city, state].filter(Boolean).join(', ');
+      const parts = [];
+      if (venue) parts.push(venue);
+      const secondary = cityState || rawLoc || addr;
+      if (secondary && secondary.toLowerCase() !== venue.toLowerCase() && !parts.some((p) => p.toLowerCase() === secondary.toLowerCase())) {
+        parts.push(secondary);
+      }
+      return parts.join(' • ') || 'Location TBD';
+    }
+    window.formatMemberEventLocation = formatMemberEventLocation;
+
     function upsertRsvp(eventTitle, rawName, status, opts) {
       const name = String(rawName || '').trim();
       const options = (opts && typeof opts === 'object') ? opts : {};
@@ -2097,7 +2162,7 @@ function doPost(e) {
         return;
       }
       if (!isGuestMode && name && typeof setRememberedMemberName === 'function') setRememberedMemberName(name);
-      if (!rsvpsByEvent[eventTitle]) rsvpsByEvent[eventTitle] = [];
+      rsvpsByEvent[eventTitle] = normalizeRsvpEntries(rsvpsByEvent[eventTitle]);
       const list = rsvpsByEvent[eventTitle];
       const existing = list.find((r) => r.name.toLowerCase() === name.toLowerCase());
       const isGuest = isGuestMode || !isRosterMember(name);
@@ -2214,10 +2279,10 @@ function doPost(e) {
       if (eventFilter === 'my-rsvps') {
         const mn = (myMemberName || '').trim().toLowerCase();
         if (mn) {
-          list = list.filter((e) => (rsvpsByEvent[e.title] || []).some((r) => String(r.name || '').trim().toLowerCase() === mn && r.status !== 'No'));
+          list = list.filter((e) => normalizeRsvpEntries(rsvpsByEvent[e.title]).some((r) => String(r.name || '').trim().toLowerCase() === mn && r.status !== 'No'));
         }
       } else if (eventFilter === 'needs-crew') {
-        list = list.filter((e) => (rsvpsByEvent[e.title] || []).filter((r) => r.status === 'Yes' || r.status === 'Tentative').length < 5);
+        list = list.filter((e) => normalizeRsvpEntries(rsvpsByEvent[e.title]).filter((r) => r.status === 'Yes' || r.status === 'Tentative').length < 5);
       }
       if (eventYear !== 'ALL') {
         list = list.filter((e) => !e.date || e.date.startsWith(eventYear));
@@ -2283,7 +2348,8 @@ function doPost(e) {
       }
 
       const buildMemberCard = (evt, targetParent) => {
-        const entries = rsvpsByEvent[evt.title] || [];
+        const entries = normalizeRsvpEntries(rsvpsByEvent[evt.title]);
+        const evLoc = formatMemberEventLocation(evt);
         const going = entries.filter((r) => r.status === 'Yes' || r.status === 'Tentative');
         
         const chipsHtml = entries.length
@@ -2332,10 +2398,10 @@ function doPost(e) {
                 ${statusBadge}
               </div>
             </div>
-            <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escapeHtml(formatDate(evt.date))} • ${escapeHtml(evt.location)}</p>
+            <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escapeHtml(formatDate(evt.date))} • ${escapeHtml(evLoc)}</p>
             <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
-              <a href="${buildCalUrl(evt.title, evt.date, evt.location)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-lime-400/10 border border-lime-400/30 font-semibold text-lime-300 hover:bg-lime-400/20 rounded">+ Cal</a>
-              <a href="${buildMapUrl(evt.location)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>
+              <a href="${buildCalUrl(evt.title, evt.date, evLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-lime-400/10 border border-lime-400/30 font-semibold text-lime-300 hover:bg-lime-400/20 rounded">+ Cal</a>
+              <a href="${buildMapUrl(evLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>
               <button type="button" data-action="event-photos" class="px-2 py-0.5 bg-amber-400/10 border border-amber-400/30 font-semibold text-amber-300 hover:bg-amber-400/20 rounded cursor-pointer">📸 Photos</button>
             </div>
           </div>
@@ -2450,10 +2516,10 @@ function doPost(e) {
             <div class="space-y-3" data-group-cards></div>
           `;
           const gc = box.querySelector('[data-group-cards]');
-          groupEvts.forEach((ge) => buildMemberCard(ge, gc));
+          groupEvts.forEach((ge) => { try { buildMemberCard(ge, gc); } catch (err) { console.warn('Event card render error:', ge && ge.title, err); } });
           container.appendChild(box);
         } else {
-          buildMemberCard(evt, container);
+          try { buildMemberCard(evt, container); } catch (err) { console.warn('Event card render error:', evt && evt.title, err); }
         }
       });
     }
@@ -2466,7 +2532,7 @@ function doPost(e) {
       }
       const list = document.getElementById('comments-list');
       list.innerHTML = comments.length
-        ? comments.map((c) => `
+        ? (Array.isArray(comments) ? comments : []).map((c) => `
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <p class="text-sm font-bold text-white">${escapeHtml(c.event)}</p>
@@ -3493,7 +3559,7 @@ function doPost(e) {
           setAuthBanner('', 'info');
           await syncFromSheet(false);
           try { if (typeof startMemberUsageTracking === 'function') startMemberUsageTracking(); } catch (_e) {}
-          try { if (typeof window.magbMemberLoadFromFirestore === 'function') window.magbMemberLoadFromFirestore({ silent: true }); } catch (_e) {}
+          try { if (typeof window.magbMemberLoadFromFirestore === 'function') window.magbMemberLoadFromFirestore({ silent: true }); } catch (_e) { console.warn('line_3562 failed:', _e); }
         } catch (err) {
           const msg = (err && err.name === 'AbortError')
             ? 'Server took too long to respond — please tap Verify & Unlock again.'
@@ -3561,8 +3627,8 @@ function doPost(e) {
         try {
           if (typeof window.magbMV2GoHome === 'function') window.magbMV2GoHome();
         } catch (e) {}
-        try { render(); } catch (e) {}
-        try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (e) {}
+        try { render(); } catch (e) { console.warn('render failed:', e); }
+        try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (e) { console.warn('renderMagbMemberSwitchboardV2 failed:', e); }
         showPasscodeGate('', 'You have been signed out.');
         try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) {}
       };
@@ -3689,7 +3755,7 @@ function doPost(e) {
               try { localStorage.setItem(MY_NAME_KEY, voter); } catch (e) {}
               const choice = btn.dataset.mcChoice;
               const d = parseMemberPollOptions(p);
-              const existingKey = Object.keys(d.votes).find((k) => k.toLowerCase() === voter.toLowerCase());
+              const existingKey = Object.keys(d.votes || {}).find((k) => k.toLowerCase() === voter.toLowerCase());
               if (existingKey && d.votes[existingKey] === choice) delete d.votes[existingKey];
               else {
                 if (existingKey && existingKey !== voter) delete d.votes[existingKey];
@@ -3718,7 +3784,7 @@ function doPost(e) {
               const d = parseMemberPollOptions(p);
               if (!d.choices.some((c) => c.toLowerCase() === customOption.toLowerCase())) d.choices.push(customOption);
               const exact = d.choices.find((c) => c.toLowerCase() === customOption.toLowerCase()) || customOption;
-              const existingKey = Object.keys(d.votes).find((k) => k.toLowerCase() === voter.toLowerCase());
+              const existingKey = Object.keys(d.votes || {}).find((k) => k.toLowerCase() === voter.toLowerCase());
               if (existingKey && existingKey !== voter) delete d.votes[existingKey];
               d.votes[voter] = exact;
               p['Options'] = JSON.stringify(d);
@@ -3930,11 +3996,11 @@ function doPost(e) {
       if (Array.isArray(window._memberAllTasksRaw)) {
         window._memberTasks = window.magbFilterTasksForMember(window._memberAllTasksRaw);
       }
-      try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
-      try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) {}
-      try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
-      try { if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert(); } catch (_e) {}
-      try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) {}
+      try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) { console.warn('renderMemberTasks failed:', _e); }
+      try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) { console.warn('renderMemberAnnouncements failed:', _e); }
+      try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) { console.warn('updateMemberAlertsUI failed:', _e); }
+      try { if (typeof syncMemberProtonTaskAlert === 'function') syncMemberProtonTaskAlert(); } catch (_e) { console.warn('syncMemberProtonTaskAlert failed:', _e); }
+      try { if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2(); } catch (_e) { console.warn('renderMagbMemberSwitchboardV2 failed:', _e); }
     };
 
     function getSignedInMemberIdentity() {
@@ -4024,8 +4090,8 @@ function doPost(e) {
       try {
         const snap = await window.magbDb.collection('alerts').get();
         alertsData = snap.docs.map((d) => d.data());
-        try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
-        try { renderMemberAnnouncements(); } catch (_e) {}
+        try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) { console.warn('updateMemberAlertsUI failed:', _e); }
+        try { renderMemberAnnouncements(); } catch (_e) { console.warn('renderMemberAnnouncements failed:', _e); }
       } catch (err) {
         console.warn('Alerts refresh error:', err);
         const wrap = document.getElementById('member-announcements-list');
@@ -4126,7 +4192,7 @@ function doPost(e) {
         if (Array.isArray(snap.alerts)) alertsData = snap.alerts;
         if (Array.isArray(snap.tasks)) window._memberTasks = snap.tasks;
         if (Array.isArray(snap.comments)) comments = snap.comments;
-        try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
+        try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) { console.warn('updateMemberAlertsUI failed:', _e); }
         hidePasscodeGate();
         render();
       }).catch(() => {});
@@ -4649,7 +4715,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.91 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.94 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4683,7 +4749,7 @@ function doPost(e) {
           APP_DATA.members = mappedMembers;
           APP_DATA.memberNames = mappedMembers.map((m) => m.name);
           try { if (typeof applyContactOverrides === 'function') applyContactOverrides(); } catch (_e) {}
-          try { if (typeof saveJson === 'function' && typeof MEMBERS_KEY !== 'undefined') saveJson(MEMBERS_KEY, APP_DATA.members); } catch (_e) {}
+          try { if (typeof saveJson === 'function' && typeof MEMBERS_KEY !== 'undefined') saveJson(MEMBERS_KEY, APP_DATA.members); } catch (_e) { console.warn('saveJson failed:', _e); }
         }
         if (taskSnap) {
           const allFbTasks = taskSnap.docs.map((d) => d.data());
@@ -4702,19 +4768,19 @@ function doPost(e) {
             return v === 'true' || v === 'yes' || raw === true;
           });
           docsData = shared;
-          try { if (typeof saveJson === 'function' && typeof DOCS_KEY !== 'undefined') saveJson(DOCS_KEY, docsData); } catch (_e) {}
+          try { if (typeof saveJson === 'function' && typeof DOCS_KEY !== 'undefined') saveJson(DOCS_KEY, docsData); } catch (_e) { console.warn('saveJson failed:', _e); }
         }
         if (projSnap && typeof projectsData !== 'undefined') {
           const loadedProjects = projSnap.docs
             .map((d) => d.data())
             .filter((p) => p && String(p['Task'] || '').trim() && String(p['Task'] || '').trim().toLowerCase() !== 'task');
           projectsData = loadedProjects;
-          try { if (typeof saveJson === 'function' && typeof PROJECTS_KEY !== 'undefined') saveJson(PROJECTS_KEY, projectsData); } catch (_e) {}
+          try { if (typeof saveJson === 'function' && typeof PROJECTS_KEY !== 'undefined') saveJson(PROJECTS_KEY, projectsData); } catch (_e) { console.warn('saveJson failed:', _e); }
         }
         if (alertSnap && typeof alertsData !== 'undefined') {
           alertsData = alertSnap.docs.map((d) => d.data());
-          try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) {}
-          try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) {}
+          try { if (typeof updateMemberAlertsUI === 'function') updateMemberAlertsUI(); } catch (_e) { console.warn('updateMemberAlertsUI failed:', _e); }
+          try { if (typeof renderMemberAnnouncements === 'function') renderMemberAnnouncements(); } catch (_e) { console.warn('renderMemberAnnouncements failed:', _e); }
         }
         const _au = window.magbAuth && window.magbAuth.currentUser;
         window.__magbPollDiag = Object.assign({}, window.__magbPollDiag || {}, {
@@ -4726,22 +4792,22 @@ function doPost(e) {
         if (pollSnap && typeof pollsData !== 'undefined') {
           const sharedPolls = pollSnap.docs.map((d) => d.data()).filter((p) => ['yes', 'true'].includes(String(p['Share with Members'] ?? '').trim().toLowerCase()));
           pollsData = sharedPolls;
-          try { if (typeof saveJson === 'function' && typeof POLLS_KEY !== 'undefined') saveJson(POLLS_KEY, pollsData); } catch (_e) {}
+          try { if (typeof saveJson === 'function' && typeof POLLS_KEY !== 'undefined') saveJson(POLLS_KEY, pollsData); } catch (_e) { console.warn('saveJson failed:', _e); }
         }
-        try { if (typeof renderPolls === 'function') renderPolls(); } catch (_e) {}
+        try { if (typeof renderPolls === 'function') renderPolls(); } catch (_e) { console.warn('renderPolls failed:', _e); }
         if (metaDoc && metaDoc.exists && typeof rsvpsByEvent !== 'undefined') {
           const m = metaDoc.data() || {};
-          if (m.rsvps && typeof m.rsvps === 'object') rsvpsByEvent = m.rsvps;
+          if (m.rsvps && typeof m.rsvps === 'object') rsvpsByEvent = normalizeRsvpsMap(m.rsvps);
         }
         window.__magbMemberRsvpsLoaded = true;
         window.__magbMemberLiveHydrated = true;
-        try { if (typeof render === 'function') render(); } catch (_e) {}
-        try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) {}
-        try { if (typeof syncMemberIdentityInputs === 'function') syncMemberIdentityInputs(); } catch (_e) {}
-        try { if (typeof renderRoster === 'function') renderRoster(); } catch (_e) {}
-        try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) {}
-        try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) {}
-        try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) {}
+        try { if (typeof render === 'function') render(); } catch (_e) { console.warn('render failed:', _e); }
+        try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) { console.warn('renderEvents failed:', _e); }
+        try { if (typeof syncMemberIdentityInputs === 'function') syncMemberIdentityInputs(); } catch (_e) { console.warn('syncMemberIdentityInputs failed:', _e); }
+        try { if (typeof renderRoster === 'function') renderRoster(); } catch (_e) { console.warn('renderRoster failed:', _e); }
+        try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) { console.warn('renderDocs failed:', _e); }
+        try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) { console.warn('renderProjects failed:', _e); }
+        try { if (typeof renderMemberTasks === 'function') renderMemberTasks(); } catch (_e) { console.warn('renderMemberTasks failed:', _e); }
         try {
           if (typeof window.magbMemberRenderV2 === 'function') window.magbMemberRenderV2();
           else if (typeof window.renderMagbMemberSwitchboardV2 === 'function') window.renderMagbMemberSwitchboardV2();
@@ -4790,6 +4856,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.91"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.94"></script>
 </body>
 </html>

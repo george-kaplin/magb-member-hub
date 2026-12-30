@@ -1202,9 +1202,24 @@
 
     const buildCard = (evt, cardIdx) => {
       const title = String(evt.title || 'Untitled Event').trim();
-      const isInterestCheck = /tentative/i.test(String(evt.status || '').trim()) && (evt.gaugeInterest === 'Yes' || evt['Gauge Interest'] === 'Yes' || evt.gaugeInterest === true);
+      const rawStatus = String(evt.status || evt['Status'] || '').trim();
+      const isTentative = /tentative/i.test(rawStatus);
+      const isInterestCheck = isTentative && (evt.gaugeInterest === 'Yes' || evt['Gauge Interest'] === 'Yes' || evt.gaugeInterest === true);
+      const statusBadge = isTentative
+        ? `<span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(245,158,11,0.16);color:#fcd34d;border:1px solid rgba(251,191,36,0.45);letter-spacing:.03em;white-space:nowrap;">TENTATIVE</span>`
+        : `<span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(132,204,22,0.16);color:#bef264;border:1px solid rgba(163,230,53,0.45);letter-spacing:.03em;white-space:nowrap;">BOOKED</span>`;
       const dt = typeof formatDate === 'function' ? formatDate(evt.date) : String(evt.date || 'Date TBD');
-      const loc = [evt.venue, evt.city].filter(Boolean).join(' • ') || String(evt.location || 'Location TBD');
+      const _evVenue = String(evt.venue || evt['Venue'] || '').trim();
+      const _evCity = String(evt.city || evt['City'] || '').trim();
+      const _evState = String(evt.state || evt['State'] || '').trim();
+      const _evAddr = String(evt.address || evt['Street Address'] || '').trim();
+      const _evRawLoc = String(evt.location || evt['Location'] || '').trim();
+      const _evCityState = [_evCity, _evState].filter(Boolean).join(', ');
+      const _locParts = [];
+      if (_evVenue) _locParts.push(_evVenue);
+      const _locSec = _evCityState || _evRawLoc || _evAddr;
+      if (_locSec && _locSec.toLowerCase() !== _evVenue.toLowerCase()) _locParts.push(_locSec);
+      const loc = _locParts.join(' • ') || 'Location TBD';
       const needed = parseInt(String(evt.crewNeeded || evt['Crew Needed'] || '').trim(), 10) || 0;
       const rawEntries = rsvpsMap[title] || [];
       const entries = Array.isArray(rawEntries) ? rawEntries : (rawEntries && typeof rawEntries === 'object' ? Object.keys(rawEntries).map((nm) => ({ name: nm, status: String(rawEntries[nm] || '') })) : []);
@@ -1259,10 +1274,11 @@
       return `
         <div style="${cardStyle}border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;flex-direction:column;gap:6px;">
-            ${(isInterestCheck || staffBadge) ? `<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
-              ${isInterestCheck ? `<span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(245,158,11,0.2);color:#fde68a;border:1px solid rgba(251,191,36,0.55);letter-spacing:.03em;">INTEREST CHECK</span>` : ''}
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;max-width:100%;">
+              ${statusBadge}
+              ${isInterestCheck ? `<span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(245,158,11,0.2);color:#fde68a;border:1px solid rgba(251,191,36,0.55);letter-spacing:.03em;white-space:nowrap;">INTEREST CHECK</span>` : ''}
               ${staffBadge}
-            </div>` : ''}
+            </div>
             <div style="width:100%;">
               <div style="font-size:15px;font-weight:900;color:#fff;line-height:1.25;">${esc(title)}</div>
               <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">${esc(dt)} • ${esc(loc)}</div>
@@ -1616,7 +1632,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbMV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Member Hub v2.2.91 • What's New</button>
+            <button type="button" onclick="window.magbMV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Member Hub v2.2.94 • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -2264,7 +2280,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.91</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.94</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -2388,7 +2404,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: 'v2.2.91',
+        version: 'v2.2.94',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),
