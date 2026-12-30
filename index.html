@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.90" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.91" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1411,7 +1411,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.90';
+    const APP_VERSION = 'v2.2.91';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4332,7 +4332,25 @@ function doPost(e) {
         const evName = String(t['Event Name'] || t.eventName || '').trim();
         const tTitle = String(t['Title'] || t.title || '').trim();
         const tDetails = String(t['Details'] || t.details || '').trim();
-        const replies = parseMemberTaskReplies(t['Replies JSON']);
+        const replies = (() => {
+          const seenR = new Set();
+          const outR = [];
+          const pushReps = (raw) => parseMemberTaskReplies(raw).forEach((r) => {
+            if (!r) return;
+            const au = String(r.author || r.by || 'User').trim();
+            const ts = String(r.timestamp || r.at || '').trim();
+            const tx = String(r.text || '').trim();
+            if (!tx) return;
+            const rk = `${au.toLowerCase()}|${ts}|${tx.toLowerCase()}`;
+            if (seenR.has(rk)) return;
+            seenR.add(rk);
+            outR.push({ author: au, role: r.role || 'exec', timestamp: ts, text: tx });
+          });
+          pushReps(t['Replies JSON']);
+          if (Array.isArray(t.groupReplies)) pushReps(JSON.stringify(t.groupReplies));
+          outR.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+          return outR;
+        })();
         return `
           <div class="bg-slate-900 border ${borderCls} p-4 space-y-2.5">
             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -4631,7 +4649,7 @@ function doPost(e) {
       };
     }
 
-    // === v2.2.90 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
+    // === v2.2.91 FIRESTORE-FIRST AUTO-LOADER (MEMBER HUB) ===
     window.magbMemberLoadFromFirestore = async function magbMemberLoadFromFirestore(opts = {}) {
       if (!window.magbDb) return false;
       const silent = !!opts.silent;
@@ -4772,6 +4790,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.90"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.91"></script>
 </body>
 </html>
