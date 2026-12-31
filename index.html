@@ -624,7 +624,7 @@ body.synthwave-mode select option,
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.98" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.99" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1124,7 +1124,7 @@ function doPost(e) {
       </div>
       <div id="member-modal-details" class="space-y-2.5 text-sm"></div>
       <div id="member-modal-edit-bar" class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
-        <span class="text-[11px] text-slate-400">Suggested edits require Executive Officer approval before going live.</span>
+        <span class="text-[11px] text-slate-400">Edits save directly to your profile and are logged in the Exec Activity Log.</span>
         <button id="btn-edit-member-contact" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 text-xs font-bold shrink-0">Suggest Contact Update</button>
       </div>
       <form id="member-contact-form" class="hidden space-y-2.5 pt-2 border-t border-slate-800">
@@ -1180,7 +1180,7 @@ function doPost(e) {
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button id="btn-cancel-member-contact" type="button" class="px-3 py-1.5 bg-slate-800 text-slate-300 border border-slate-700 text-xs font-semibold">Cancel</button>
-          <button type="submit" class="px-3.5 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Submit for Officer Approval</button>
+          <button type="submit" class="px-3.5 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Save Changes</button>
         </div>
       </form>
     </div>
@@ -2773,7 +2773,7 @@ function doPost(e) {
         memberName: m.name,
         phone, email, secondaryEmail, discord, yearJoined, street, city, state: stateVal, zip, patch, gear, specialty
       });
-      showToast(`Profile update for ${m.name} submitted for officer approval!`);
+      showToast(`Profile update for ${m.name} saved directly!`);
       document.getElementById('member-modal').classList.add('hidden');
     });
 
@@ -2852,7 +2852,7 @@ function doPost(e) {
             const proposed = Object.assign({}, p, { Volunteers: cur.concat([name]).join(', ') });
             postMemberAction({ action: 'upsertProject', rowIndex: p._row, project: proposed });
             inp.value = '';
-            showToast(`Thanks ${name}! Volunteer request for "${p['Task']}" submitted for officer approval!`);
+            showToast(`Thanks ${name}! Volunteer request for "${p['Task']}" saved directly!`);
           } else {
             showToast(`${name} is already volunteering on this project.`, true);
           }
@@ -2906,7 +2906,7 @@ function doPost(e) {
       postMemberAction({ action: 'upsertProject', rowIndex: null, project: newP });
       e.target.reset();
       document.getElementById('project-modal').classList.add('hidden');
-      showToast(`Project "${newP.Task}" submitted for officer approval!`);
+      showToast(`Project "${newP.Task}" saved directly!`);
     });
 
     function isRosterMember(name) {
@@ -4856,6 +4856,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.98"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.99"></script>
 </body>
 </html>
