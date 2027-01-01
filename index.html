@@ -15,7 +15,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     html { overflow-y: scroll; scrollbar-gutter: stable; }
     * { border-radius: 0 !important; }
@@ -623,8 +623,7 @@ body.synthwave-mode select option,
   <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.69) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.100" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.101" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1248,7 +1247,7 @@ function doPost(e) {
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Member App — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.100</strong> (Backend <code>Code_Member.gs v2.2.85</code>) • Quick Start checklists + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.101</strong> (Backend <code>Code_Member.gs v2.2.85</code>) • Quick Start checklists + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1411,7 +1410,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.100';
+    const APP_VERSION = 'v2.2.101';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -3919,7 +3918,7 @@ function doPost(e) {
             <span class="text-[11px] text-slate-500">${escapeHtml(String(a['Timestamp'] || '').slice(0, 16))}</span>
           </div>
           <h4 class="text-sm font-bold text-white">${escapeHtml(a['Title'] || 'Alert')}</h4>
-          <p class="text-xs text-slate-300 whitespace-pre-wrap">${escapeHtml(a['Message'] || '')}</p>
+          <p class="text-xs text-slate-300 whitespace-pre-wrap">${escapeHtml(String(a['Message'] || '').replace(/&amp;/g,'&').replace(/&#39;|&#x27;|&apos;/gi,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>'))}</p>
           <p class="text-[11px] text-slate-400 pt-1">Posted by ${escapeHtml(a['Posted By'] || 'Exec Board')}${a['Expires'] ? ' • Expires ' + escapeHtml(a['Expires']) : ''}</p>
         `;
         wrap.appendChild(card);
@@ -4727,16 +4726,17 @@ function doPost(e) {
           try { await window.magbAuth.signInAnonymously(); } catch (ae) { console.warn('Member anon auth retry failed:', ae); }
         }
         const t0 = performance.now();
-        const [evSnap, memSnap, taskSnap, docSnap, projSnap, alertSnap, pollSnap, metaDoc] = await Promise.all([
+        // v2.2.101: Eager core cols paint Home/Events/Tasks/Polls immediately; docs & projects load right after first paint
+        const [evSnap, memSnap, taskSnap, alertSnap, pollSnap, metaDoc] = await Promise.all([
           window.magbDb.collection('events').get().catch((err) => { console.warn('Member events load failed:', err); return null; }),
           window.magbDb.collection('members').get().catch((err) => { console.warn('Member roster load failed:', err); return null; }),
           window.magbDb.collection('tasks').get().catch((err) => { console.warn('Member tasks load failed:', err); return null; }),
-          window.magbDb.collection('docs').get().catch((err) => { console.warn('Member docs load failed:', err); return null; }),
-          window.magbDb.collection('projects').get().catch((err) => { console.warn('Member projects load failed:', err); return null; }),
           window.magbDb.collection('alerts').get().catch((err) => { console.warn('Member alerts load failed:', err); return null; }),
           window.magbDb.collection('polls').get().catch((err) => { console.warn('Member polls load failed:', err); window.__magbPollDiag = Object.assign({}, window.__magbPollDiag || {}, { fsErr: (err && (err.code || err.message)) || String(err) }); return null; }),
           window.magbDb.collection('meta').doc('appConfig').get().catch((err) => { console.warn('Member meta load failed:', err); return null; })
         ]);
+        const docSnap = null;
+        const projSnap = null;
         const ms = Math.round(performance.now() - t0);
         const mappedEvents = evSnap ? evSnap.docs.map((d) => mapFbEventToMemberEvent(d.data())).filter(Boolean) : [];
         mappedEvents.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
@@ -4803,6 +4803,32 @@ function doPost(e) {
         window.__magbMemberLiveHydrated = true;
         try { if (typeof render === 'function') render(); } catch (_e) { console.warn('render failed:', _e); }
         try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) { console.warn('renderEvents failed:', _e); }
+        // v2.2.101: Background hydrate docs & projects immediately after first paint
+        setTimeout(async () => {
+          try {
+            const [dSnap, pSnap] = await Promise.all([
+              window.magbDb.collection('docs').get().catch((err) => { console.warn('Member docs load failed:', err); return null; }),
+              window.magbDb.collection('projects').get().catch((err) => { console.warn('Member projects load failed:', err); return null; })
+            ]);
+            if (dSnap && typeof docsData !== 'undefined') {
+              const allFbDocs = dSnap.docs.map((d) => d.data()).sort((a, b) => String((b && b._updatedAt) || '').localeCompare(String((a && a._updatedAt) || '')));
+              docsData = dedupeMemberDocs(allFbDocs).filter((d) => {
+                const raw = d['Share with Members'] ?? d.shareWithMembers ?? '';
+                const v = String(raw).trim().toLowerCase();
+                return v === 'true' || v === 'yes' || raw === true;
+              });
+              try { if (typeof saveJson === 'function' && typeof DOCS_KEY !== 'undefined') saveJson(DOCS_KEY, docsData); } catch (_e) {}
+              try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) {}
+            }
+            if (pSnap && typeof projectsData !== 'undefined') {
+              projectsData = pSnap.docs.map((d) => d.data()).filter((p) => p && String(p['Task'] || '').trim() && String(p['Task'] || '').trim().toLowerCase() !== 'task');
+              try { if (typeof saveJson === 'function' && typeof PROJECTS_KEY !== 'undefined') saveJson(PROJECTS_KEY, projectsData); } catch (_e) {}
+              try { if (typeof renderProjects === 'function') renderProjects(); } catch (_e) {}
+            }
+          } catch (bgErr) {
+            console.warn('Member secondary load error:', bgErr);
+          }
+        }, 0);
         try { if (typeof syncMemberIdentityInputs === 'function') syncMemberIdentityInputs(); } catch (_e) { console.warn('syncMemberIdentityInputs failed:', _e); }
         try { if (typeof renderRoster === 'function') renderRoster(); } catch (_e) { console.warn('renderRoster failed:', _e); }
         try { if (typeof renderDocs === 'function') renderDocs(); } catch (_e) { console.warn('renderDocs failed:', _e); }
@@ -4856,6 +4882,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.100"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.101"></script>
 </body>
 </html>

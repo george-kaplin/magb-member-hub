@@ -527,8 +527,8 @@
       content: '';
       position: fixed;
       inset: 0;
-      z-index: 9999;
-      pointer-events: none;
+      z-index: 45;
+      pointer-events: none;      /* scanlines stay under modals (z-50+) & lifted photos */
       background:
         repeating-linear-gradient(
           0deg,
@@ -539,6 +539,20 @@
         ),
         radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.27) 100%);
     }
+
+    /* v2.2.149 / v2.2.101: Keep uploaded photos, galleries, lightboxes & receipt previews crisp above CRT scanlines */
+    body.crt-on [data-action="view-photo"],
+    body.crt-on .v2-photo-shimmer img,
+    body.crt-on #photo-lightbox,
+    body.crt-on #event-photos-modal,
+    body.crt-on #receipt-preview,
+    body.crt-on .photo-preview,
+    body.crt-on .v2-photo-grid img,
+    body.crt-on .v2-photo-event-card img {
+      position: relative;
+      z-index: 46;
+    }
+
 
     /* Skin Trim Ribbon directly below Hero Banner */
     .skin-trim-bar {
