@@ -623,7 +623,7 @@ body.synthwave-mode select option,
   <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.69) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.105" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.106" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1253,7 +1253,7 @@ function doPost(e) {
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Member App — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.105</strong> (Backend <code>Code_Member.gs v2.2.85</code>) • Quick Start checklists + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.106</strong> (Backend <code>Code_Member.gs v2.2.85</code>) • Quick Start checklists + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1427,7 +1427,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.105';
+    const APP_VERSION = 'v2.2.106';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -4949,7 +4949,7 @@ function doPost(e) {
           try { await window.magbAuth.signInAnonymously(); } catch (ae) { console.warn('Member anon auth retry failed:', ae); }
         }
         const t0 = performance.now();
-        // v2.2.105: Eager core cols paint Home/Events/Tasks/Polls immediately; docs & projects load right after first paint
+        // v2.2.106: Eager core cols paint Home/Events/Tasks/Polls immediately; docs & projects load right after first paint
         const [evSnap, memSnap, taskSnap, alertSnap, pollSnap, metaDoc] = await Promise.all([
           window.magbDb.collection('events').get().catch((err) => { console.warn('Member events load failed:', err); return null; }),
           window.magbDb.collection('members').get().catch((err) => { console.warn('Member roster load failed:', err); return null; }),
@@ -5026,7 +5026,7 @@ function doPost(e) {
         window.__magbMemberLiveHydrated = true;
         try { if (typeof render === 'function') render(); } catch (_e) { console.warn('render failed:', _e); }
         try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) { console.warn('renderEvents failed:', _e); }
-        // v2.2.105: Background hydrate docs & projects immediately after first paint
+        // v2.2.106: Background hydrate docs & projects immediately after first paint
         setTimeout(async () => {
           try {
             const [dSnap, pSnap] = await Promise.all([
@@ -5105,6 +5105,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.105"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.106"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-// MAGB Offline Service Worker (magb-member-v2.2.105)
-const CACHE_NAME = 'magb-member-v2.2.105';
+// MAGB Offline Service Worker (magb-member-v2.2.106)
+const CACHE_NAME = 'magb-member-v2.2.106';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles-v2.css?v=2.2.105',
-  './js/switchboard-v2-member.js?v=2.2.105',
+  './styles-v2.css?v=2.2.106',
+  './js/switchboard-v2-member.js?v=2.2.106',
   './manifest.webmanifest'
 ];
 self.addEventListener('install', (event) => {
