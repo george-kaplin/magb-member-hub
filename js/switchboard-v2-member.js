@@ -18,11 +18,11 @@
   };
 
   const ECTO_SPRITES = {
-    gb1984:    './icons/ecto_1984_clean.png?v=2.2.102',
-    synthwave: './icons/ecto_synth_countach.png?v=2.2.102',
-    rgb:       './icons/ecto_rgb.png?v=2.2.102',
-    atc:       './icons/ecto_2016.png?v=2.2.102',
-    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.102'
+    gb1984:    './icons/ecto_1984_clean.png?v=2.2.103',
+    synthwave: './icons/ecto_synth_countach.png?v=2.2.103',
+    rgb:       './icons/ecto_rgb.png?v=2.2.103',
+    atc:       './icons/ecto_2016.png?v=2.2.103',
+    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.103'
   };
 
   const SKINS = [
@@ -465,6 +465,7 @@
     } catch (_e) {}
     if (!meLow && !meEmail && !meId) return 0;
     return events.filter(ev => {
+      if (isHiddenExecMeeting(ev)) return false;
       if (!isMemberEventActionableForBadge(ev)) return false;
       const d = String(ev['End Date'] || ev['Start Date'] || ev.date || '').trim().slice(0, 10);
       if (d && d < todayIso) return false;
@@ -485,6 +486,14 @@
       }
       return !hasResp;
     }).length;
+  }
+
+  function isHiddenExecMeeting(ev) {
+    if (!ev || typeof ev !== 'object') return false;
+    const t = String(ev['Event Type'] || ev.type || '').trim();
+    if (!/^meeting$/i.test(t)) return false;
+    const aud = String(ev['Meeting Audience'] || ev.meetingAudience || '').trim();
+    return !/^all\s+members$/i.test(aud);
   }
 
   function getLiveCounts() {
@@ -1191,7 +1200,7 @@
       const t = Date.parse(str);
       return isNaN(t) ? '9999-12-31' : new Date(t).toISOString().slice(0, 10);
     };
-    const activeEvs = evs.filter((e) => String(e.status || '').toLowerCase() !== 'cancelled')
+    const activeEvs = evs.filter((e) => !isHiddenExecMeeting(e) && String(e.status || '').toLowerCase() !== 'cancelled')
       .slice()
       .sort((a, b) => parseIso(a.date).localeCompare(parseIso(b.date)));
     const upcoming = activeEvs.filter((e) => {
@@ -1543,9 +1552,51 @@
       let dispatchFeed = [];
       try { dispatchFeed = buildMemberDispatchFeed(); } catch (e) { console.warn('Member dispatch feed err:', e); }
       const dispatchExpanded = localStorage.getItem(MEM_DISPATCH_EXPANDED_KEY) === '1';
-      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, userLabel, v2.tileOrder, v2.hiddenTiles, tiles.map(x => x.id), alertHeadline, counts, dispatchExpanded, dispatchFeed.map(x => [x.key, x.badge, x.title, x.ts])]);
+      const _pmSig = (getMemberLiveState().events || []).filter(e => e && !isHiddenExecMeeting(e) && /^meeting$/i.test(String(e.type || e['Event Type'] || ''))).map(m => [m.id || m.title, m.rawStartDate || m.date, m.rescheduled, m.meetLink]);
+      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, userLabel, v2.tileOrder, v2.hiddenTiles, tiles.map(x => x.id), alertHeadline, counts, dispatchExpanded, dispatchFeed.map(x => [x.key, x.badge, x.title, x.ts]), _pmSig]);
       if (v2._lastHomeSig === homeSig && mount.querySelector('.bank-grid')) return;
       v2._lastHomeSig = homeSig;
+
+      const upcomingMeetingsPinned = (() => {
+        const st = getMemberLiveState();
+        const evs = Array.isArray(st.events) ? st.events : [];
+        const nowMs = Date.now();
+        return evs.filter((e) => {
+          if (!e || isHiddenExecMeeting(e)) return false;
+          const t = String(e.type || e['Event Type'] || '').trim();
+          const aud = String(e.meetingAudience || e['Meeting Audience'] || '').trim();
+          if (!/^meeting$/i.test(t) || !/^all\s+members$/i.test(aud)) return false;
+          if (/cancel/i.test(String(e.status || e['Status'] || ''))) return false;
+          const raw = String(e.rawStartDate || e['Start Date'] || e.date || '').trim();
+          if (!raw) return false;
+          const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(raw) ? raw.replace(' ', 'T') : raw;
+          const startMs = /^\d{4}-\d{2}-\d{2}$/.test(norm) ? Date.parse(norm + 'T23:59:59') : Date.parse(norm);
+          return !isNaN(startMs) && startMs > nowMs;
+        }).sort((a, b) => {
+          const sa = String(a.rawStartDate || a['Start Date'] || a.date || '');
+          const sb = String(b.rawStartDate || b['Start Date'] || b.date || '');
+          return Date.parse(sa.replace(' ', 'T')) - Date.parse(sb.replace(' ', 'T'));
+        });
+      })();
+      const pinnedMeetingsHtml = upcomingMeetingsPinned.map((m) => {
+        const escM = (x) => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        const mTitle = escM(m.title || m['Event Name'] || 'Meeting');
+        const mDate = escM(m.rawStartDate || m['Start Date'] || m.date || '');
+        const mLink = String(m.meetLink || m['Meet Link'] || '').trim();
+        const isResched = /^(true|yes|1)$/i.test(String(m.rescheduled || m['Rescheduled'] || '').trim());
+        return `<div class="dispatch-pinned-meeting" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(56,189,248,0.65);background:rgba(12,74,110,0.32);border-radius:8px;margin-bottom:8px;">
+          <div style="min-width:0;flex:1;">
+            <span style="display:inline-block;padding:1px 6px;font-size:9px;font-weight:900;letter-spacing:.04em;border-radius:4px;margin-right:6px;background:rgba(56,189,248,0.28);color:#e0f2fe;">ALL MEMBERS</span>
+            ${isResched ? `<span style="display:inline-block;padding:1px 6px;font-size:9px;font-weight:900;letter-spacing:.04em;border-radius:4px;margin-right:6px;background:rgba(245,158,11,0.28);color:#fde68a;">RESCHEDULED</span>` : ''}
+            <strong style="font-size:12.5px;color:#f8fafc;">📅 ${mTitle}</strong>
+            <span style="font-size:11px;color:#cbd5e1;margin-left:6px;">${mDate}</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+            ${mLink ? `<a href="${escM(mLink)}" target="_blank" rel="noopener noreferrer" style="padding:4px 9px;font-size:11px;font-weight:900;background:#a3e635;color:#05060a;border-radius:5px;text-decoration:none;">Join Meet</a>` : ''}
+            <button type="button" onclick="window.magbMV2OpenTile('events', 0); setTimeout(function(){ window.setMemberEventTypeSubTab && window.setMemberEventTypeSubTab('meetings'); }, 80);" style="padding:4px 9px;font-size:11px;font-weight:800;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(148,163,184,.45);border-radius:5px;cursor:pointer;">RSVP</button>
+          </div>
+        </div>`;
+      }).join('');
 
       mount.innerHTML = `
         ${renderPreviewBannerHtml()}
@@ -1555,6 +1606,7 @@
             <span class="role-badge">EDIT MODE — Tap ◀ ▶ to reorder, − to hide</span>
             <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;" onclick="window.magbMV2StopJiggle()">✓ Done</button>
           </div>` : ''}
+        ${pinnedMeetingsHtml}
         <div class="dispatch-banner" style="flex-direction:column;align-items:stretch;gap:8px;cursor:default;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <button type="button" onclick="window.magbMV2ToggleDispatch()" style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;font-size:12.5px;">
@@ -1616,7 +1668,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbMV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Member Hub ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.102')} • What's New</button>
+            <button type="button" onclick="window.magbMV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Member Hub ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.103')} • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbMV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>`;
@@ -2264,7 +2316,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.102')}</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.103')}</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -2388,7 +2440,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Member Hub',
-        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.102'),
+        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.103'),
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: getMemberUserLabel(),

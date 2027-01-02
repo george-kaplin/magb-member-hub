@@ -623,7 +623,7 @@ body.synthwave-mode select option,
   <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.69) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.102" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.103" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -743,6 +743,12 @@ body.synthwave-mode select option,
 
     <!-- TAB 1: EVENTS & RSVP -->
     <main id="panel-events" class="mt-4 space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800">
+          <button id="mem-evt-type-public" type="button" onclick="window.setMemberEventTypeSubTab && window.setMemberEventTypeSubTab('public')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-lime-400 text-slate-950 whitespace-nowrap">Public Events</button>
+          <button id="mem-evt-type-meetings" type="button" onclick="window.setMemberEventTypeSubTab && window.setMemberEventTypeSubTab('meetings')" class="px-3 py-1.5 text-xs font-bold rounded-md text-slate-300 hover:text-sky-300 whitespace-nowrap">Meetings</button>
+        </div>
+      </div>
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-1 border border-slate-800 max-w-full">
@@ -1247,7 +1253,7 @@ function doPost(e) {
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Member App — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.102</strong> (Backend <code>Code_Member.gs v2.2.85</code>) • Quick Start checklists + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.103</strong> (Backend <code>Code_Member.gs v2.2.85</code>) • Quick Start checklists + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1292,6 +1298,17 @@ function doPost(e) {
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-white cursor-pointer">7. Ask Janine, Settings &amp; Updates</summary>
           <p class="mt-2 text-[11px] text-slate-300">Use <strong>Ask Janine</strong> for quick questions. Open <strong>Settings</strong> to pick any of the <strong>5 skins</strong>, switch Fast Database, or Sign Out / Lock App. When a new version drops, tap the <strong>↻ Update ready — tap to refresh</strong> pill.</p>
+        </details>
+
+        <details class="bg-slate-950 border border-sky-500/40 rounded-xl p-3">
+          <summary class="font-bold text-sky-300 cursor-pointer">8. All Members Meetings &amp; Suggesting a New Time</summary>
+          <ol class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-decimal pl-4">
+            <li>Open <strong>Events</strong> → tap the <strong>Meetings</strong> toggle at the top to view upcoming <strong>All Members</strong> meetings. (Executive-only meetings are private and never shown here.)</li>
+            <li>On any meeting card, tap <strong>Save</strong> (or <strong>Yes / Maybe / Out</strong>) to RSVP, tap <strong>Join Meet</strong> to open Google Meet directly, or open <strong>Agenda</strong> / <strong>Meeting Notes</strong> when posted.</li>
+            <li>Need a different day or time? Expand <strong>Suggest New Time</strong> right alongside RSVP on the meeting card, enter your <strong>Suggested Date</strong>, <strong>Suggested Time</strong>, and an optional <strong>Note</strong> (e.g., <em>"stuck at work until 8"</em>), then tap <strong>Submit Suggestion</strong>. Existing suggestions are listed there so you can see if a time was already proposed.</li>
+            <li>If the Exec team accepts a new time, the meeting updates in place with a <strong>RESCHEDULED</strong> badge and keeps the same Meet link.</li>
+            <li><strong>Pinned Dispatch Reminder:</strong> Any upcoming <strong>All Members</strong> meeting stays pinned at the top of the Home screen above Firehouse Dispatch until the meeting starts (it cannot be dismissed early, and clears automatically once the start time passes).</li>
+          </ol>
         </details>
 
         <p class="text-[11px] font-bold uppercase tracking-wider text-sky-300 pt-2">Part 2 — App Map by Tile</p>
@@ -1410,7 +1427,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.102';
+    const APP_VERSION = 'v2.2.103';
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -2265,6 +2282,106 @@ function doPost(e) {
         `<option value="ALL" ${eventYear === 'ALL' ? 'selected' : ''}>All Years</option>`;
     }
 
+    let memberEventTypeSubTab = 'public';
+    function isMemberMeetingEvent(evt) {
+      if (!evt || typeof evt !== 'object') return false;
+      const t = String(evt.type || evt['Event Type'] || '').trim();
+      return /^meeting$/i.test(t);
+    }
+    function isMemberVisibleMeeting(evt) {
+      if (!isMemberMeetingEvent(evt)) return false;
+      const aud = String(evt.meetingAudience || evt['Meeting Audience'] || '').trim();
+      return /^all\s+members$/i.test(aud);
+    }
+    function isMemberExecOnlyHidden(evt) {
+      return isMemberMeetingEvent(evt) && !isMemberVisibleMeeting(evt);
+    }
+    function parseMemberSuggestedTimes(val) {
+      if (Array.isArray(val)) return val.filter((x) => x && typeof x === 'object');
+      const s = String(val || '').trim();
+      if (!s) return [];
+      try {
+        const parsed = JSON.parse(s);
+        return Array.isArray(parsed) ? parsed.filter((x) => x && typeof x === 'object') : [];
+      } catch (_e) {
+        return [];
+      }
+    }
+    function formatMemberMeetingWhen(evt) {
+      const raw = String(evt.rawStartDate || evt['Start Date'] || evt.date || '').trim();
+      if (!raw) return 'Date TBD';
+      const m = raw.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+      if (m) {
+        const dPart = formatDate(m[1]);
+        const parts = m[2].split(':');
+        let hr = parseInt(parts[0], 10);
+        const min = parts[1];
+        const ampm = hr >= 12 ? 'PM' : 'AM';
+        hr = hr % 12 || 12;
+        return `${dPart} at ${hr}:${min} ${ampm}`;
+      }
+      return formatDate(evt.date || raw);
+    }
+    window.setMemberEventTypeSubTab = function (tab) {
+      memberEventTypeSubTab = (tab === 'meetings') ? 'meetings' : 'public';
+      const bPub = document.getElementById('mem-evt-type-public');
+      const bMtg = document.getElementById('mem-evt-type-meetings');
+      if (bPub) {
+        bPub.className = memberEventTypeSubTab === 'public'
+          ? 'px-3 py-1.5 text-xs font-bold rounded-md bg-lime-400 text-slate-950 whitespace-nowrap'
+          : 'px-3 py-1.5 text-xs font-bold rounded-md text-slate-300 hover:text-white whitespace-nowrap';
+      }
+      if (bMtg) {
+        bMtg.className = memberEventTypeSubTab === 'meetings'
+          ? 'px-3 py-1.5 text-xs font-bold rounded-md bg-sky-400 text-slate-950 whitespace-nowrap'
+          : 'px-3 py-1.5 text-xs font-bold rounded-md text-slate-300 hover:text-sky-300 whitespace-nowrap';
+      }
+      renderEvents();
+    };
+    window.magbMemberSubmitSuggestedTime = async function (evtObj, sDate, sTime, sNote) {
+      const me = (typeof getLockedMemberRsvpName === 'function' ? getLockedMemberRsvpName() : '') || String(myMemberName || '').trim();
+      if (!me) { showToast('Please sign in with your MAGB account to suggest a time.', true); return false; }
+      const d = String(sDate || '').trim();
+      const t = String(sTime || '').trim();
+      if (!d || !t) { showToast('Please pick both a suggested date and time.', true); return false; }
+      const note = String(sNote || '').trim();
+      const list = parseMemberSuggestedTimes(evtObj.suggestedTimes);
+      const entry = { member: me, date: d, time: t, note, submittedAt: new Date().toISOString() };
+      const next = list.concat([entry]);
+      const nextJson = JSON.stringify(next);
+      evtObj.suggestedTimes = next;
+      evtObj['Suggested Times'] = nextJson;
+      try {
+        if (window.magbDb) {
+          let docId = String(evtObj.docId || evt._docId || '').trim();
+          if (!docId && evtObj.id) {
+            const q = await window.magbDb.collection('events').where('Event ID', '==', String(evtObj.id)).limit(1).get();
+            if (q && !q.empty) docId = q.docs[0].id;
+          }
+          if (!docId && evtObj.title) {
+            const q = await window.magbDb.collection('events').where('Event Name', '==', String(evtObj.title)).limit(1).get();
+            if (q && !q.empty) docId = q.docs[0].id;
+          }
+          if (!docId) {
+            showToast('Could not locate meeting record in database.', true);
+            return false;
+          }
+          await window.magbDb.collection('events').doc(docId).set({
+            'Suggested Times': nextJson,
+            _updatedAt: new Date().toISOString()
+          }, { merge: true });
+          evtObj.docId = docId;
+        }
+        showToast('Suggested time sent to Exec team!');
+        renderEvents();
+        return true;
+      } catch (err) {
+        console.warn('Suggest time save failed:', err);
+        showToast('Could not save suggestion — please try again.', true);
+        return false;
+      }
+    };
+
     function renderEvents() {
       const _mnBox = document.getElementById('my-member-name');
       const _lockedEv = typeof getLockedMemberRsvpName === 'function' ? getLockedMemberRsvpName() : '';
@@ -2272,9 +2389,14 @@ function doPost(e) {
         _mnBox.value = _lockedEv;
         _mnBox.readOnly = true;
       }
+      // Fail-closed privacy: never show Exec Only (or non-All-Members) meetings
+      const baseVisible = APP_DATA.events.filter((e) => !isMemberExecOnlyHidden(e));
+      const typeScoped = memberEventTypeSubTab === 'meetings'
+        ? baseVisible.filter((e) => isMemberVisibleMeeting(e))
+        : baseVisible.filter((e) => !isMemberMeetingEvent(e));
       let list = (eventFilter === 'upcoming' || eventFilter === 'my-rsvps' || eventFilter === 'needs-crew')
-        ? APP_DATA.events.filter((e) => { const ed = normIsoDate(e.endDate || e.date); return !ed || ed >= TODAY_ISO; })
-        : APP_DATA.events;
+        ? typeScoped.filter((e) => { const ed = normIsoDate(e.endDate || e.date); return !ed || ed >= TODAY_ISO; })
+        : typeScoped;
       if (eventFilter === 'my-rsvps') {
         const mn = (myMemberName || '').trim().toLowerCase();
         if (mn) {
@@ -2307,7 +2429,8 @@ function doPost(e) {
         if (evSort === 'date-desc') return (normIsoDate(b.date) || '0000-00-00').localeCompare(normIsoDate(a.date) || '0000-00-00') || na.localeCompare(nb);
         return da.localeCompare(db) || na.localeCompare(nb);
       });
-      document.getElementById('events-count-label').textContent = `${list.length} event${list.length === 1 ? '' : 's'}`;
+      const _evNoun = memberEventTypeSubTab === 'meetings' ? 'meeting' : 'event';
+      document.getElementById('events-count-label').textContent = `${list.length} ${_evNoun}${list.length === 1 ? '' : 's'}`;
       const container = document.getElementById('events-list');
       container.innerHTML = '';
 
@@ -2379,33 +2502,65 @@ function doPost(e) {
               : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tentative</span>')
           : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30">Booked</span>';
 
+        const isMtg = isMemberVisibleMeeting(evt);
+        const isResched = /^(true|yes|1)$/i.test(String(evt.rescheduled || evt['Rescheduled'] || '').trim());
+        const mLink = String(evt.meetLink || evt['Meet Link'] || '').trim();
+        const mAgenda = String(evt.agendaUrl || evt['Agenda URL'] || '').trim();
+        const mNotes = String(evt.meetingNotes || evt['Meeting Notes'] || '').trim();
+        const mSuggestions = isMtg ? parseMemberSuggestedTimes(evt.suggestedTimes || evt['Suggested Times']) : [];
+        const mSuggestHtml = isMtg ? `
+          <details class="bg-slate-950/75 border border-sky-500/40 rounded-lg px-2.5 py-1.5" data-suggest-details>
+            <summary class="text-[11px] font-semibold text-sky-300 cursor-pointer select-none">🕒 Suggest New Time${mSuggestions.length ? ` (${mSuggestions.length})` : ''} ▾</summary>
+            <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-2">
+              ${mSuggestions.length ? `<div class="space-y-1">${mSuggestions.map((sg) => `<div class="text-[11px] text-slate-200 bg-slate-900 border border-slate-800 rounded px-2 py-1"><strong class="text-sky-300">${escapeHtml(sg.date || '')} ${escapeHtml(sg.time || '')}</strong> • ${escapeHtml(sg.member || 'Member')}${sg.note ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(sg.note)}</div>` : ''}</div>`).join('')}</div>` : '<p class="text-[10px] text-slate-500">No time changes suggested yet.</p>'}
+              <form data-suggest-time-form class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <input type="date" name="suggestDate" required aria-label="Suggested Date" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white" />
+                <input type="time" name="suggestTime" required aria-label="Suggested Time" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white" />
+                <input type="text" name="suggestNote" placeholder="Optional note (e.g., stuck at work until 8)" aria-label="Note" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white placeholder-slate-500" />
+                <button type="submit" class="sm:col-span-2 px-2.5 py-1.5 rounded bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-[11px] cursor-pointer">Submit Suggestion</button>
+              </form>
+            </div>
+          </details>` : '';
+
         const card = document.createElement('article');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-sm';
+        card.className = isMtg
+          ? 'bg-slate-900 border border-sky-500/60 rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-sm'
+          : 'bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-sm';
         card.innerHTML = `
           <div class="min-w-0">
             <div class="flex flex-wrap items-start justify-between gap-1.5">
-              <h3 class="text-[15px] font-bold text-white leading-snug break-words">${escapeHtml(evt.title)}</h3>
+              <h3 class="text-[15px] font-bold text-white leading-snug break-words">${isMtg ? '📅 ' : ''}${escapeHtml(evt.title)}</h3>
               <div class="flex flex-wrap items-center gap-1 shrink-0">
-                ${(() => {
+                ${isMtg ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide bg-sky-500/20 text-sky-200 border border-sky-400/50">ALL MEMBERS</span>' : ''}
+                ${(isMtg && isResched) ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/50">RESCHEDULED</span>' : ''}
+                ${(!isMtg) ? (() => {
                   const needed = parseInt(String(evt.crewNeeded || evt['Crew Needed'] || '').trim(), 10) || 0;
                   if (needed <= 0) return '';
                   const yesCnt = entries.filter((r) => r.status === 'Yes').length;
                   return yesCnt >= needed
                     ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">✓ ${yesCnt}/${needed}</span>`
                     : `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Crew ${yesCnt}/${needed}</span>`;
-                })()}
-                ${statusBadge}
+                })() : ''}
+                ${isMtg ? '' : statusBadge}
               </div>
             </div>
-            <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escapeHtml(formatDate(evt.date))} • ${escapeHtml(evLoc)}</p>
+            <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escapeHtml(isMtg ? formatMemberMeetingWhen(evt) : formatDate(evt.date))}${isMtg ? (evt.location ? ` • ${escapeHtml(evt.location)}` : '') : ` • ${escapeHtml(evLoc)}`}</p>
             <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
+              ${(isMtg && mLink) ? `<a href="${escapeHtml(mLink)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 bg-lime-400 hover:bg-lime-300 font-extrabold text-slate-950 rounded">Join Meet</a>` : ''}
+              ${(isMtg && mAgenda) ? `<a href="${escapeHtml(mAgenda)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/15 border border-sky-400/40 font-semibold text-sky-200 hover:bg-sky-400/25 rounded">📄 Agenda</a>` : ''}
               <a href="${buildCalUrl(evt.title, evt.date, evLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-lime-400/10 border border-lime-400/30 font-semibold text-lime-300 hover:bg-lime-400/20 rounded">+ Cal</a>
-              <a href="${buildMapUrl(evLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>
-              <button type="button" data-action="event-photos" class="px-2 py-0.5 bg-amber-400/10 border border-amber-400/30 font-semibold text-amber-300 hover:bg-amber-400/20 rounded cursor-pointer">📸 Photos</button>
+              ${isMtg ? '' : `<a href="${buildMapUrl(evLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>`}
+              ${isMtg ? '' : `<button type="button" data-action="event-photos" class="px-2 py-0.5 bg-amber-400/10 border border-amber-400/30 font-semibold text-amber-300 hover:bg-amber-400/20 rounded cursor-pointer">📸 Photos</button>`}
             </div>
           </div>
 
           <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+            ${(isMtg && mNotes) ? `
+            <details class="bg-slate-950/75 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <summary class="text-[11px] font-semibold text-amber-300 cursor-pointer select-none">📝 Meeting Notes ▾</summary>
+              <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 text-xs text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(mNotes)}</div>
+            </details>` : ''}
+            ${mSuggestHtml}
             ${(evt.additionalInfo || '').trim() ? `
             <details class="bg-slate-950/75 border border-slate-800 rounded-lg px-2.5 py-1.5">
               <summary class="text-[11px] font-semibold text-sky-300 cursor-pointer select-none">Info &amp; Notes ▾</summary>
@@ -2458,6 +2613,20 @@ function doPost(e) {
 
         const epBtn = card.querySelector('[data-action="event-photos"]');
         if (epBtn) epBtn.addEventListener('click', () => openMemberEventPhotosModal(evt.title, evt.date || ''));
+
+        const stForm = card.querySelector('[data-suggest-time-form]');
+        if (stForm) {
+          stForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const dVal = stForm.querySelector('[name="suggestDate"]')?.value || '';
+            const tVal = stForm.querySelector('[name="suggestTime"]')?.value || '';
+            const nVal = stForm.querySelector('[name="suggestNote"]')?.value || '';
+            const btn = stForm.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            await window.magbMemberSubmitSuggestedTime(evt, dVal, tVal, nVal);
+            if (btn) btn.disabled = false;
+          });
+        }
 
         card.querySelectorAll('[data-remove-guest]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4657,19 +4826,32 @@ function doPost(e) {
       });
     }
 
-    function mapFbEventToMemberEvent(r) {
+    function mapFbEventToMemberEvent(r, docId) {
       if (!r || typeof r !== 'object') return null;
       const title = String(r['Event Name'] || r.title || '').trim();
       if (!title) return null;
+      const evType = String(r['Event Type'] || r.type || '').trim();
+      const mtgAud = String(r['Meeting Audience'] || r.meetingAudience || '').trim();
+      // Fail-closed privacy: NEVER map Exec Only (or untagged/ambiguous) meetings into Member Hub state
+      if (/^meeting$/i.test(evType) && !/^all\s+members$/i.test(mtgAud)) return null;
       return {
+        docId: String(docId || r._docId || '').trim(),
         id: r['Event ID'] || r.id || '',
         title,
+        rawStartDate: String(r['Start Date'] || r.date || '').trim(),
         date: normIsoDate(r['Start Date'] || r.date || ''),
         endDate: normIsoDate(r['End Date'] || r.endDate || ''),
         status: String(r['Status'] || r.status || 'Booked').trim(),
         crewNeeded: String(r['Crew Needed'] ?? r.crewNeeded ?? '').trim(),
         gaugeInterest: (r['Gauge Interest'] === true || r.gaugeInterest === true || /^(yes|true|1)$/i.test(String(r['Gauge Interest'] ?? r.gaugeInterest ?? '').trim())) ? 'Yes' : 'No',
-        type: String(r['Event Type'] || r.type || '').trim(),
+        type: evType,
+        meetingAudience: mtgAud,
+        meetLink: String(r['Meet Link'] || r.meetLink || '').trim(),
+        agendaUrl: String(r['Agenda URL'] || r.agendaUrl || '').trim(),
+        meetingNotes: String(r['Meeting Notes'] || r.meetingNotes || '').trim(),
+        suggestedTimes: r['Suggested Times'] || r.suggestedTimes || '[]',
+        rescheduled: String(r['Rescheduled'] || r.rescheduled || '').trim(),
+        previousStartDate: String(r['Previous Start Date'] || r.previousStartDate || '').trim(),
         location: String(r['Location'] || r.location || '').trim(),
         venue: String(r['Venue'] || r.venue || '').trim(),
         address: String(r['Street Address'] || r.address || '').trim(),
@@ -4726,7 +4908,7 @@ function doPost(e) {
           try { await window.magbAuth.signInAnonymously(); } catch (ae) { console.warn('Member anon auth retry failed:', ae); }
         }
         const t0 = performance.now();
-        // v2.2.102: Eager core cols paint Home/Events/Tasks/Polls immediately; docs & projects load right after first paint
+        // v2.2.103: Eager core cols paint Home/Events/Tasks/Polls immediately; docs & projects load right after first paint
         const [evSnap, memSnap, taskSnap, alertSnap, pollSnap, metaDoc] = await Promise.all([
           window.magbDb.collection('events').get().catch((err) => { console.warn('Member events load failed:', err); return null; }),
           window.magbDb.collection('members').get().catch((err) => { console.warn('Member roster load failed:', err); return null; }),
@@ -4738,7 +4920,7 @@ function doPost(e) {
         const docSnap = null;
         const projSnap = null;
         const ms = Math.round(performance.now() - t0);
-        const mappedEvents = evSnap ? evSnap.docs.map((d) => mapFbEventToMemberEvent(d.data())).filter(Boolean) : [];
+        const mappedEvents = evSnap ? evSnap.docs.map((d) => mapFbEventToMemberEvent(d.data(), d.id)).filter(Boolean) : [];
         mappedEvents.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
         if (evSnap && typeof APP_DATA !== 'undefined') {
           APP_DATA.events = mappedEvents;
@@ -4803,7 +4985,7 @@ function doPost(e) {
         window.__magbMemberLiveHydrated = true;
         try { if (typeof render === 'function') render(); } catch (_e) { console.warn('render failed:', _e); }
         try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) { console.warn('renderEvents failed:', _e); }
-        // v2.2.102: Background hydrate docs & projects immediately after first paint
+        // v2.2.103: Background hydrate docs & projects immediately after first paint
         setTimeout(async () => {
           try {
             const [dSnap, pSnap] = await Promise.all([
@@ -4882,6 +5064,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.102"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.103"></script>
 </body>
 </html>
