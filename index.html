@@ -623,7 +623,7 @@ body.synthwave-mode select option,
   <!-- Firebase Firestore (Fast Real-Time Crew Bridge v1.7.69) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.110" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.112" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -1253,7 +1253,7 @@ function doPost(e) {
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Member App — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.110</strong> (Backend <code>Code_Member.gs v2.2.87</code>) • Quick Start checklists + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.112</strong> (Backend <code>Code_Member.gs v2.2.88</code>) • Quick Start checklists + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1427,7 +1427,13 @@ function doPost(e) {
   </div>
 
   <script>
-    const APP_VERSION = 'v2.2.110';
+    const APP_VERSION = 'v2.2.112';
+    const DEFAULT_DUES_ZEFFY_URL = 'https://www.zeffy.com/ticketing/2027-member-dues';
+    let duesZeffyUrl = DEFAULT_DUES_ZEFFY_URL;
+    function getValidDuesZeffyUrl(raw) {
+      const s = String(raw == null ? '' : raw).trim();
+      return /^https?:\/\/[^\s]+$/i.test(s) ? s : DEFAULT_DUES_ZEFFY_URL;
+    }
     const CURRENT_YEAR = String(new Date().getFullYear());
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
@@ -1731,6 +1737,9 @@ function doPost(e) {
           rsvpsByEvent = normalizeRsvpsMap(payload.rsvps);
           window.__magbMemberRsvpsLoaded = true;
           saveJson(RSVP_KEY, rsvpsByEvent);
+        }
+        if (payload.duesZeffyUrl || (payload.appConfig && payload.appConfig.duesZeffyUrl)) {
+          duesZeffyUrl = getValidDuesZeffyUrl(payload.duesZeffyUrl || (payload.appConfig && payload.appConfig.duesZeffyUrl));
         }
         if (Array.isArray(payload.projects)) { projectsData = payload.projects; saveJson(PROJECTS_KEY, projectsData); }
         if (Array.isArray(payload.docs)) {
@@ -2413,7 +2422,7 @@ function doPost(e) {
           renderEvents();
           return true;
         }
-        const errMsg = (data && (data.message || data.error)) || 'Backend update required — ask an officer to deploy Code_Member.gs v2.2.87.';
+        const errMsg = (data && (data.message || data.error)) || 'Backend update required — ask an officer to deploy Code_Member.gs v2.2.88.';
         showToast(errMsg, true);
         return false;
       } catch (err) {
@@ -2870,7 +2879,7 @@ function doPost(e) {
               ${ach.patch ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30 whitespace-nowrap">✓ Patch</span>' : ''}
               ${ach.giveBack ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ Give Back</span>' : ''}
               ${ach.chevron ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">✓ ${escapeHtml(curYr)} Chev</span>` : ''}
-              ${!isExempt && !isDuesExempt(m) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border whitespace-nowrap ${isDuesPaid ? 'bg-sky-400/15 text-sky-300 border-sky-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">${isDuesPaid ? '✓ ' + curYr + ' Dues Paid' : curYr + ' Dues Due'}</span>${!isDuesPaid ? `<a href="https://www.zeffy.com/ticketing/2027-member-dues" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-300 border border-sky-400/50 whitespace-nowrap">Pay →</a>` : ''}` : ''}
+              ${!isExempt && !isDuesExempt(m) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border whitespace-nowrap ${isDuesPaid ? 'bg-sky-400/15 text-sky-300 border-sky-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">${isDuesPaid ? '✓ ' + curYr + ' Dues Paid' : curYr + ' Dues Due'}</span>${!isDuesPaid ? `<a href="${escapeHtml(getValidDuesZeffyUrl(duesZeffyUrl))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-300 border border-sky-400/50 whitespace-nowrap">Pay →</a>` : ''}` : ''}
             </div>
             <details onclick="event.stopPropagation()" class="bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
               <summary class="text-[11px] font-semibold text-slate-300 cursor-pointer select-none">Contact &amp; Gear ▾</summary>
@@ -4955,7 +4964,7 @@ function doPost(e) {
           try { await window.magbAuth.signInAnonymously(); } catch (ae) { console.warn('Member anon auth retry failed:', ae); }
         }
         const t0 = performance.now();
-        // v2.2.110: Eager core cols paint Home/Events/Tasks/Polls immediately; docs & projects load right after first paint
+        // v2.2.112: Eager core cols paint Home/Events/Tasks/Polls immediately; docs & projects load right after first paint
         const [evSnap, memSnap, taskSnap, alertSnap, pollSnap, metaDoc] = await Promise.all([
           window.magbDb.collection('events').get().catch((err) => { console.warn('Member events load failed:', err); return null; }),
           window.magbDb.collection('members').get().catch((err) => { console.warn('Member roster load failed:', err); return null; }),
@@ -5024,15 +5033,17 @@ function doPost(e) {
           try { if (typeof saveJson === 'function' && typeof POLLS_KEY !== 'undefined') saveJson(POLLS_KEY, pollsData); } catch (_e) { console.warn('saveJson failed:', _e); }
         }
         try { if (typeof renderPolls === 'function') renderPolls(); } catch (_e) { console.warn('renderPolls failed:', _e); }
-        if (metaDoc && metaDoc.exists && typeof rsvpsByEvent !== 'undefined') {
+        if (metaDoc && metaDoc.exists) {
           const m = metaDoc.data() || {};
-          if (m.rsvps && typeof m.rsvps === 'object') rsvpsByEvent = normalizeRsvpsMap(m.rsvps);
+          if (typeof rsvpsByEvent !== 'undefined' && m.rsvps && typeof m.rsvps === 'object') rsvpsByEvent = normalizeRsvpsMap(m.rsvps);
+          const nextDuesUrl = (m.config && typeof m.config === 'object' && m.config.duesZeffyUrl) || m.duesZeffyUrl || '';
+          if (nextDuesUrl) duesZeffyUrl = getValidDuesZeffyUrl(nextDuesUrl);
         }
         window.__magbMemberRsvpsLoaded = true;
         window.__magbMemberLiveHydrated = true;
         try { if (typeof render === 'function') render(); } catch (_e) { console.warn('render failed:', _e); }
         try { if (typeof renderEvents === 'function') renderEvents(); } catch (_e) { console.warn('renderEvents failed:', _e); }
-        // v2.2.110: Background hydrate docs & projects immediately after first paint
+        // v2.2.112: Background hydrate docs & projects immediately after first paint
         setTimeout(async () => {
           try {
             const [dSnap, pSnap] = await Promise.all([
@@ -5111,6 +5122,6 @@ function doPost(e) {
       } catch (_e) {}
     })();
   </script>
-  <script src="./js/switchboard-v2-member.js?v=2.2.110"></script>
+  <script src="./js/switchboard-v2-member.js?v=2.2.112"></script>
 </body>
 </html>

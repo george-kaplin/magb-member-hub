@@ -1421,9 +1421,95 @@
     playSfx('tab');
     renderV2();
   };
-  window.magbMV2DismissDispatchItem = (key, ev) => {
+  // === v2.2.112 STYLED IN-APP CONFIRMATION MODAL (no native browser confirm()) ===
+  if (typeof window.magbConfirm !== 'function') {
+    window.magbConfirm = function(opts) {
+      const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
+      const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
+      const message = cfg.message || '';
+      const confirmText = cfg.confirmText || (cfg.danger ? 'Delete' : 'Confirm');
+      const cancelText = cfg.cancelText || 'Cancel';
+      const isDanger = Boolean(cfg.danger);
+
+      let modal = document.getElementById('magb-confirm-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'magb-confirm-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'magb-confirm-title');
+        modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;';
+        modal.innerHTML = `
+          <div id="magb-confirm-card" style="background:#0f172a;border:1px solid rgba(56,189,248,0.5);border-radius:16px;max-width:380px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.65);font-family:inherit;color:#f1f5f9;">
+            <h3 id="magb-confirm-title" style="margin:0 0 8px;font-size:15px;font-weight:800;color:#ffffff;"></h3>
+            <p id="magb-confirm-msg" style="margin:0 0 18px;font-size:12.5px;line-height:1.45;color:#cbd5e1;white-space:pre-line;"></p>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button id="magb-confirm-cancel" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer;"></button>
+              <button id="magb-confirm-ok" type="button" style="padding:8px 14px;border-radius:8px;border:none;font-size:12px;font-weight:800;cursor:pointer;"></button>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+      }
+
+      const card = document.getElementById('magb-confirm-card');
+      const titleEl = document.getElementById('magb-confirm-title');
+      const msgEl = document.getElementById('magb-confirm-msg');
+      const okBtn = document.getElementById('magb-confirm-ok');
+      const cancelBtn = document.getElementById('magb-confirm-cancel');
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      if (okBtn) {
+        okBtn.textContent = confirmText;
+        okBtn.style.background = isDanger ? '#dc2626' : '#a3e635';
+        okBtn.style.color = isDanger ? '#ffffff' : '#020617';
+      }
+      if (cancelBtn) cancelBtn.textContent = cancelText;
+      if (card) card.style.borderColor = isDanger ? 'rgba(239,68,68,0.55)' : 'rgba(56,189,248,0.55)';
+
+      modal.style.display = 'flex';
+      try { if (okBtn) okBtn.focus(); } catch (_e) {}
+
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          modal.style.display = 'none';
+          document.removeEventListener('keydown', onKey);
+          modal.removeEventListener('click', onBackdrop);
+          if (okBtn) okBtn.removeEventListener('click', onOk);
+          if (cancelBtn) cancelBtn.removeEventListener('click', onCancel);
+          resolve(val);
+        };
+        const onOk = () => finish(true);
+        const onCancel = () => finish(false);
+        const onBackdrop = (ev) => { if (ev.target === modal) finish(false); };
+        const onKey = (ev) => { if (ev.key === 'Escape') finish(false); };
+        document.addEventListener('keydown', onKey);
+        modal.addEventListener('click', onBackdrop);
+        if (okBtn) okBtn.addEventListener('click', onOk);
+        if (cancelBtn) cancelBtn.addEventListener('click', onCancel);
+      });
+    };
+  }
+
+  window.magbMV2DismissDispatchItem = async (key, ev) => {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     const keyStr = String(key || '');
+    const isAnn = keyStr.startsWith('alt:');
+    if (typeof window.magbConfirm === 'function') {
+      const feedMatch = buildMemberDispatchFeed(false).find(it => String(it.key || '') === keyStr);
+      const itemTitle = (feedMatch && (feedMatch.title || feedMatch.label)) ? String(feedMatch.title || feedMatch.label).trim() : 'this notice';
+      const ok = await window.magbConfirm({
+        title: isAnn ? 'Dismiss Announcement?' : 'Dismiss Notice?',
+        message: isAnn
+          ? `Dismiss "${itemTitle}" from Firehouse Dispatch? It will stay readable in Dispatch → Announcements.`
+          : `Dismiss "${itemTitle}" from Firehouse Dispatch?`,
+        confirmText: isAnn ? 'Dismiss' : 'Clear',
+        danger: !isAnn
+      });
+      if (!ok) return;
+    }
     const s = getMemDismissedDispatch();
     s.add(keyStr);
     saveMemDismissedDispatch(s);
@@ -1443,8 +1529,20 @@
     playSfx('delete');
     renderV2();
   };
-  window.magbMV2ClearAllDispatch = (ev) => {
+  window.magbMV2ClearAllDispatch = async (ev) => {
     if (ev && ev.stopPropagation) ev.stopPropagation();
+    const visibleFeed = buildMemberDispatchFeed(false);
+    const count = visibleFeed.length;
+    if (!count) return;
+    if (typeof window.magbConfirm === 'function') {
+      const ok = await window.magbConfirm({
+        title: 'Clear Firehouse Dispatch?',
+        message: `Clear all ${count} dismissible notice${count === 1 ? '' : 's'} from Firehouse Dispatch? Pinned meetings stay visible.`,
+        confirmText: 'Clear All',
+        danger: true
+      });
+      if (!ok) return;
+    }
     const s = getMemDismissedDispatch();
     buildMemberDispatchFeed(true).forEach(it => { if (it.key) s.add(String(it.key)); });
     saveMemDismissedDispatch(s);
