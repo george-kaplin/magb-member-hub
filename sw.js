@@ -1,10 +1,10 @@
-// MAGB Offline Service Worker (magb-member-v2.2.108)
-const CACHE_NAME = 'magb-member-v2.2.108';
+// MAGB Offline Service Worker (magb-member-v2.2.109)
+const CACHE_NAME = 'magb-member-v2.2.109';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles-v2.css?v=2.2.108',
-  './js/switchboard-v2-member.js?v=2.2.108',
+  './styles-v2.css?v=2.2.109',
+  './js/switchboard-v2-member.js?v=2.2.109',
   './manifest.webmanifest'
 ];
 self.addEventListener('install', (event) => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = req.url || '';
-  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || url.includes('firestore.googleapis.com') || url.includes('fcmregistrations.googleapis.com')) return;
+  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || url.includes('accounts.google.com') || url.includes('firestore.googleapis.com') || url.includes('fcmregistrations.googleapis.com') || url.includes('fcm.googleapis.com') || url.includes('firebaseinstallations.googleapis.com') || url.includes('identitytoolkit.googleapis.com') || url.includes('securetoken.googleapis.com')) return;
   const isCodeOrDoc = req.mode === 'navigate' || /\.(js|css|html|webmanifest)(\?|$)/i.test(url);
   if (isCodeOrDoc) {
     event.respondWith(
